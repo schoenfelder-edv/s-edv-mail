@@ -1,0 +1,298 @@
+=== Mail by Schönfelder EDV – SMTP & Email Log ===
+Contributors: schoenfelderedv
+Tags: smtp, email, email log, email delivery, mail queue
+Requires at least: 6.2
+Tested up to: 7.2
+Requires PHP: 8.0
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Professional SMTP, email logging and delivery monitoring for WordPress. Reliable delivery, complete control. Free, no Pro version.
+
+== Description ==
+
+WordPress sends its emails with the mail function of the web server by default. Many of these emails end up in the spam folder or never arrive. Mail by Schönfelder EDV hands every email to the SMTP server of your mailbox or to a mail service instead, with a proper sign-in and an encrypted connection.
+
+If something fails, the plugin does not show a cryptic server answer. It says in plain words what happened, shows the step at which the sending stopped and lists what you can do now. The technical answer stays available for your provider.
+
+Everything this plugin can do is part of the free plugin. There is no Pro version, no upsell and no feature that waits behind a licence key.
+
+= Three ways to send =
+
+* SMTP server: your hosting mailbox, Microsoft 365, Gmail and every other SMTP server. Presets for 23 providers fill in server, port and encryption
+* Mail service over HTTPS: Brevo, Mailgun, SendGrid, Postmark, Mailjet, SMTP2GO and Resend with an API key. This also works when the hosting company blocks mail ports
+* Web server without SMTP: emails leave as they do without the plugin, but with log, queue and alerts
+
+= Easy to start =
+
+* Take over the connection of WP Mail SMTP, FluentSMTP, Post SMTP or Easy WP SMTP with one click, including the password where it can be read
+* Check of the DNS entries SPF and DMARC of your sender domain, and of DKIM for known providers, explained in plain words
+* No SMTP access yet? A guide leads you to a mail service step by step
+
+= Sending =
+
+* STARTTLS and SSL/TLS. With both, the certificate of the server is always verified
+* Sign-in with user name and password, or with a Google or Microsoft account through OAuth 2.0 (WordPress 6.9 or newer)
+* Sender address and sender name for all emails, optionally forced
+* Test email that shows step by step how far it got
+
+= Help when something fails =
+
+* Every failure is explained in plain words: what happened and what to do now
+* Typical cases are recognised, for example a missing app password, a blocked port, a wrong server name, a sender address that was not confirmed, a send limit or an account that is not activated yet
+* The same explanation appears at the test email, in the email log and in Site Health
+* The technical answer of the server can be opened and passed on to the provider
+
+= Reliability =
+
+* Additional connections and a backup connection that takes over when sending fails before the email was handed over, for example when the server cannot be reached, refuses the sign-in or rejects the sender. SMTP servers and mail services can be combined
+* Routing rules: send by subject, content, sending plugin, sender, recipient or recipient domain through a chosen connection
+* Queue that sends in the background, and a send limit per minute, hour, day, week or month. Emails above the limit wait for the next period. Emails of WordPress go first, then those of shops, and all other senders take turns, so one busy form cannot hold back the rest. Comment notices and notices about new registrations wait with the other senders
+* Alerts for failed emails by email, Slack, Microsoft Teams, Discord, Telegram, webhook or SMS (Twilio)
+* Site Health check and a weekly report by email
+* Test copies stay quiet: when the address of the website changes, emails are held back until you say whether it is a test copy or a move. Password emails still go out
+* Addresses that a mail service reports as undeliverable get no more emails until you release them, except password emails and test emails (needs the delivery feedback)
+* Export and import of all settings as one file that is encrypted with your own passphrase
+
+= Email log =
+
+* Log with time, recipients, subject and result for every email
+* Optional archive of content and attachments, stored encrypted
+* View, print, send again, forward, download as EML file, export as CSV
+* Automatic deletion after 7 to 365 days. The deletion runs with the maintenance task of WordPress and again when you shorten the period
+* Delivery feedback (delivered, delayed, bounced) from your mail service through a REST endpoint
+* Reports with emails per day, failures and delivery feedback
+* Dashboard box with the emails of the last seven days
+
+= WooCommerce and MainWP =
+
+* WooCommerce: every order shows its emails with their state, and a button sends the order email to the customer again
+* MainWP: see the state of all websites, send test emails and hand out the retention period and the WordPress notifications. Off by default, every website has to allow it. Access data, recipients and content are never transferred
+
+= Privacy and security =
+
+* Passwords, tokens and archived content are encrypted with libsodium before they reach the database
+* The password and the API key can also be set in wp-config.php
+* A saved password is only sent to the server it was entered for. If you change the server, you enter it again
+* Emails of WordPress with reset links, confirmation links or sign-in data are never archived and never queued. They are recognised by the WordPress function that sends them. Other plugins can mark their own emails with the filter `s_edv_mail_sensitive_mail`. An email of another plugin that only carries such a link in its text is not archived either, but it waits in the queue like any other email, so text from a visitor cannot get around the send limit
+* Connected to the personal data export and erasure tools of WordPress
+* Measuring opens and clicks is off by default and only works for emails that another plugin has marked after the recipient gave consent
+* The plugin does not contact any server of the developer and does not collect usage data
+
+= Languages =
+
+English, German (also formal), French, Spanish, Italian and Dutch are included.
+
+= Multisite =
+
+The plugin can be activated for a whole network. Every site has its own settings and its own log, the network administrator can set default values for the server.
+
+In a network only network administrators see the plugin, its settings and the email log. With one switch in the network settings they can hand it to the administrators of the websites. Those can then only use the mail ports 25, 465, 587, 2465, 2525 and 2587, and all emails of their website, also those with reset links, go through the server they choose. When a website is deleted from the network, its email log, archive and queue are deleted with it, provided the plugin is activated for the whole network. If it is only activated on single websites, the tables of a deleted website stay until the plugin is uninstalled.
+
+= For developers =
+
+* `S_EDV_MAIL_PASSWORD` in wp-config.php overrides the saved SMTP password
+* `S_EDV_MAIL_HOST` in wp-config.php fixes the SMTP server of the main connection. In a network, and on websites where `DISALLOW_FILE_MODS` is set, `S_EDV_MAIL_PASSWORD` is only used for the server named by `S_EDV_MAIL_HOST` or by the network defaults
+* `S_EDV_MAIL_API_KEY` in wp-config.php overrides the saved API key of the mail service of the main connection
+* `S_EDV_MAIL_API_SERVICE` in wp-config.php names the mail service that key belongs to, for example `brevo`. In a network, and on websites where `DISALLOW_FILE_MODS` is set, the key is only used for that service. Without it, the key is not used there, and emails fail unless a key is saved in the plugin
+* `S_EDV_MAIL_USERNAME` in wp-config.php fixes the user name of the main connection
+* `S_EDV_MAIL_KEY` in wp-config.php sets your own encryption key (32 random bytes, base64 encoded)
+* `wp s-edv-mail test <address>` sends the test email with WP-CLI, lists the steps of the attempt and ends with an error when the email was not accepted; `--technical` adds the raw answer of the server
+* Filters: `s_edv_mail_connections`, `s_edv_mail_options`, `s_edv_mail_ports`, `s_edv_mail_allow_private_host`, `s_edv_mail_dns_texts`, `s_edv_mail_queue_priority`, `s_edv_mail_queue_source_limit`, `s_edv_mail_send_synchronously`, `s_edv_mail_sensitive_mail`, `s_edv_mail_archive_content`, `s_edv_mail_archive_attachments`, `s_edv_mail_alert_channels`, `s_edv_mail_alert_interval`, `s_edv_mail_tracking_consent`, `s_edv_mail_tracking_link_allowed`
+* Filter `s_edv_status` adds a line with the state of another plugin to the pages of Mail by Schönfelder EDV: an array with `label`, `text` and `url` under the slug of the plugin
+* Action: `s_edv_mail_tracking_withdrawn` removes the measuring data of an email address
+
+The source code is on GitHub: https://github.com/schoenfelder-edv/s-edv-mail
+
+== External services ==
+
+The plugin connects to the services below. Each connection only exists if you set it up yourself in the settings.
+
+The guide for people without SMTP access links to the websites of Brevo, Mailjet, SMTP2GO and Resend. Nothing is loaded from there until you open a link.
+
+The check of the DNS entries asks the name server that your web server uses anyway for the public entries of your sender domain, of your mail server and of the names in the SPF entry. No other service is involved.
+
+If you use MainWP and allow it in the settings, your own MainWP dashboard can read the version, the state, the numbers of the last seven days and the time of the last email, send a test email and set the retention period and the WordPress notifications. Access data, recipients and content are never transferred.
+
+= Your SMTP server =
+
+If you send through an SMTP server, every email that WordPress sends is handed to the SMTP server you enter in the settings, together with the sign-in data of your mailbox. Which company runs this server depends on your choice. Its terms and privacy policy apply.
+
+= Mail services over HTTPS (optional) =
+
+If you choose one of the mail services below as sending method or as an additional connection, every email that goes out through this connection is handed to the HTTPS interface of that service: sender, recipients, subject, content, attachments and extra headers, together with your API key for the sign-in. This happens each time WordPress sends an email through this connection. Nothing is sent to a service you have not chosen.
+
+Brevo, `api.brevo.com`
+Terms of service: https://www.brevo.com/legal/termsofuse/
+Privacy policy: https://www.brevo.com/legal/privacypolicy/
+
+Mailgun, `api.mailgun.net` or `api.eu.mailgun.net`
+Terms of service: https://www.mailgun.com/legal/terms/
+Privacy policy: https://www.mailgun.com/legal/privacy-policy/
+
+SendGrid (Twilio), `api.sendgrid.com` or `api.eu.sendgrid.com`
+Terms of service: https://www.twilio.com/en-us/legal/tos
+Privacy policy: https://www.twilio.com/en-us/legal/privacy
+
+Postmark (ActiveCampaign), `api.postmarkapp.com`
+Terms of service: https://postmarkapp.com/terms-of-service
+Privacy policy: https://www.activecampaign.com/legal/privacy-policy
+
+Mailjet, `api.mailjet.com`
+Terms of service: https://www.mailjet.com/legal/terms/
+Privacy policy: https://www.mailjet.com/legal/privacy-policy/
+
+SMTP2GO, `api.smtp2go.com` or `eu-api.smtp2go.com`
+Terms of service: https://www.smtp2go.com/terms/
+Privacy policy: https://www.smtp2go.com/privacy/
+
+Resend, `api.resend.com`
+Terms of service: https://resend.com/legal/terms-of-service
+Privacy policy: https://resend.com/legal/privacy-policy
+
+= Google (optional) =
+
+If you choose the sign-in with a Google account, the plugin sends you to Google to grant access and exchanges the client ID, client secret, authorization code and refresh token of your own Google Cloud project with `accounts.google.com` and `oauth2.googleapis.com` to receive access tokens. This happens when you connect the account and whenever an access token expires. Emails are then sent through `smtp.gmail.com`.
+Terms of service: https://policies.google.com/terms
+Privacy policy: https://policies.google.com/privacy
+
+= Microsoft (optional) =
+
+If you choose the sign-in with a Microsoft account, the plugin sends you to Microsoft to grant access and exchanges the client ID, client secret, authorization code and refresh token of your own Microsoft Entra app with `login.microsoftonline.com` to receive access tokens. This happens when you connect the account and whenever an access token expires. Emails are then sent through `smtp.office365.com` or `smtp-mail.outlook.com`.
+Terms of service: https://www.microsoft.com/servicesagreement
+Privacy policy: https://privacy.microsoft.com/privacystatement
+
+= Slack, Microsoft Teams and Discord (optional) =
+
+If you enter the webhook address of a channel, the plugin sends a short alert text to this address when emails fail, when the backup connection was used or when a mail service reports a bounce. The text contains the address of your website, the number of events and the numbers of the log entries. It contains no recipients, no subjects and no email content.
+Slack: https://slack.com/terms-of-service and https://slack.com/privacy-policy
+Microsoft Teams: https://www.microsoft.com/servicesagreement and https://privacy.microsoft.com/privacystatement
+Discord: https://discord.com/terms and https://discord.com/privacy
+
+= Telegram (optional) =
+
+If you enter the token of your own Telegram bot and a chat ID, the plugin sends the same short alert text through `api.telegram.org`, together with the bot token and the chat ID.
+Terms of service: https://telegram.org/tos
+Privacy policy: https://telegram.org/privacy
+
+= Twilio (optional) =
+
+If you enter a Twilio account, the plugin sends the same short alert text as an SMS through `api.twilio.com`, together with your account SID, auth token and both phone numbers.
+Terms of service: https://www.twilio.com/legal/tos
+Privacy policy: https://www.twilio.com/legal/privacy
+
+= Your own webhook (optional) =
+
+If you enter the address of your own webhook, the plugin sends the alert as JSON to this address. You decide which service receives it.
+
+== Installation ==
+
+1. Install the plugin through the plugin screen of WordPress, or upload the folder `s-edv-mail` to `/wp-content/plugins/`.
+2. Activate the plugin.
+3. Open S-EDV Mail in the menu and choose the sending method: the SMTP server of your mailbox, or a mail service with its API key.
+4. Enter the access data and the sender address.
+5. Turn on sending, save and send a test email. The result shows step by step how far the email got.
+
+== Frequently Asked Questions ==
+
+= Is there a paid version? =
+
+No. All features are in this plugin and stay there.
+
+= Which data do I need? =
+
+For an SMTP server: the server name, the port, the kind of encryption and the user name and password of a mailbox. You get them from your mail provider or hosting company. Many providers need an app password instead of the normal password.
+
+For a mail service: an API key from your account at the service, and a sender address or domain that you confirmed there. The setup page says where to find the key for each service.
+
+= The test email fails. What can I do? =
+
+The result names the step that failed and lists what you can do. The most common reasons are a wrong password, a missing app password, a sender address that does not belong to the mailbox or was not confirmed, or a hosting company that blocks outgoing mail ports.
+
+= My hosting company blocks the mail ports. What now? =
+
+Choose a mail service as sending method. It works over HTTPS on port 443, which every web server can reach.
+
+= Can I use the plugin without an SMTP server? =
+
+Yes. Either with a mail service and its API key, or with the sending method “Web server without SMTP”. The second one sends as WordPress does on its own, so it is less reliable, but you get the log, the queue and the alerts.
+
+= Where is the password stored? =
+
+Encrypted in the database, like the API keys. The key is derived from the security keys in wp-config.php, so a copy of the database alone is not enough to read it. This holds as long as these keys are set in wp-config.php. If they are missing there, or if several of them have the same value, WordPress keeps them in the database, and the plugin shows a notice. You can also put the password or the API key into wp-config.php: `define( 'S_EDV_MAIL_PASSWORD', 'your password' );` or `define( 'S_EDV_MAIL_API_KEY', 'your key' );`, the latter together with the name of the mail service: `define( 'S_EDV_MAIL_API_SERVICE', 'brevo' );`
+
+= What happens if I change the security keys in wp-config.php? =
+
+Saved passwords, API keys and archived content can no longer be read. The plugin shows a notice, enter the passwords and keys again. To stay independent of the security keys, set your own key with `S_EDV_MAIL_KEY`.
+
+= How do I move the settings to another website? =
+
+Under Options you can download a settings file and import it on another website. The file is encrypted with a passphrase you choose and contains the settings of all screens, including passwords, keys and webhook addresses. Passwords and keys from `wp-config.php`, a connected Google or Microsoft account and the email log are not part of it. A shorter storage time from the file deletes older log entries at once. The import replaces the settings of the website and leaves sending off, so you can send a test email first. On websites where administrators do not control the code (a network with site administrators, or locked file changes) the file contains no passwords, keys or webhook addresses.
+
+= Does the queue need anything special? =
+
+The queue, the send limit and the alerts run with the WordPress cron. On websites with few visitors a system cron that calls `wp-cron.php` every minute is recommended.
+
+= How long does an email wait in the queue? =
+
+Three days at most. One plugin or theme can have up to 500 emails waiting at the same time, more are refused and reported in the log. Behind a send limit it may wait until the next period has begun, so with a limit per month up to 34 days. After that it is not sent late: the log reports that it waited too long. When the mail server cannot be reached, an email from the queue is tried again after 1, 5, 15, 30 and 60 minutes. If the last attempt fails too, it counts as failed. An email also stops waiting when it reaches the deletion date of the log. Emails with reset links, confirmation links and sign-in data never wait and are not counted against the send limit.
+
+= Why are only some ports accepted? =
+
+On websites where `DISALLOW_FILE_MODS` is set, and for website administrators in a network, the mail server may only use the ports 25, 465, 587, 2465, 2525 and 2587. This keeps the connection test from being used to look around in the network of the server. A connection that was saved before keeps its port. The filter `s_edv_mail_ports` changes the list. For the same reason the mail server must be on the internet: a private network and the local addresses of this server, such as 127.0.0.1, are refused, unless the operator names the server with `S_EDV_MAIL_HOST` in wp-config.php or in the network defaults, or allows it with the filter `s_edv_mail_allow_private_host`. The connection goes to the checked address, so the name cannot point elsewhere between the check and the connection. In a network the check stays on after the website administrators have lost the plugin again, because the servers they chose are still saved. The public address of this server is accepted, since many websites use a mail server on the same machine. A mail server there should not take emails from its own public address without a sign-in.
+
+= Can I use it together with another SMTP plugin? =
+
+Only one plugin should send the emails. Mail by Schönfelder EDV shows a notice if it finds another active mail plugin.
+
+= Does the plugin measure opens and clicks? =
+
+Only if you turn it on and only for emails that another plugin has marked for measuring after the recipient gave consent. Without such an integration nothing is measured.
+
+The other plugin adds the header `X-S-EDV-Mail-Analytics: yes` to its email and confirms the consent through the filter `s_edv_mail_tracking_consent`. The header is removed before the email leaves. Only an HTML email with exactly one recipient, Cc and Bcc included, on a website with HTTPS is measured. Clicks are only counted for links the filter `s_edv_mail_tracking_link_allowed` clears: HTTPS addresses of your own website without parameters.
+
+= I come from another SMTP plugin. Do I have to enter everything again? =
+
+No. If WP Mail SMTP, FluentSMTP, Post SMTP or Easy WP SMTP has an SMTP connection on this website, the setup offers to take it over. You see server, port and sender first. After that, send a test email and deactivate the other plugin. A sign-in with a Google or Microsoft account and the keys of mail services are not taken over.
+
+= Why does my copied website send no emails? =
+
+A copy knows your real customers. When the address of the website has changed, Mail by Schönfelder EDV holds emails back and asks whether this is a test copy or whether the website has moved. Answer soon: an email waits for three days, longer with a send limit. After a move the waiting emails go out, on a test copy nothing is sent except password emails and test emails.
+
+= What happens to my data when I delete the plugin? =
+
+Deactivating keeps everything. While the plugin is deactivated, the automatic deletion of old log entries does not run. Deleting the plugin removes its settings, the email log and all its database tables, in a network for every website.
+
+= What should I know about the sign-in with a Google or Microsoft account? =
+
+Google only allows sending through SMTP with a permission that covers the whole mailbox. Use a mailbox that is only meant for sending, not a personal one. Microsoft limits the permission to sending. When you disconnect the account or delete the plugin, the tokens stored on your website are removed. The permission itself stays in your Google or Microsoft account until you remove the app access there.
+
+= In which order are routing rules applied? =
+
+From top to bottom, the first rule that fits wins. Rules by subject or content also fit text that visitors type into a form, so put rules by sending plugin, recipient or domain above them. An email that a rule sends through the backup connection has no further fallback.
+
+= Is there a size limit for the queue and the archive? =
+
+Yes. An email can wait in the queue or be archived with up to 256 KB of text and up to 30 attachments with 1.5 MB in total. An email with large attachments and a very long text can reach the limit a little earlier. A larger email cannot wait: it is sent at once, also when the queue is on, and the log keeps it without the archived copy. If the send limit is used up at that moment, it is refused and the log explains why. Emails with reset links or sign-in data are always sent at once and are not counted.
+
+== Screenshots ==
+
+1. Setup: sending method, sign-in, sender and test email
+2. A failed email with the explanation of what happened and what to do
+3. Email log with the result of every email
+4. A single email with preview, attachments and actions
+5. Additional connections, backup connection and routing rules
+6. Reports with emails per day, opens and clicks and the queue
+7. Alerts by email, chat, Telegram, webhook or SMS
+8. Options for archive, queue, send limit and WordPress notifications
+
+== Changelog ==
+
+= 1.0.0 =
+* First release.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+First release.

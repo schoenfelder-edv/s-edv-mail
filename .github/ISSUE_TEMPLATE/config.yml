@@ -1,0 +1,8 @@
+# Mail by Schönfelder EDV
+# Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
+
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/schoenfelder-edv/s-edv-mail/security/advisories/new
+    about: Please report security problems privately, not as a public issue.

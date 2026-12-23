@@ -1,0 +1,744 @@
+/**
+ * Mail by Schönfelder EDV
+ * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
+ */
+
+.s-edv-mail {
+    --sem-navy: #0b1f3a;
+    --sem-navy-deep: #06142a;
+    --sem-teal: #14b8a6;
+    --sem-teal-ink: #0b7468;
+    --sem-tint: #dff7f3;
+    --sem-ink: #0b1f3a;
+    --sem-ink-2: #27364d;
+    --sem-muted: #5d6b80;
+    --sem-line: #dde3ea;
+    --sem-bg: #f2f5f8;
+    --sem-surface: #fff;
+    --sem-bad: #b3261e;
+    --sem-bad-tint: #fbe9e7;
+    max-width: 1100px;
+    color: var(--sem-ink-2);
+}
+
+/* Header */
+
+.s-edv-mail-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 12px 0 18px;
+}
+
+.s-edv-mail-logo {
+    flex: none;
+}
+
+.s-edv-mail-title {
+    flex: 1;
+}
+
+.s-edv-mail-title h1 {
+    padding: 0;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-title p {
+    margin: 2px 0 0;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-pill,
+.s-edv-mail-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.s-edv-mail-pill.is-on,
+.s-edv-mail-badge.is-good {
+    background: var(--sem-tint);
+    color: var(--sem-navy);
+}
+
+.s-edv-mail-pill.is-off,
+.s-edv-mail-badge.is-off {
+    background: var(--sem-bg);
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-badge.is-bad {
+    background: var(--sem-bad-tint);
+    color: var(--sem-bad);
+}
+
+/* Navigation */
+
+.s-edv-mail .s-edv-mail-tabs {
+    margin-bottom: 18px;
+    padding-top: 0;
+    border-bottom: 1px solid var(--sem-line);
+}
+
+.s-edv-mail .s-edv-mail-tabs .nav-tab {
+    margin: 0 4px -1px 0;
+    padding: 8px 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    font-weight: 500;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail .s-edv-mail-tabs .nav-tab:hover,
+.s-edv-mail .s-edv-mail-tabs .nav-tab:focus {
+    color: var(--sem-ink);
+}
+
+.s-edv-mail .s-edv-mail-tabs .nav-tab-active {
+    border-bottom-color: var(--sem-teal);
+    color: var(--sem-navy);
+}
+
+/* Cards */
+
+.s-edv-mail-card {
+    margin: 0 0 18px;
+    padding: 20px 24px;
+    border: 1px solid var(--sem-line);
+    border-radius: 8px;
+    background: var(--sem-surface);
+}
+
+.s-edv-mail-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--sem-navy);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    vertical-align: 1px;
+}
+
+.s-edv-mail-next {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-left: 4px solid #22d3bd;
+    background: var(--sem-tint);
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-card > h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-intro {
+    max-width: 760px;
+    margin: 0 0 8px;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-card .form-table th {
+    width: 190px;
+    padding: 14px 10px 14px 0;
+    font-weight: 500;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-card .form-table td {
+    padding: 10px 0;
+}
+
+.s-edv-mail-card .submit {
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.s-edv-mail-card input.small-text {
+    width: 96px;
+}
+
+.s-edv-mail-note {
+    margin: 0;
+    max-width: 640px;
+    color: var(--sem-ink-2);
+}
+
+/* Explanation of a failure: steps of the attempt, what to do, technical answer */
+.s-edv-mail .notice.s-edv-mail-help {
+    padding-bottom: 12px;
+}
+
+.s-edv-mail-help-title {
+    font-size: 15px;
+}
+
+.s-edv-mail-help-lead {
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.s-edv-mail-steps {
+    margin: 0 0 12px 20px;
+    max-width: 720px;
+}
+
+.s-edv-mail-steps li {
+    margin-bottom: 4px;
+}
+
+.s-edv-mail-trail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.s-edv-mail-trail li {
+    margin: 0;
+    padding: 4px 10px 4px 8px;
+    border: 1px solid var(--sem-line);
+    border-radius: 4px;
+    background: var(--sem-surface);
+    color: var(--sem-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.s-edv-mail-trail li::before {
+    content: "\2013";
+    display: inline-block;
+    width: 16px;
+}
+
+.s-edv-mail-trail li.is-done {
+    border-color: var(--sem-teal);
+    background: var(--sem-tint);
+    color: var(--sem-navy);
+}
+
+.s-edv-mail-trail li.is-done::before {
+    content: "\2713";
+}
+
+.s-edv-mail-trail li.is-failed {
+    border-color: var(--sem-bad);
+    background: var(--sem-bad-tint);
+    color: var(--sem-bad);
+}
+
+.s-edv-mail-trail li.is-failed::before {
+    content: "\2715";
+}
+
+.s-edv-mail-others {
+    margin: 0 0 14px;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-service {
+    padding: 10px 0;
+    border-top: 1px solid var(--sem-line);
+}
+
+.s-edv-mail-service summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.s-edv-mail-technical summary {
+    cursor: pointer;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-technical .s-edv-mail-source {
+    margin-top: 8px;
+}
+
+.s-edv-mail-inline {
+    margin-left: 10px;
+}
+
+.s-edv-mail-code {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid var(--sem-line);
+    border-radius: 4px;
+    background: var(--sem-bg);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    word-break: break-all;
+    user-select: all;
+}
+
+/* Buttons and links */
+
+.s-edv-mail .button-primary {
+    border-color: var(--sem-navy);
+    background: var(--sem-navy);
+    color: #fff;
+}
+
+.s-edv-mail .button-primary:hover,
+.s-edv-mail .button-primary:focus {
+    border-color: var(--sem-navy-deep);
+    background: var(--sem-navy-deep);
+    color: #fff;
+}
+
+.s-edv-mail .button-primary:focus {
+    box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--sem-teal);
+}
+
+.s-edv-mail .button:not(.button-primary) {
+    border-color: var(--sem-navy);
+    background: var(--sem-surface);
+    color: var(--sem-navy);
+}
+
+.s-edv-mail .button:not(.button-primary):hover,
+.s-edv-mail .button:not(.button-primary):focus {
+    border-color: var(--sem-navy-deep);
+    background: var(--sem-bg);
+    color: var(--sem-navy-deep);
+}
+
+.s-edv-mail .button:not(.button-primary):focus {
+    box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--sem-teal);
+}
+
+.s-edv-mail a {
+    color: var(--sem-teal-ink);
+}
+
+.s-edv-mail a:hover {
+    color: var(--sem-navy);
+}
+
+.s-edv-mail .subsubsub a.current {
+    color: var(--sem-ink);
+    font-weight: 600;
+}
+
+/* Connections and rules */
+
+.s-edv-mail-connection {
+    margin: 14px 0 0;
+    padding: 6px 18px 12px;
+    border: 1px solid var(--sem-line);
+    border-radius: 6px;
+}
+
+.s-edv-mail-connection legend {
+    padding: 0 6px;
+    font-weight: 600;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-rules select,
+.s-edv-mail-rules input {
+    width: 100%;
+    max-width: none;
+}
+
+.s-edv-mail-rules td {
+    vertical-align: top;
+}
+
+.s-edv-mail-rules .s-edv-mail-rule-hint {
+    margin: 4px 0 0;
+}
+
+.s-edv-mail-rule-problem {
+    margin: 4px 0 0;
+    color: var(--sem-bad);
+    font-weight: 600;
+}
+
+.s-edv-mail .widefat {
+    border: 1px solid var(--sem-line);
+    box-shadow: none;
+}
+
+.s-edv-mail .widefat thead th,
+.s-edv-mail .widefat thead td {
+    border-bottom: 1px solid var(--sem-line);
+    font-weight: 600;
+    color: var(--sem-ink);
+}
+
+/* Email log */
+
+.s-edv-mail-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+}
+
+.s-edv-mail-toolbar .subsubsub {
+    float: none;
+    margin: 0;
+}
+
+.s-edv-mail-log + .s-edv-mail-toolbar {
+    margin: 12px 0 0;
+}
+
+.s-edv-mail-search,
+.s-edv-mail-pages,
+.s-edv-mail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.s-edv-mail-pages {
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-meta {
+    border-collapse: collapse;
+}
+
+.s-edv-mail-meta th {
+    width: 190px;
+    padding: 5px 10px 5px 0;
+    font-weight: 500;
+    text-align: left;
+    vertical-align: top;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-meta td {
+    padding: 5px 0;
+    color: var(--sem-ink);
+    word-break: break-word;
+}
+
+.s-edv-mail-preview {
+    width: 100%;
+    height: 480px;
+    border: 1px solid var(--sem-line);
+    border-radius: 6px;
+    background: #fff;
+}
+
+.s-edv-mail-source {
+    max-height: 480px;
+    margin: 10px 0 0;
+    padding: 14px;
+    overflow: auto;
+    border: 1px solid var(--sem-line);
+    border-radius: 6px;
+    background: var(--sem-bg);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail-actions {
+    margin: 0 0 12px;
+}
+
+.s-edv-mail-actions form {
+    margin: 0;
+}
+
+/* Reports */
+
+.s-edv-mail-periods {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 14px;
+}
+
+.s-edv-mail-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0 0 18px;
+}
+
+.s-edv-mail-card .s-edv-mail-tiles {
+    margin: 12px 0 0;
+}
+
+.s-edv-mail-tile {
+    padding: 16px 18px;
+    border: 1px solid var(--sem-line);
+    border-radius: 8px;
+    background: var(--sem-surface);
+}
+
+.s-edv-mail-tile strong {
+    display: block;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-tile span {
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-tile.is-bad strong {
+    color: var(--sem-bad);
+}
+
+.s-edv-mail-chart {
+    display: block;
+    width: 100%;
+    height: 220px;
+    margin-top: 12px;
+}
+
+.s-edv-mail-axis {
+    stroke: var(--sem-line);
+    stroke-width: 1;
+}
+
+.s-edv-mail-bar {
+    fill: var(--sem-navy);
+}
+
+.s-edv-mail-bar.is-bad {
+    fill: var(--sem-bad);
+}
+
+.s-edv-mail-chart-range {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--sem-muted);
+}
+
+/* Footer */
+
+.s-edv-mail-footer {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-muted {
+    color: var(--sem-muted);
+    font-size: 12px;
+}
+
+.s-edv-mail-card .notice.inline {
+    margin: 0 0 12px;
+}
+
+/* Help panels next to cards and fields */
+.s-edv-mail-help-wrap {
+    position: relative;
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.s-edv-mail-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--sem-teal-ink);
+    border-radius: 50%;
+    background: var(--sem-surface);
+    color: var(--sem-teal-ink);
+    font: italic 700 12px/1 Georgia, serif;
+    cursor: pointer;
+}
+
+.s-edv-mail-info:hover,
+.s-edv-mail-info[aria-expanded="true"] {
+    background: var(--sem-teal-ink);
+    color: #fff;
+}
+
+.s-edv-mail-info:focus-visible,
+.s-edv-mail-popover-close:focus-visible {
+    outline: 2px solid var(--sem-teal);
+    outline-offset: 2px;
+}
+
+.s-edv-mail-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: -12px;
+    z-index: 100;
+    display: block;
+    width: 340px;
+    max-width: calc(100vw - 48px);
+    padding: 14px 16px 16px;
+    border: 1px solid var(--sem-line);
+    border-top: 3px solid var(--sem-teal);
+    border-radius: 8px;
+    background: var(--sem-surface);
+    box-shadow: 0 8px 24px rgba(11, 31, 58, .14);
+    color: var(--sem-ink-2);
+    text-align: left;
+    white-space: normal;
+}
+
+.s-edv-mail [hidden] {
+    display: none;
+}
+
+.s-edv-mail-popover.is-left {
+    right: -12px;
+    left: auto;
+}
+
+.s-edv-mail-popover-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+    color: var(--sem-ink);
+    font-size: 14px;
+}
+
+.s-edv-mail-popover-close {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--sem-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.s-edv-mail-popover-close:hover {
+    background: var(--sem-bg);
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-popover-text,
+.s-edv-mail-popover-steps,
+.s-edv-mail-popover-steps > span {
+    display: block;
+}
+
+.s-edv-mail-popover-steps {
+    margin-top: 10px;
+}
+
+.s-edv-mail-popover-steps > span {
+    position: relative;
+    margin-top: 6px;
+    padding-left: 28px;
+}
+
+.s-edv-mail-step-number {
+    position: absolute;
+    top: 1px;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--sem-tint);
+    color: var(--sem-teal-ink);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+}
+
+.s-edv-mail-print-hint {
+    display: none;
+}
+
+@media print {
+    .s-edv-mail-print-hint {
+        display: block;
+    }
+
+    .s-edv-mail-source {
+        max-height: none;
+        overflow: visible;
+    }
+
+    .s-edv-mail-preview {
+        height: 240mm;
+    }
+
+    .s-edv-mail-tabs,
+    .s-edv-mail-actions,
+    .s-edv-mail-footer,
+    .s-edv-mail-pill,
+    #adminmenumain,
+    #wpadminbar,
+    #wpfooter {
+        display: none;
+    }
+}
+
+@media (max-width: 782px) {
+    .s-edv-mail-card {
+        padding: 16px;
+    }
+
+    .s-edv-mail-card .form-table th {
+        width: auto;
+        padding-bottom: 4px;
+    }
+
+    /* Wide lists scroll inside themselves instead of moving the whole page sideways. */
+    .s-edv-mail .widefat {
+        display: block;
+        overflow-x: auto;
+        max-width: 100%;
+    }
+}
+
+/* On small screens the help panel sits at the bottom of the screen, like a sheet, so it never leaves the visible area. */
+@media (max-width: 600px) {
+    .s-edv-mail-popover,
+    .s-edv-mail-popover.is-left {
+        position: fixed;
+        top: auto;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        max-height: 70vh;
+        overflow-y: auto;
+        z-index: 100000;
+    }
+}

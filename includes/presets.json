@@ -1,0 +1,143 @@
+{
+    "about": "Mail by Schönfelder EDV. Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de",
+    "presets": {
+        "gmail": {
+            "label": "Gmail / Google Workspace",
+            "host": "smtp.gmail.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "microsoft": {
+            "label": "Microsoft 365",
+            "host": "smtp.office365.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "outlook": {
+            "label": "Outlook.com / Hotmail",
+            "host": "smtp-mail.outlook.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "ses-eu": {
+            "label": "Amazon SES (eu-central-1)",
+            "host": "email-smtp.eu-central-1.amazonaws.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "ses-us": {
+            "label": "Amazon SES (us-east-1)",
+            "host": "email-smtp.us-east-1.amazonaws.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "brevo": {
+            "label": "Brevo",
+            "host": "smtp-relay.brevo.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "fastmail": {
+            "label": "Fastmail",
+            "host": "smtp.fastmail.com",
+            "port": 465,
+            "encryption": "ssl"
+        },
+        "gmx": {
+            "label": "GMX",
+            "host": "mail.gmx.net",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "hetzner": {
+            "label": "Hetzner",
+            "host": "mail.your-server.de",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "icloud": {
+            "label": "iCloud Mail",
+            "host": "smtp.mail.me.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "ionos": {
+            "label": "IONOS",
+            "host": "smtp.ionos.de",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "mailbox": {
+            "label": "mailbox.org",
+            "host": "smtp.mailbox.org",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "mailgun": {
+            "label": "Mailgun (US)",
+            "host": "smtp.mailgun.org",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "mailgun-eu": {
+            "label": "Mailgun (EU)",
+            "host": "smtp.eu.mailgun.org",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "mailjet": {
+            "label": "Mailjet",
+            "host": "in-v3.mailjet.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "postmark": {
+            "label": "Postmark",
+            "host": "smtp.postmarkapp.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "sendgrid": {
+            "label": "SendGrid",
+            "host": "smtp.sendgrid.net",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "smtp2go": {
+            "label": "SMTP2GO",
+            "host": "mail.smtp2go.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "strato": {
+            "label": "STRATO",
+            "host": "smtp.strato.de",
+            "port": 465,
+            "encryption": "ssl"
+        },
+        "webde": {
+            "label": "WEB.DE",
+            "host": "smtp.web.de",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "yahoo": {
+            "label": "Yahoo Mail",
+            "host": "smtp.mail.yahoo.com",
+            "port": 465,
+            "encryption": "ssl"
+        },
+        "zoho": {
+            "label": "Zoho Mail (com)",
+            "host": "smtp.zoho.com",
+            "port": 587,
+            "encryption": "tls"
+        },
+        "zoho-eu": {
+            "label": "Zoho Mail (eu)",
+            "host": "smtp.zoho.eu",
+            "port": 587,
+            "encryption": "tls"
+        }
+    }
+}

@@ -1,0 +1,3816 @@
+# Mail by Schönfelder EDV. Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
+# Copyright (C) 2026 Schönfelder EDV
+# This file is distributed under the same license as the Mail by Schönfelder EDV package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Mail by Schönfelder EDV 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/schoenfelder-edv/s-edv-mail/issues\n"
+"POT-Creation-Date: 2026-12-23 23:27+0100\n"
+"PO-Revision-Date: 2026-12-20 12:00+0100\n"
+"Last-Translator: Schönfelder EDV\n"
+"Language-Team: Schönfelder EDV\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. translators: %s: name of the new main connection.
+#: admin/actions.php:98
+#, php-format
+msgid "“%s” is now the main connection."
+msgstr "« %s » est désormais la connexion principale."
+
+#. translators: 1: name of the new main connection, 2: name of the former main connection.
+#: admin/actions.php:100
+#, php-format
+msgid "“%1$s” is now the main connection. The former main connection stays as “%2$s” and is the backup connection."
+msgstr "« %1$s » est désormais la connexion principale. L’ancienne connexion principale est conservée sous le nom « %2$s » et sert de connexion de secours."
+
+#. translators: 1: name of the new main connection, 2: name of the former main connection.
+#: admin/actions.php:102
+#, php-format
+msgid "“%1$s” is now the main connection. The former main connection stays as “%2$s”."
+msgstr "« %1$s » est maintenant la connexion principale. L’ancienne connexion principale reste sous le nom « %2$s »."
+
+#: admin/actions.php:119 admin/actions.php:577
+msgid "Unknown form."
+msgstr "Formulaire inconnu."
+
+#: admin/actions.php:127
+msgid "Settings saved. Now send a test email to check that sending works."
+msgstr "Réglages enregistrés. Envoyez maintenant un e-mail de test pour vérifier que l’envoi fonctionne."
+
+#: admin/actions.php:130
+msgid "Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use S-EDV Mail."
+msgstr "Réglages enregistrés. L’envoi est désactivé, WordPress envoie donc toujours ses e-mails comme sans cette extension. Activez « Envoi » pour utiliser S-EDV Mail."
+
+#: admin/actions.php:134
+msgid "Settings saved."
+msgstr "Réglages enregistrés."
+
+#. translators: %s: name of the connection.
+#: admin/actions.php:138
+#, php-format
+msgid "“%s” is now the backup connection. Emails go out through it when the main connection fails."
+msgstr "« %s » est désormais la connexion de secours. Les e-mails passent par elle lorsque la connexion principale échoue."
+
+#: admin/actions.php:177
+msgid "This alert channel does not exist."
+msgstr "Ce canal d’alerte n’existe pas."
+
+#: admin/actions.php:194
+msgid "The account is disconnected. Sending is turned off."
+msgstr "Le compte est déconnecté. L’envoi est désactivé."
+
+#: admin/actions.php:204
+msgid "Save the client ID, the client secret and the tenant first."
+msgstr "Enregistrez d’abord l’ID client, le secret client et le locataire."
+
+#: admin/actions.php:205
+msgid "Save the client ID and the client secret first."
+msgstr "Enregistrez d’abord l’ID client et le secret client."
+
+#: admin/actions.php:296 admin/pages-log.php:201
+msgid "The log entry has expired or does not exist."
+msgstr "L’entrée du journal a expiré ou n’existe pas."
+
+#: admin/actions.php:301
+msgid "The log entry was deleted."
+msgstr "L’entrée du journal a été supprimée."
+
+#: admin/actions.php:302
+msgid "The log entry could not be deleted."
+msgstr "L’entrée du journal n’a pas pu être supprimée."
+
+#: admin/actions.php:313
+msgid "Forwarding is turned off. Allow it in the Options tab under “Email log and archive”."
+msgstr "Le transfert est désactivé. Autorisez-le dans l’onglet Options, sous « Journal des e-mails et archive »."
+
+#: admin/actions.php:314
+msgid "Enter the email address of the new recipient."
+msgstr "Saisissez l’adresse e-mail du nouveau destinataire."
+
+#: admin/actions.php:315
+msgid "Enter one valid email address as the new recipient."
+msgstr "Saisissez une seule adresse e-mail valide comme nouveau destinataire."
+
+#: admin/actions.php:341
+msgid "This action is not available for the entry."
+msgstr "Cette action n’est pas disponible pour cette entrée."
+
+#: admin/actions.php:359
+msgid "Choose an action for the selected entries."
+msgstr "Choisissez une action pour les entrées sélectionnées."
+
+#: admin/actions.php:359
+msgid "Select at least one entry in the list."
+msgstr "Sélectionnez au moins une entrée dans la liste."
+
+#. translators: %d: maximum number of emails.
+#: admin/actions.php:364
+#, php-format
+msgid "You can send at most %d emails again in one step."
+msgstr "Vous pouvez envoyer à nouveau au maximum %d e-mails en une fois."
+
+#. translators: 1: number of deleted entries, 2: number of skipped entries.
+#: admin/actions.php:385
+#, php-format
+msgid "Deleted: %1$d. Skipped: %2$d."
+msgstr "Supprimées : %1$d. Ignorées : %2$d."
+
+#. translators: 1: number of emails sent again, 2: number of emails waiting in the queue, 3: number of skipped emails.
+#: admin/actions.php:387
+#, php-format
+msgid "Sent again: %1$d. Waiting in the queue: %2$d. Skipped: %3$d. Only emails with archived content can be sent again."
+msgstr "Renvoyés : %1$d. En file d’attente : %2$d. Ignorés : %3$d. Seuls les e-mails dont le contenu est archivé peuvent être renvoyés."
+
+#: admin/actions.php:401
+msgid "The settings file could not be created."
+msgstr "Le fichier de réglages n’a pas pu être créé."
+
+#: admin/actions.php:434
+msgid "The file is too large to be a settings file of S-EDV Mail."
+msgstr "Le fichier est trop volumineux pour être un fichier de réglages de S-EDV Mail."
+
+#: admin/actions.php:435
+msgid "Choose the settings file first."
+msgstr "Choisissez d’abord le fichier de réglages."
+
+#: admin/actions.php:436
+msgid "The file could not be uploaded. Try again."
+msgstr "Le fichier n’a pas pu être envoyé. Réessayez."
+
+#: admin/actions.php:437
+msgid "This file is not a settings file of S-EDV Mail."
+msgstr "Ce fichier n’est pas un fichier de réglages de S-EDV Mail."
+
+#: admin/actions.php:438
+msgid "Enter the passphrase that was chosen for the export."
+msgstr "Saisissez la phrase secrète choisie lors de l’export."
+
+#: admin/actions.php:443
+msgid "Nothing was changed."
+msgstr "Rien n’a été modifié."
+
+#: admin/actions.php:443
+msgid "The passphrase does not fit this file, or the file was changed after the export."
+msgstr "La phrase secrète ne correspond pas à ce fichier, ou le fichier a été modifié après l’export."
+
+#: admin/actions.php:447
+msgid "The settings were imported, except for the points listed here. Sending is off: check the connection, turn sending on and send a test email."
+msgstr "Les réglages ont été importés, à l’exception des points indiqués ici. L’envoi est désactivé : vérifiez la connexion, activez l’envoi et envoyez un e-mail de test."
+
+#: admin/actions.php:448
+msgid "The settings were imported. Sending is off: check the connection, turn sending on and send a test email."
+msgstr "Les réglages ont été importés. L’envoi est désactivé : vérifiez la connexion, activez l’envoi et envoyez un e-mail de test."
+
+#: admin/actions.php:450
+msgid "This website is not connected to the Google or Microsoft account yet. Use “Connect account” below, a connection only counts for one website."
+msgstr "Ce site n’est pas encore connecté au compte Google ou Microsoft. Utilisez « Connecter le compte » ci-dessous, une connexion ne vaut que pour un seul site."
+
+#: admin/actions.php:473
+msgid "Log number"
+msgstr "Numéro de journal"
+
+#: admin/actions.php:473 admin/pages-log.php:66 admin/pages-log.php:211
+#: admin/pages-options.php:354 includes/privacy.php:133
+#: includes/privacy.php:154 includes/shop.php:103
+msgid "Status"
+msgstr "État"
+
+#: admin/actions.php:473 includes/privacy.php:131 includes/privacy.php:153
+#: includes/privacy.php:162
+msgid "Time (UTC)"
+msgstr "Date et heure (UTC)"
+
+#: admin/actions.php:474 admin/pages-log.php:64 admin/pages-log.php:216
+msgid "Recipients"
+msgstr "Destinataires"
+
+#: admin/actions.php:474 admin/pages-log.php:65 admin/pages-log.php:376
+#: includes/privacy.php:132 includes/shop.php:101
+msgid "Subject"
+msgstr "Objet"
+
+#: admin/actions.php:523
+msgid "The access token was removed. Delivery feedback is turned off."
+msgstr "Le jeton d’accès a été retiré. Le retour de distribution est désactivé."
+
+#: admin/actions.php:540
+msgid "The domain of the sender address has no public DNS entries that could be checked."
+msgstr "Le domaine de l’adresse d’expédition n’a pas d’entrées DNS publiques à vérifier."
+
+#. translators: %s: name of a mail plugin.
+#: admin/actions.php:556
+#, php-format
+msgid "Server and sender were taken over from %s. Its password cannot be read, so enter it below and save."
+msgstr "Le serveur et l’expéditeur ont été repris de %s. Son mot de passe est illisible : saisissez-le ci-dessous et enregistrez."
+
+#. translators: %s: name of a mail plugin.
+#: admin/actions.php:565
+#, php-format
+msgid "The connection of %s was taken over. Send a test email now. Then deactivate the other plugin under “Plugins”, if it is still active."
+msgstr "La connexion de %s a été reprise. Envoyez maintenant un e-mail de test. Désactivez ensuite l’autre extension sous « Extensions » si elle est encore active."
+
+#: admin/actions.php:580
+msgid "The answer could not be stored. Nothing was changed."
+msgstr "La réponse n’a pas pu être enregistrée. Rien n’a été modifié."
+
+#: admin/actions.php:584
+msgid "This website is now marked as a test copy. Waiting emails were dropped, new ones are not sent."
+msgstr "Ce site est maintenant marqué comme copie de test. Les e-mails en attente ont été abandonnés, les nouveaux ne sont pas envoyés."
+
+#: admin/actions.php:585
+msgid "This website sends emails again. Waiting emails go out within the next minutes."
+msgstr "Ce site envoie de nouveau des e-mails. Les e-mails en attente partent dans les prochaines minutes."
+
+#: admin/actions.php:597
+msgid "The address was released and gets emails again."
+msgstr "L’adresse a été débloquée et reçoit de nouveau des e-mails."
+
+#: admin/actions.php:598
+msgid "The address could not be released."
+msgstr "L’adresse n’a pas pu être débloquée."
+
+#: admin/actions.php:608 admin/pages-options.php:388
+msgid "You are not allowed to manage the network settings."
+msgstr "Vous n’avez pas l’autorisation de gérer les réglages du réseau."
+
+#: admin/actions.php:616
+msgid "Network defaults saved."
+msgstr "Valeurs par défaut du réseau enregistrées."
+
+#: admin/admin.php:42
+msgid "Settings"
+msgstr "Réglages"
+
+#: admin/admin.php:54 includes/health.php:108
+msgid "Setup"
+msgstr "Configuration"
+
+#: admin/admin.php:55 includes/health.php:108
+msgid "Connections"
+msgstr "Connexions"
+
+#: admin/admin.php:56
+msgid "Email log"
+msgstr "Journal des e-mails"
+
+#: admin/admin.php:57
+msgid "Reports"
+msgstr "Rapports"
+
+#: admin/admin.php:58 includes/health.php:108
+msgid "Alerts"
+msgstr "Alertes"
+
+#: admin/admin.php:59
+msgid "Options"
+msgstr "Options"
+
+#: admin/admin.php:102
+msgid "Delete the selected entries permanently?"
+msgstr "Supprimer définitivement les entrées sélectionnées ?"
+
+#: admin/admin.php:121 includes/remote-dashboard.php:199
+msgid "You are not allowed to manage S-EDV Mail."
+msgstr "Vous n’avez pas l’autorisation de gérer S-EDV Mail."
+
+#: admin/admin.php:154 includes/cli.php:60
+msgid "What you can do now:"
+msgstr "Ce que vous pouvez faire maintenant :"
+
+#: admin/admin.php:162 includes/cli.php:66
+msgid "Technical answer for the provider or hosting company"
+msgstr "Réponse technique pour le fournisseur ou l’hébergeur"
+
+#: admin/admin.php:203 includes/overview.php:47 includes/overview.php:64
+#: includes/remote-dashboard.php:153
+msgid "Sending is off"
+msgstr "L’envoi est désactivé"
+
+#: admin/admin.php:203 includes/remote-dashboard.php:157
+msgid "Sending is on"
+msgstr "L’envoi est activé"
+
+#. translators: 1: plugin version, 2: link to the developer.
+#: admin/admin.php:227
+#, php-format
+msgid "S-EDV Mail %1$s · developed by %2$s"
+msgstr "S-EDV Mail %1$s · développé par %2$s"
+
+#: admin/fields.php:135
+msgid "Saved. Leave empty to keep it."
+msgstr "Valeur enregistrée. Laissez vide pour la conserver."
+
+#: admin/fields.php:137
+msgid "Saved encrypted"
+msgstr "Enregistrement chiffré"
+
+#: admin/fields.php:140 admin/pages-setup.php:562
+msgid "Remove"
+msgstr "Retirer"
+
+#: admin/fields.php:234
+msgid "STARTTLS (usually port 587)"
+msgstr "STARTTLS (en général port 587)"
+
+#: admin/fields.php:235
+msgid "SSL/TLS (usually port 465)"
+msgstr "SSL/TLS (en général port 465)"
+
+#: admin/fields.php:236
+msgid "None (local relay only)"
+msgstr "Aucun (relais local uniquement)"
+
+#: admin/help.php:25
+msgid "Which sending method fits"
+msgstr "Quelle méthode d’envoi choisir"
+
+#: admin/help.php:26
+msgid "Use the SMTP server of your mailbox if you already have one at your hosting company, at Microsoft 365 or at Google. Use a mail service for many emails or when the hosting company blocks mail ports. The mail function of the web server is the last resort: many receivers sort these emails out as spam."
+msgstr "Utilisez le serveur SMTP de votre boîte mail si vous en avez déjà une chez votre hébergeur, chez Microsoft 365 ou chez Google. Utilisez un service d’envoi pour un grand nombre d’e-mails ou si l’hébergeur bloque les ports de messagerie. La fonction d’e-mail du serveur web est le dernier recours : de nombreux destinataires classent ces e-mails comme indésirables."
+
+#: admin/help.php:30
+msgid "Encryption and port"
+msgstr "Chiffrement et port"
+
+#: admin/help.php:31
+msgid "Both kinds encrypt the connection, they only start it differently. Take the values your provider names."
+msgstr "Les deux types chiffrent la connexion, ils la démarrent seulement de façon différente. Reprenez les valeurs indiquées par votre fournisseur."
+
+#: admin/help.php:33
+msgid "STARTTLS with port 587: used by most providers."
+msgstr "STARTTLS avec le port 587 : utilisé par la plupart des fournisseurs."
+
+#: admin/help.php:34
+msgid "SSL/TLS with port 465: use it when your provider names port 465."
+msgstr "SSL/TLS avec le port 465 : à utiliser si votre fournisseur indique le port 465."
+
+#: admin/help.php:35
+msgid "None: only for a mail relay on this server. A password is never sent without encryption to another server."
+msgstr "Aucun : uniquement pour un relais de messagerie sur ce serveur. Un mot de passe n’est jamais envoyé sans chiffrement à un autre serveur."
+
+#: admin/help.php:39
+msgid "How the website signs in"
+msgstr "Comment le site s’authentifie"
+
+#: admin/help.php:40
+msgid "The mail server only accepts emails from someone who signs in."
+msgstr "Le serveur de messagerie n’accepte que les e-mails d’un expéditeur authentifié."
+
+#: admin/help.php:42
+msgid "User name and password: the sign-in data of the mailbox. With two-step sign-in, many providers need an app password that you create in the security settings of your account."
+msgstr "Nom d’utilisateur et mot de passe : les données de connexion de la boîte mail. Avec la validation en deux étapes, de nombreux fournisseurs exigent un mot de passe d’application, que vous créez dans les paramètres de sécurité de votre compte."
+
+#: admin/help.php:43
+msgid "Google or Microsoft account: you sign in once at Google or Microsoft, no password is stored. You need your own app at the provider, the help at “Account connection” shows the steps."
+msgstr "Compte Google ou Microsoft : vous vous connectez une seule fois chez Google ou Microsoft, aucun mot de passe n’est enregistré. Vous avez besoin de votre propre application chez le fournisseur, l’aide de « Connexion du compte » indique les étapes."
+
+#: admin/help.php:44
+msgid "No sign-in: only for a relay on this server or in your network that accepts emails without sign-in."
+msgstr "Sans authentification : uniquement pour un relais sur ce serveur ou dans votre réseau qui accepte les e-mails sans authentification."
+
+#: admin/help.php:48
+msgid "Connect a Microsoft account"
+msgstr "Connecter un compte Microsoft"
+
+#: admin/help.php:49
+msgid "You register a small app at Microsoft once. The website then signs in with it, without storing the password of the mailbox."
+msgstr "Vous enregistrez une seule fois une petite application chez Microsoft. Le site s’authentifie ensuite avec elle, sans enregistrer le mot de passe de la boîte mail."
+
+#: admin/help.php:51
+msgid "Open entra.microsoft.com, then App registrations, New registration."
+msgstr "Ouvrez entra.microsoft.com, puis Inscriptions d’applications, Nouvelle inscription."
+
+#: admin/help.php:52
+msgid "Microsoft 365: choose accounts in this organizational directory only. Outlook.com or Hotmail: choose personal Microsoft accounts. As redirect address choose Web and paste the address shown on this page."
+msgstr "Microsoft 365 : choisissez les comptes de cet annuaire organisationnel uniquement. Outlook.com ou Hotmail : choisissez les comptes Microsoft personnels. Comme adresse de redirection, choisissez Web et collez l’adresse affichée sur cette page."
+
+#: admin/help.php:53
+msgid "Under Certificates & secrets, create a client secret and copy its value right away, Microsoft shows it only once."
+msgstr "Sous Certificats & secrets, créez un secret client et copiez tout de suite sa valeur, Microsoft ne l’affiche qu’une seule fois."
+
+#: admin/help.php:54
+msgid "Enter the application (client) ID, the secret and the directory (tenant) ID here, save, then click “Connect account”."
+msgstr "Saisissez ici l’ID d’application (client), le secret et l’ID de l’annuaire (locataire), enregistrez, puis cliquez sur « Connecter le compte »."
+
+#: admin/help.php:55
+msgid "Microsoft 365 only: an administrator turns on “Authenticated SMTP” for the mailbox in the Microsoft 365 admin center under Users, Active users, the name of the user, Mail, Manage email apps."
+msgstr "Microsoft 365 uniquement : un administrateur active « SMTP authentifié » pour la boîte mail dans le Centre d’administration Microsoft 365 sous Utilisateurs, Utilisateurs actifs, le nom de l’utilisateur, Courrier, Gérer les applications de messagerie."
+
+#: admin/help.php:59
+msgid "Connect a Google account"
+msgstr "Connecter un compte Google"
+
+#: admin/help.php:60
+msgid "You create a small app at Google once. The website then signs in with it, without storing the password of the account."
+msgstr "Vous créez une seule fois une petite application chez Google. Le site s’authentifie ensuite avec elle, sans enregistrer le mot de passe du compte."
+
+#: admin/help.php:62
+msgid "Open console.cloud.google.com and create a project."
+msgstr "Ouvrez console.cloud.google.com et créez un projet."
+
+#: admin/help.php:63
+msgid "Under APIs & Services, set up the OAuth consent screen and set its publishing status to “In production”. Otherwise Google ends the connection after seven days."
+msgstr "Sous API et services, configurez l’écran de consentement OAuth et réglez son état de publication sur « En production ». Sinon, Google met fin à la connexion au bout de sept jours."
+
+#: admin/help.php:64
+msgid "Under Credentials, create an OAuth client ID of the type Web application and add the address shown on this page as authorized redirect URI."
+msgstr "Sous Identifiants, créez un ID client OAuth de type Application Web et ajoutez l’adresse affichée sur cette page comme URI de redirection autorisé."
+
+#: admin/help.php:65
+msgid "Enter client ID and client secret here, save, then click “Connect account” and sign in with the Gmail account that sends."
+msgstr "Saisissez ici l’ID client et le secret client, enregistrez, puis cliquez sur « Connecter le compte » et connectez-vous avec le compte Gmail qui envoie."
+
+#: admin/help.php:69
+msgid "Set up a mail service"
+msgstr "Configurer un service d’envoi"
+
+#: admin/help.php:70
+msgid "A mail service sends over HTTPS. It needs a key and a sender domain that you have confirmed there."
+msgstr "Un service d’envoi envoie via HTTPS. Il a besoin d’une clé et d’un domaine d’expédition que vous y avez confirmé."
+
+#: admin/help.php:72
+msgid "Create an account at the service and confirm your sending domain there. The service shows the DNS entries for it."
+msgstr "Créez un compte auprès du service et confirmez-y votre domaine d’expédition. Le service affiche les entrées DNS nécessaires."
+
+#: admin/help.php:73
+msgid "Create a key with the right to send emails and paste it here. “Where to find the key” names the place."
+msgstr "Créez une clé avec le droit d’envoyer des e-mails et collez-la ici. « Où trouver la clé » indique l’emplacement."
+
+#: admin/help.php:74
+msgid "Use a sender address of the confirmed domain and send a test email."
+msgstr "Utilisez une adresse d’expédition du domaine confirmé et envoyez un e-mail de test."
+
+#: admin/help.php:78
+msgid "Which sender address works"
+msgstr "Quelle adresse d’expédition fonctionne"
+
+#: admin/help.php:79
+msgid "Receiving servers check whether your server may send for the domain of the sender address. If not, the email is rejected or ends up in spam."
+msgstr "Les serveurs destinataires vérifient si votre serveur peut envoyer pour le domaine de l’adresse d’expédition. Sinon, l’e-mail est refusé ou finit dans les indésirables."
+
+#: admin/help.php:81
+msgid "Mailbox: use the address of the mailbox or an alias that your provider allows."
+msgstr "Boîte mail : utilisez l’adresse de la boîte mail ou un alias autorisé par votre fournisseur."
+
+#: admin/help.php:82
+msgid "Mail service: use an address of the domain you confirmed there."
+msgstr "Service d’envoi : utilisez une adresse du domaine que vous y avez confirmé."
+
+#: admin/help.php:83
+msgid "“Use this address for every email” stops plugins from sending with addresses that would be rejected."
+msgstr "« Utiliser cette adresse pour chaque e-mail » empêche les extensions d’envoyer avec des adresses qui seraient refusées."
+
+#: admin/help.php:87
+msgid "Read the test result"
+msgstr "Lire le résultat du test"
+
+#: admin/help.php:88
+msgid "The test shows every step from the connection to the handover of the email. The first red step names the problem, the explanation below says what to do. “Accepted” means that the server took the email. Whether it reached the inbox only the inbox shows, or the delivery feedback of a mail service."
+msgstr "Le test affiche chaque étape, de la connexion à la remise de l’e-mail. La première étape en rouge nomme le problème, l’explication en dessous indique quoi faire. « Accepté » signifie que le serveur a pris en charge l’e-mail. Seule la boîte de réception montre s’il y est arrivé, ou le retour de distribution d’un service d’envoi."
+
+#: admin/help.php:92
+msgid "When the backup connection steps in"
+msgstr "Quand la connexion de secours prend le relais"
+
+#: admin/help.php:93
+msgid "It sends an email when the first attempt fails before the email was handed over."
+msgstr "Elle envoie un e-mail lorsque la première tentative échoue avant la remise de l’e-mail."
+
+#: admin/help.php:95
+msgid "Add a second connection under “Additional connections”, best at another provider."
+msgstr "Ajoutez une deuxième connexion sous « Connexions supplémentaires », de préférence chez un autre fournisseur."
+
+#: admin/help.php:96
+msgid "Choose it here as backup connection and save."
+msgstr "Choisissez-la ici comme connexion de secours et enregistrez."
+
+#: admin/help.php:97
+msgid "The email log marks every email that went out through the backup connection, and an alert tells you."
+msgstr "Le journal des e-mails marque chaque e-mail parti par la connexion de secours, et une alerte vous prévient."
+
+#: admin/help.php:101
+msgid "Send certain emails another way"
+msgstr "Envoyer certains e-mails autrement"
+
+#: admin/help.php:102
+msgid "A rule sends matching emails through another connection, for example invoices of the shop through a mail service."
+msgstr "Une règle envoie les e-mails correspondants par une autre connexion, par exemple les factures de la boutique par un service d’envoi."
+
+#: admin/help.php:104
+msgid "Choose what the rule checks: recipient, domain, subject, message, sender address or the plugin that sends."
+msgstr "Choisissez ce que la règle vérifie : destinataire, domaine, objet, message, adresse d’expédition ou l’extension qui envoie."
+
+#: admin/help.php:105
+msgid "Enter the text to look for and choose the connection."
+msgstr "Saisissez le texte à rechercher et choisissez la connexion."
+
+#: admin/help.php:106
+msgid "The rules are checked from top to bottom, the first match decides."
+msgstr "Les règles sont vérifiées de haut en bas, la première correspondance décide."
+
+#: admin/help.php:110
+msgid "What to do with a failed email"
+msgstr "Que faire d’un e-mail en échec"
+
+#: admin/help.php:111
+msgid "The explanation names the cause in plain words, the steps show where sending stopped."
+msgstr "L’explication nomme la cause en termes simples, les étapes montrent où l’envoi s’est arrêté."
+
+#: admin/help.php:113
+msgid "Fix the cause, for example the password, the sender address or the recipient."
+msgstr "Corrigez la cause, par exemple le mot de passe, l’adresse d’expédition ou le destinataire."
+
+#: admin/help.php:114 includes/guidance.php:576
+msgid "Send a test email from the Setup tab."
+msgstr "Envoyez un e-mail de test depuis l’onglet Configuration."
+
+#: admin/help.php:115
+msgid "Then send this email again under Actions. With an archived text it goes to the original recipients again."
+msgstr "Envoyez ensuite cet e-mail à nouveau sous Actions. Avec un texte archivé, il part de nouveau aux destinataires d’origine."
+
+#: admin/help.php:119
+msgid "How alerts work"
+msgstr "Fonctionnement des alertes"
+
+#: admin/help.php:120
+msgid "S-EDV Mail reports failed emails, the use of the backup connection and bounces reported by a mail service. If a channel keeps failing, it waits longer before the next try."
+msgstr "S-EDV Mail signale les e-mails en échec, l’utilisation de la connexion de secours et les e-mails non distribuables signalés par un service d’envoi. Si un canal échoue à plusieurs reprises, il attend plus longtemps avant le prochain essai."
+
+#: admin/help.php:122
+msgid "Send alert emails through another connection than the main one, so they also arrive when the main server is down."
+msgstr "Envoyez les e-mails d’alerte par une autre connexion que la connexion principale, pour qu’ils arrivent aussi quand le serveur principal est en panne."
+
+#: admin/help.php:123
+msgid "Check every channel with “Send test alert” in the list of active channels."
+msgstr "Vérifiez chaque canal avec « Envoyer une alerte de test » dans la liste des canaux actifs."
+
+#. translators: 1: number of minutes, 2: number of minutes for SMS.
+#: admin/help.php:126
+#, php-format
+msgid "At least %1$d minutes lie between two alerts of one channel, %2$d minutes for SMS. Failures in between are reported together."
+msgstr "Au moins %1$d minutes séparent deux alertes d’un même canal, %2$d minutes pour les SMS. Les échecs survenus entre-temps sont signalés ensemble."
+
+#: admin/help.php:133
+msgid "Where to find the webhook address"
+msgstr "Où trouver l’adresse du webhook"
+
+#: admin/help.php:134
+msgid "Every chat creates the address in the settings of the channel."
+msgstr "Chaque messagerie crée l’adresse dans les paramètres du canal."
+
+#: admin/help.php:136
+msgid "Slack: create an app with Incoming Webhooks and copy the webhook URL."
+msgstr "Slack : créez une app avec Incoming Webhooks et copiez la Webhook URL."
+
+#: admin/help.php:137
+msgid "Microsoft Teams: add a workflow for webhook requests to the channel and copy its address."
+msgstr "Microsoft Teams : ajoutez au canal un workflow pour les requêtes webhook et copiez son adresse."
+
+#: admin/help.php:138
+msgid "Discord: channel settings, Integrations, Webhooks, New Webhook, copy the URL."
+msgstr "Discord : Paramètres du salon, Intégrations, Webhooks, Nouveau webhook, copiez l’URL."
+
+#: admin/help.php:139
+msgid "Own webhook: receives a JSON document. The bearer token arrives in the Authorization header."
+msgstr "Webhook personnalisé : reçoit un document JSON. Le jeton Bearer arrive dans l’en-tête Authorization."
+
+#: admin/help.php:143 admin/pages-options.php:68
+msgid "SMS through Twilio"
+msgstr "SMS via Twilio"
+
+#: admin/help.php:144
+msgid "Twilio charges every SMS to your account."
+msgstr "Twilio facture chaque SMS sur votre compte."
+
+#: admin/help.php:146
+msgid "Copy the Account SID and the Auth token from the start page of the Twilio console."
+msgstr "Copiez l’Account SID et l’Auth token depuis la page d’accueil de la console Twilio."
+
+#: admin/help.php:147
+msgid "Sender number: a Twilio number that can send SMS."
+msgstr "Numéro d’expéditeur : un numéro Twilio capable d’envoyer des SMS."
+
+#: admin/help.php:148
+msgid "Recipient number: your mobile number with country code, for example +491234567890."
+msgstr "Numéro du destinataire : votre numéro de mobile avec l’indicatif du pays, par exemple +491234567890."
+
+#: admin/help.php:152
+msgid "Set up Telegram"
+msgstr "Configurer Telegram"
+
+#: admin/help.php:153
+msgid "Alerts come from your own bot. Telegram only delivers them after you have written to the bot once."
+msgstr "Les alertes viennent de votre propre bot. Telegram ne les remet qu’après que vous avez écrit une fois au bot."
+
+#: admin/help.php:155
+msgid "Open @BotFather in Telegram, send /newbot and follow the steps. BotFather answers with the bot token."
+msgstr "Ouvrez @BotFather dans Telegram, envoyez /newbot et suivez les étapes. BotFather répond avec le jeton du bot."
+
+#: admin/help.php:156
+msgid "Send your bot any message, or add it to the group."
+msgstr "Envoyez un message quelconque à votre bot, ou ajoutez-le au groupe."
+
+#: admin/help.php:157
+msgid "The chat ID is shown when you open api.telegram.org/bot followed by the token and /getUpdates in the browser. Group IDs start with a minus, those of large groups and channels with -100. A public channel can also be entered as @name."
+msgstr "L’identifiant de discussion s’affiche en ouvrant dans le navigateur api.telegram.org/bot suivi du jeton et de /getUpdates. Les identifiants de groupe commencent par un signe moins, ceux des grands groupes et des canaux par -100. Un canal public peut aussi être saisi sous la forme @nom."
+
+#: admin/help.php:161
+msgid "What the log stores"
+msgstr "Ce que le journal enregistre"
+
+#: admin/help.php:162
+msgid "Without archive the log keeps time, addresses, subject and status. With archive it also keeps the text and the attachments, encrypted, so you can view, send again and export an email."
+msgstr "Sans archive, le journal conserve l’heure, les adresses, l’objet et le statut. Avec archive, il conserve aussi le texte et les pièces jointes, chiffrés, pour que vous puissiez afficher, renvoyer et exporter un e-mail."
+
+#: admin/help.php:164
+msgid "Emails of WordPress with reset links, confirmation links or sign-in data are never archived."
+msgstr "Les e-mails de WordPress contenant des liens de réinitialisation, des liens de confirmation ou des données de connexion ne sont jamais archivés."
+
+#: admin/help.php:165
+msgid "Entries older than the chosen time are deleted automatically."
+msgstr "Les entrées plus anciennes que la durée choisie sont supprimées automatiquement."
+
+#: admin/help.php:169 admin/pages-options.php:172
+msgid "Queue and send limit"
+msgstr "File d’attente et limite d’envoi"
+
+#: admin/help.php:170
+msgid "With the queue the page does not wait for the mail server. The emails go out in the background within the next minute."
+msgstr "Avec la file d’attente, la page n’attend pas le serveur de messagerie. Les e-mails partent en arrière-plan dans la minute qui suit."
+
+#: admin/help.php:172
+msgid "Send limit: at most this many emails per period, more wait for the next period."
+msgstr "Limite d’envoi : au maximum ce nombre d’e-mails par période, les suivants attendent la période suivante."
+
+#: admin/help.php:173
+msgid "Order: emails of WordPress go first, then those of shop plugins. All other senders take turns, and one plugin or theme can have at most 500 emails waiting."
+msgstr "Ordre : les e-mails de WordPress passent en premier, puis ceux des extensions de boutique. Tous les autres expéditeurs passent à tour de rôle, et une extension ou un thème peut avoir au maximum 500 e-mails en attente."
+
+#: admin/help.php:174
+msgid "Emails of WordPress with reset links or sign-in data never wait and are not counted."
+msgstr "Les e-mails de WordPress contenant des liens de réinitialisation ou des données de connexion n’attendent jamais et ne sont pas comptés."
+
+#: admin/help.php:175
+msgid "An email that waits longer than three days and one period is not sent. The email log reports it."
+msgstr "Un e-mail qui attend plus de trois jours et une période n’est pas envoyé. Le journal des e-mails le signale."
+
+#: admin/help.php:179 admin/pages-log.php:372 admin/pages-options.php:242
+msgid "Opens and clicks"
+msgstr "Ouvertures et clics"
+
+#: admin/help.php:180
+msgid "Measuring needs the consent of the recipient. S-EDV Mail only measures emails that another plugin marks and confirms through the filters. It stores one signal per email, without IP address and without browser data."
+msgstr "La mesure nécessite le consentement du destinataire. S-EDV Mail ne mesure que les e-mails qu’une autre extension marque et confirme via les filtres. Il enregistre un seul signal par e-mail, sans adresse IP et sans données du navigateur."
+
+#: admin/help.php:184
+msgid "Move the settings to another website"
+msgstr "Transférer les réglages vers un autre site"
+
+#: admin/help.php:185
+msgid "The file is encrypted. Without the passphrase nobody can open it, keep it safe."
+msgstr "Le fichier est chiffré. Sans la phrase secrète, personne ne peut l’ouvrir, conservez-la en lieu sûr."
+
+#: admin/help.php:187
+msgid "Enter a passphrase of at least 12 characters and download the settings file."
+msgstr "Saisissez une phrase secrète d’au moins 12 caractères et téléchargez le fichier de réglages."
+
+#: admin/help.php:188
+msgid "On the other website, install S-EDV Mail, choose the file here and enter the passphrase."
+msgstr "Sur l’autre site, installez S-EDV Mail, choisissez le fichier ici et saisissez la phrase secrète."
+
+#: admin/help.php:189
+msgid "Check the settings, connect a Google or Microsoft account again, then turn on sending in the Setup tab."
+msgstr "Vérifiez les réglages, connectez de nouveau un compte Google ou Microsoft, puis activez l’envoi dans l’onglet Configuration."
+
+#: admin/help.php:193
+msgid "Delivery feedback for developers"
+msgstr "Retour de distribution pour les développeurs"
+
+#: admin/help.php:194
+msgid "A mail service or your own mail server reports here what happened to an email after the handover."
+msgstr "Un service d’envoi ou votre propre serveur de messagerie signale ici ce qu’il est advenu d’un e-mail après sa remise."
+
+#: admin/help.php:196
+msgid "Create an access token. It is shown only once. The website must run over HTTPS."
+msgstr "Créez un jeton d’accès. Il n’est affiché qu’une seule fois. Le site doit fonctionner en HTTPS."
+
+#: admin/help.php:197
+msgid "Let the service send a POST request to the address with the header Authorization: Bearer and the token."
+msgstr "Faites envoyer par le service une requête POST à l’adresse avec l’en-tête Authorization: Bearer et le jeton."
+
+#: admin/help.php:198
+msgid "The email log then shows delivered, delayed or bounced."
+msgstr "Le journal des e-mails affiche ensuite distribué, retardé ou non distribuable."
+
+#. translators: %s: title of the help topic.
+#: admin/help.php:223
+#, php-format
+msgid "Help: %s"
+msgstr "Aide : %s"
+
+#: admin/help.php:232
+msgid "Close help"
+msgstr "Fermer l’aide"
+
+#: admin/pages-log.php:42 admin/pages-log.php:354 admin/pages-log.php:449
+#: includes/log.php:427
+msgid "Accepted"
+msgstr "Accepté"
+
+#: admin/pages-log.php:42
+msgid "All"
+msgstr "Tous"
+
+#: admin/pages-log.php:42 admin/pages-log.php:355 admin/pages-log.php:450
+#: includes/queue.php:102
+msgid "Failed"
+msgstr "En échec"
+
+#: admin/pages-log.php:54
+msgid "Search subject or recipient"
+msgstr "Rechercher un objet ou un destinataire"
+
+#: admin/pages-log.php:55
+msgid "Subject or recipient"
+msgstr "Objet ou destinataire"
+
+#: admin/pages-log.php:56
+msgid "Search"
+msgstr "Rechercher"
+
+#: admin/pages-log.php:62
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+#: admin/pages-log.php:63 admin/pages-log.php:209 includes/shop.php:100
+msgid "Time"
+msgstr "Date et heure"
+
+#. translators: %d: log number.
+#: admin/pages-log.php:71
+#, php-format
+msgid "Select entry %d"
+msgstr "Sélectionner l’entrée %d"
+
+#. translators: %s: date and time the email was created.
+#: admin/pages-log.php:76
+#, php-format
+msgid "Created: %s"
+msgstr "Créé : %s"
+
+#: admin/pages-log.php:80 admin/pages-log.php:223
+msgid "(no subject)"
+msgstr "(sans objet)"
+
+#: admin/pages-log.php:85
+msgid "No emails found."
+msgstr "Aucun e-mail trouvé."
+
+#: admin/pages-log.php:91
+msgid "Bulk action"
+msgstr "Action groupée"
+
+#: admin/pages-log.php:91
+msgid "Delete"
+msgstr "Supprimer"
+
+#: admin/pages-log.php:91
+msgid "Send again"
+msgstr "Envoyer à nouveau"
+
+#: admin/pages-log.php:92
+msgid "Apply"
+msgstr "Appliquer"
+
+#. translators: %d: number of emails.
+#: admin/pages-log.php:95
+#, php-format
+msgid "%d email"
+msgid_plural "%d emails"
+msgstr[0] "%d e-mail"
+msgstr[1] "%d e-mails"
+
+#: admin/pages-log.php:97 admin/pages-log.php:164 admin/pages-options.php:431
+msgid "Previous"
+msgstr "Précédent"
+
+#. translators: 1: current page, 2: number of pages.
+#: admin/pages-log.php:99 admin/pages-log.php:166
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "Page %1$d sur %2$d"
+
+#: admin/pages-log.php:101 admin/pages-log.php:168 admin/pages-options.php:434
+msgid "Next"
+msgstr "Suivant"
+
+#. translators: %d: number of days.
+#: admin/pages-log.php:110
+#, php-format
+msgid "Entries are deleted automatically after %d days. “Accepted” means the mail server or mail service took over the email."
+msgstr "Les entrées sont supprimées automatiquement après %d jours. « Accepté » signifie que le serveur de messagerie ou le service d’envoi a pris en charge l’e-mail."
+
+#: admin/pages-log.php:113
+msgid "Export list as CSV"
+msgstr "Exporter la liste en CSV"
+
+#: admin/pages-log.php:132
+msgid "Blocked addresses"
+msgstr "Adresses bloquées"
+
+#: admin/pages-log.php:133
+msgid "A mail service has reported these addresses as undeliverable. They get no more emails until you release them. Password emails still go out."
+msgstr "Un service d’e-mail a signalé ces adresses comme non distribuables. Elles ne reçoivent plus d’e-mails tant que vous ne les débloquez pas. Les e-mails de mot de passe partent toujours."
+
+#: admin/pages-log.php:139 admin/pages-options.php:344
+msgid "Address"
+msgstr "Adresse"
+
+#: admin/pages-log.php:140
+msgid "Blocked since"
+msgstr "Bloquée depuis"
+
+#: admin/pages-log.php:141 includes/privacy.php:163
+msgid "Reason"
+msgstr "Raison"
+
+#: admin/pages-log.php:142
+msgid "Action"
+msgstr "Action"
+
+#: admin/pages-log.php:149 includes/delivery.php:92
+msgid "Undeliverable according to the mail service"
+msgstr "Non distribuable selon le service d’envoi"
+
+#: admin/pages-log.php:153
+msgid "Release"
+msgstr "Débloquer"
+
+#: admin/pages-log.php:185
+msgid "no rule matched"
+msgstr "aucune règle ne correspond"
+
+#: admin/pages-log.php:188
+msgid "backup connection used"
+msgstr "connexion de secours utilisée"
+
+#: admin/pages-log.php:198
+msgid "Back to the email log"
+msgstr "Retour au journal des e-mails"
+
+#: admin/pages-log.php:210
+msgid "Created"
+msgstr "Créé"
+
+#: admin/pages-log.php:212 admin/pages-options.php:337 includes/privacy.php:145
+msgid "Delivery feedback"
+msgstr "Retour de distribution"
+
+#: admin/pages-log.php:213
+msgid "Sent by"
+msgstr "Envoyé par"
+
+#: admin/pages-log.php:214
+msgid "Connection"
+msgstr "Connexion"
+
+#: admin/pages-log.php:215 admin/pages-setup.php:215
+msgid "Sender"
+msgstr "Expéditeur"
+
+#: admin/pages-log.php:219
+msgid "Left out, blocked"
+msgstr "Exclu, car bloqué"
+
+#: admin/pages-log.php:220
+msgid "Reply to"
+msgstr "Répondre à"
+
+#: admin/pages-log.php:221 admin/pages-options.php:164
+msgid "Attachments"
+msgstr "Pièces jointes"
+
+#: admin/pages-log.php:235
+msgid "What happened"
+msgstr "Ce qui s’est passé"
+
+#: admin/pages-log.php:240
+msgid "Why the backup connection was used"
+msgstr "Pourquoi la connexion de secours a été utilisée"
+
+#: admin/pages-log.php:245
+msgid "Message"
+msgstr "Message"
+
+#: admin/pages-log.php:248
+msgid "The content of this email is never archived, because it can contain sign-in links or keys."
+msgstr "Le contenu de cet e-mail n’est jamais archivé, car il peut contenir des liens de connexion ou des clés."
+
+#: admin/pages-log.php:249
+msgid "Another plugin or the operator of this website keeps the content of this email out of the archive."
+msgstr "Une autre extension ou l’exploitant de ce site exclut le contenu de cet e-mail de l’archive."
+
+#: admin/pages-log.php:250
+msgid "The queue has removed the content of this email. The log has no copy of it."
+msgstr "La file d’attente a supprimé le contenu de cet e-mail. Le journal n’en a pas de copie."
+
+#: admin/pages-log.php:251
+msgid "The content of this email was not archived. You can turn on the archive in the options."
+msgstr "Le contenu de cet e-mail n’a pas été archivé. Vous pouvez activer l’archive dans les options."
+
+#: admin/pages-log.php:254
+msgid "The content cannot be read with the current encryption key."
+msgstr "Le contenu ne peut pas être lu avec la clé de chiffrement actuelle."
+
+#: admin/pages-log.php:258
+msgid "The archived content was shortened to 256 KB."
+msgstr "Le contenu archivé a été raccourci à 256 Ko."
+
+#: admin/pages-log.php:265
+msgid "Preview of the email"
+msgstr "Aperçu de l’e-mail"
+
+#: admin/pages-log.php:268
+msgid "A long email can be cut off here. The complete email is in the EML file."
+msgstr "Un e-mail long peut être coupé ici. L’e-mail complet se trouve dans le fichier EML."
+
+#: admin/pages-log.php:269
+msgid "Show source text"
+msgstr "Afficher le texte source"
+
+#: admin/pages-log.php:276
+msgid "Actions"
+msgstr "Actions"
+
+#. translators: %s: file name.
+#: admin/pages-log.php:281
+#, php-format
+msgid "Download %s"
+msgstr "Télécharger %s"
+
+#: admin/pages-log.php:284
+msgid "Send again to the original recipients"
+msgstr "Envoyer à nouveau aux destinataires d’origine"
+
+#: admin/pages-log.php:285
+msgid "Download as EML file"
+msgstr "Télécharger en fichier EML"
+
+#: admin/pages-log.php:287
+msgid "Delete log entry"
+msgstr "Supprimer l’entrée du journal"
+
+#: admin/pages-log.php:288
+msgid "Print"
+msgstr "Imprimer"
+
+#: admin/pages-log.php:293
+msgid "Send a copy to another address"
+msgstr "Envoyer une copie à une autre adresse"
+
+#: admin/pages-log.php:295
+msgid "Send copy"
+msgstr "Envoyer la copie"
+
+#: admin/pages-log.php:296
+msgid "The copy does not go to the former Cc, Bcc or reply addresses."
+msgstr "La copie n’est pas envoyée aux anciennes adresses Cc, Cci ou de réponse."
+
+#. translators: %s: number of emails.
+#: admin/pages-log.php:326
+#, php-format
+msgid "%s email waits in the queue."
+msgid_plural "%s emails wait in the queue."
+msgstr[0] "%s e-mail attend dans la file d’attente."
+msgstr[1] "%s e-mails attendent dans la file d’attente."
+
+#: admin/pages-log.php:328
+msgid "Show the queue"
+msgstr "Afficher la file d’attente"
+
+#. translators: %d: number of days.
+#: admin/pages-log.php:347 admin/pages-options.php:146
+#, php-format
+msgid "%d days"
+msgstr "%d jours"
+
+#: admin/pages-log.php:353
+msgid "Emails"
+msgstr "E-mails"
+
+#: admin/pages-log.php:356
+msgid "Delivery confirmed"
+msgstr "Distribution confirmée"
+
+#: admin/pages-log.php:357
+msgid "Undeliverable"
+msgstr "Non distribuable"
+
+#: admin/pages-log.php:367
+msgid "Days in UTC. Dark bars are accepted emails, red bars are failed ones."
+msgstr "Jours en UTC. Les barres foncées sont les e-mails acceptés, les barres rouges les e-mails en échec."
+
+#: admin/pages-log.php:367 admin/pages-log.php:423 admin/pages-log.php:446
+msgid "Emails per day"
+msgstr "E-mails par jour"
+
+#: admin/pages-log.php:372
+msgid "Only emails that were cleared for measuring with the consent of the recipient."
+msgstr "Uniquement les e-mails autorisés pour la mesure avec le consentement du destinataire."
+
+#: admin/pages-log.php:377
+msgid "Measured"
+msgstr "Mesuré"
+
+#: admin/pages-log.php:378
+msgid "Opened"
+msgstr "Ouvert"
+
+#: admin/pages-log.php:379
+msgid "Clicked"
+msgstr "Cliqué"
+
+#: admin/pages-log.php:396
+msgid "Emails that wait for the background task or for the next window of the send limit."
+msgstr "E-mails qui attendent la tâche d’arrière-plan ou la prochaine fenêtre de la limite d’envoi."
+
+#: admin/pages-log.php:396 admin/pages-options.php:180
+msgid "Queue"
+msgstr "File d’attente"
+
+#. translators: 1: date, 2: accepted emails, 3: failed emails.
+#: admin/pages-log.php:431
+#, php-format
+msgid "%1$s: %2$d accepted, %3$d failed"
+msgstr "%1$s, acceptés : %2$d, en échec : %3$d"
+
+#. translators: %s: highest number of emails on one day.
+#: admin/pages-log.php:442
+#, php-format
+msgid "Peak: %s per day"
+msgstr "Pic : %s par jour"
+
+#: admin/pages-log.php:448
+msgid "Day"
+msgstr "Jour"
+
+#: admin/pages-options.php:27
+msgid "Alert by email"
+msgstr "Alerte par e-mail"
+
+#: admin/pages-options.php:28
+msgid "You get a message when emails fail, when the backup connection had to step in or when a mail service reports a bounce."
+msgstr "Vous recevez un message quand des e-mails échouent, quand la connexion de secours a dû prendre le relais ou quand un service d’envoi signale un e-mail non distribuable."
+
+#: admin/pages-options.php:34
+msgid "Send alerts to"
+msgstr "Envoyer les alertes à"
+
+#: admin/pages-options.php:35 admin/pages-setup.php:504
+#: admin/pages-setup.php:522
+msgid "Send through"
+msgstr "Envoyer via"
+
+#: admin/pages-options.php:36
+msgid "Pick another connection than the main one, so the alert still arrives when the main server is down."
+msgstr "Choisissez une autre connexion que la connexion principale, pour que l’alerte arrive même si le serveur principal est en panne."
+
+#: admin/pages-options.php:44
+msgid "Chat and webhook"
+msgstr "Chat et webhook"
+
+#: admin/pages-options.php:45
+msgid "Paste the incoming webhook address of the channel. Addresses are stored encrypted and are not shown again."
+msgstr "Collez l’adresse du webhook entrant du canal. Les adresses sont enregistrées sous forme chiffrée et ne sont plus affichées ensuite."
+
+#. translators: %s: name of the chat service.
+#: admin/pages-options.php:53
+#, php-format
+msgid "%s webhook address"
+msgstr "Adresse du webhook %s"
+
+#: admin/pages-options.php:55
+msgid "Own webhook address"
+msgstr "Adresse de votre propre webhook"
+
+#: admin/pages-options.php:57
+msgid "Receives a JSON document with event, website, number of failures, categories and log numbers."
+msgstr "Reçoit un document JSON avec l’évènement, le site, le nombre d’échecs, les catégories et les numéros de journal."
+
+#: admin/pages-options.php:59
+msgid "Webhook bearer token"
+msgstr "Jeton Bearer du webhook"
+
+#: admin/pages-options.php:61
+msgid "Optional. Sent as Authorization header to your own webhook."
+msgstr "Facultatif. Envoyé comme en-tête Authorization à votre propre webhook."
+
+#: admin/pages-options.php:68
+msgid "Needs your own Twilio account. Phone numbers in international format, for example +491234567890."
+msgstr "Nécessite votre propre compte Twilio. Numéros de téléphone au format international, par exemple +491234567890."
+
+#: admin/pages-options.php:72
+msgid "Account SID"
+msgstr "Account SID"
+
+#: admin/pages-options.php:73
+msgid "Auth token"
+msgstr "Auth token"
+
+#: admin/pages-options.php:75
+msgid "“Remove” also deletes the account SID and both numbers."
+msgstr "« Retirer » efface aussi l’Account SID et les deux numéros."
+
+#: admin/pages-options.php:77
+msgid "Sender number"
+msgstr "Numéro d’expéditeur"
+
+#: admin/pages-options.php:78
+msgid "Recipient number"
+msgstr "Numéro du destinataire"
+
+#: admin/pages-options.php:84
+msgid "Needs your own bot from BotFather. Start a chat with the bot or add it to the group first, otherwise Telegram does not deliver its messages."
+msgstr "Nécessite votre propre bot créé avec BotFather. Démarrez d’abord une conversation avec le bot ou ajoutez-le au groupe, sinon Telegram ne remet pas ses messages."
+
+#: admin/pages-options.php:88
+msgid "Bot token"
+msgstr "Jeton du bot"
+
+#: admin/pages-options.php:90
+msgid "“Remove” also deletes the chat ID."
+msgstr "« Retirer » efface aussi l’identifiant de discussion."
+
+#: admin/pages-options.php:92
+msgid "Chat ID"
+msgstr "Identifiant du chat"
+
+#: admin/pages-options.php:93
+msgid "Number of the chat or group, or the public name of a channel such as @mychannel."
+msgstr "Numéro du chat ou du groupe, ou nom public d’un canal comme @moncanal."
+
+#: admin/pages-options.php:98
+msgid "Save alerts"
+msgstr "Enregistrer les alertes"
+
+#: admin/pages-options.php:102
+msgid "Active channels"
+msgstr "Canaux actifs"
+
+#: admin/pages-options.php:104
+msgid "No alert channel is set up yet."
+msgstr "Aucun canal d’alerte n’est encore configuré."
+
+#: admin/pages-options.php:109
+msgid "Channel"
+msgstr "Canal"
+
+#: admin/pages-options.php:110
+msgid "Last alert"
+msgstr "Dernière alerte"
+
+#: admin/pages-options.php:111
+msgid "Test"
+msgstr "Test"
+
+#: admin/pages-options.php:123
+msgid "Send test alert"
+msgstr "Envoyer une alerte de test"
+
+#: admin/pages-options.php:151
+msgid "Email log and archive"
+msgstr "Journal des e-mails et archive"
+
+#: admin/pages-options.php:152
+msgid "The log always keeps time, addresses, subject and status. Content and attachments are only stored if you turn them on, and then encrypted."
+msgstr "Le journal des e-mails conserve toujours la date et l’heure, les adresses, l’objet et l’état. Le contenu et les pièces jointes ne sont enregistrés que si vous les activez, et sont alors chiffrés."
+
+#: admin/pages-options.php:158
+msgid "Keep entries for"
+msgstr "Conserver les entrées pendant"
+
+#: admin/pages-options.php:159
+msgid "Older entries are deleted automatically, including archived content, queue entries and measuring data."
+msgstr "Les entrées plus anciennes sont supprimées automatiquement, y compris le contenu archivé, les entrées de la file d’attente et les données de mesure."
+
+#: admin/pages-options.php:161
+msgid "Archive the message text (up to 256 KB per email)"
+msgstr "Archiver le texte du message (jusqu’à 256 Ko par e-mail)"
+
+#: admin/pages-options.php:161
+msgid "Content"
+msgstr "Contenu"
+
+#: admin/pages-options.php:162
+msgid "Needed to view, send again or export an email. Emails of WordPress with reset links, confirmation links and sign-in data are never archived. Other plugins can mark their own emails in the same way."
+msgstr "Nécessaire pour afficher, renvoyer ou exporter un e-mail. Les e-mails de WordPress contenant des liens de réinitialisation, des liens de confirmation ou des données de connexion ne sont jamais archivés. Les autres extensions peuvent marquer leurs propres e-mails de la même façon."
+
+#: admin/pages-options.php:164
+msgid "Archive attachments (up to 1.5 MB per email)"
+msgstr "Archiver les pièces jointes (jusqu’à 1,5 Mo par e-mail)"
+
+#: admin/pages-options.php:165
+msgid "Allow sending an archived email to another address"
+msgstr "Autoriser l’envoi d’un e-mail archivé à une autre adresse"
+
+#: admin/pages-options.php:165
+msgid "Forwarding"
+msgstr "Transfert"
+
+#: admin/pages-options.php:173
+msgid "Both need a working WordPress cron. A system cron that runs every minute is recommended."
+msgstr "Les deux nécessitent un cron WordPress fonctionnel. Un cron système exécuté chaque minute est recommandé."
+
+#: admin/pages-options.php:180
+msgid "Send emails in the background instead of during the page request"
+msgstr "Envoyer les e-mails en arrière-plan plutôt que pendant le chargement de la page"
+
+#: admin/pages-options.php:181
+msgid "Emails of WordPress with reset links, confirmation links and sign-in data are always sent immediately."
+msgstr "Les e-mails de WordPress contenant des liens de réinitialisation, des liens de confirmation ou des données de connexion sont toujours envoyés immédiatement."
+
+#: admin/pages-options.php:183
+msgid "Send limit"
+msgstr "Limite d’envoi"
+
+#: admin/pages-options.php:185
+msgid "Highest number of emails per period, 0 means no limit. Emails above the limit wait in the queue until the next period begins. Emails of WordPress with reset links, confirmation links and sign-in data are not counted."
+msgstr "Nombre maximal d’e-mails par période, 0 signifie aucune limite. Les e-mails au-delà de la limite attendent dans la file d’attente jusqu’au début de la période suivante. Les e-mails de WordPress contenant des liens de réinitialisation, des liens de confirmation et des identifiants de connexion ne sont pas comptés."
+
+#: admin/pages-options.php:187
+msgid "Period"
+msgstr "Période"
+
+#: admin/pages-options.php:193
+msgid "Weekly report"
+msgstr "Rapport hebdomadaire"
+
+#: admin/pages-options.php:197
+msgid "Send the report to"
+msgstr "Envoyer le rapport à"
+
+#: admin/pages-options.php:199
+msgid "Every Monday: accepted, failed and bounced emails of the last seven days. Leave empty to turn it off."
+msgstr "Chaque lundi : e-mails acceptés, en échec et non distribuables des sept derniers jours. Laissez vide pour le désactiver."
+
+#: admin/pages-options.php:206
+msgid "Turn off emails that WordPress sends on its own."
+msgstr "Désactivez les e-mails que WordPress envoie de lui-même."
+
+#: admin/pages-options.php:206
+msgid "WordPress notifications"
+msgstr "Notifications WordPress"
+
+#: admin/pages-options.php:210
+msgid "Comments"
+msgstr "Commentaires"
+
+#: admin/pages-options.php:210
+msgid "No email to the author about new comments"
+msgstr "Pas d’e-mail à l’auteur ou à l’autrice pour les nouveaux commentaires"
+
+#: admin/pages-options.php:211
+msgid "No email about comments that wait for moderation"
+msgstr "Pas d’e-mail pour les commentaires en attente de modération"
+
+#: admin/pages-options.php:212
+msgid "No email to the administrator about new user accounts"
+msgstr "Pas d’e-mail à l’administration du site pour les nouveaux comptes"
+
+#: admin/pages-options.php:212
+msgid "Users"
+msgstr "Comptes"
+
+#: admin/pages-options.php:213
+msgid "No email to the administrator when a user has set a new password"
+msgstr "Pas d’e-mail à l’administrateur lorsqu’un utilisateur a défini un nouveau mot de passe"
+
+#: admin/pages-options.php:214
+msgid "Password emails and security notices to the users themselves cannot be turned off."
+msgstr "Les e-mails de mot de passe et les avis de sécurité destinés aux utilisateurs eux-mêmes ne peuvent pas être désactivés."
+
+#: admin/pages-options.php:216
+msgid "No email after a successful automatic WordPress update"
+msgstr "Pas d’e-mail après une mise à jour automatique réussie de WordPress"
+
+#: admin/pages-options.php:216
+msgid "Updates"
+msgstr "Mises à jour"
+
+#: admin/pages-options.php:217
+msgid "No email after successful automatic plugin updates"
+msgstr "Pas d’e-mail après les mises à jour automatiques réussies des extensions"
+
+#: admin/pages-options.php:218
+msgid "No email after successful automatic theme updates"
+msgstr "Pas d’e-mail après les mises à jour automatiques réussies des thèmes"
+
+#: admin/pages-options.php:219
+msgid "Failed updates are always reported."
+msgstr "Les mises à jour qui échouent sont toujours signalées."
+
+#: admin/pages-options.php:228
+msgid "For agencies that manage this website with a MainWP dashboard."
+msgstr "Pour les agences qui gèrent ce site avec un tableau de bord MainWP."
+
+#: admin/pages-options.php:228
+msgid "MainWP"
+msgstr "MainWP"
+
+#: admin/pages-options.php:232
+msgid "Access"
+msgstr "Accès"
+
+#: admin/pages-options.php:232
+msgid "Allow the connected MainWP dashboard"
+msgstr "Autoriser le tableau de bord MainWP connecté"
+
+#: admin/pages-options.php:233
+msgid "It sees the state and the number of emails, sends a test email to the administrator address, and sets the retention period and the WordPress notifications. It never gets access data, recipients or content."
+msgstr "Il voit l’état et le nombre d’e-mails, envoie un e-mail de test à l’adresse de l’administrateur et définit la durée de conservation et les notifications WordPress. Il ne reçoit jamais les données d’accès, les destinataires ni le contenu."
+
+#: admin/pages-options.php:243
+msgid "Off by default. Even when turned on, nothing is measured until another plugin marks an email for measuring and confirms the consent of the recipient through the filters s_edv_mail_tracking_consent and s_edv_mail_tracking_link_allowed."
+msgstr "Désactivée par défaut. Même activée, rien n’est mesuré tant qu’une autre extension ne marque pas un e-mail pour la mesure et ne confirme pas le consentement du destinataire via les filtres s_edv_mail_tracking_consent et s_edv_mail_tracking_link_allowed."
+
+#: admin/pages-options.php:249
+msgid "Allow measuring for emails with confirmed consent"
+msgstr "Autoriser la mesure pour les e-mails avec consentement confirmé"
+
+#: admin/pages-options.php:249
+msgid "Measuring"
+msgstr "Mesure"
+
+#: admin/pages-options.php:250
+msgid "Stores one open signal and one click signal per email, without IP address and without browser data."
+msgstr "Enregistre un signal d’ouverture et un signal de clic par e-mail, sans adresse IP et sans données du navigateur."
+
+#: admin/pages-options.php:255
+msgid "Save options"
+msgstr "Enregistrer les options"
+
+#: admin/pages-options.php:274
+msgid "Test copy"
+msgstr "Copie de test"
+
+#: admin/pages-options.php:275
+msgid "S-EDV Mail notices when the address of this website changes and asks whether it is a test copy. If this website already is one, mark it here. It then sends only password emails and test emails."
+msgstr "S-EDV Mail remarque quand l’adresse de ce site change et demande s’il s’agit d’une copie de test. Si ce site en est déjà une, marquez-le ici. Il n’envoie alors plus que les e-mails de mot de passe et de test."
+
+#: admin/pages-options.php:287
+msgid "Export and import"
+msgstr "Export et import"
+
+#: admin/pages-options.php:289
+msgid "Moves the settings of all screens to another website. The file contains the passwords, keys and webhook addresses and is encrypted with a passphrase you choose. Passwords and keys from wp-config.php, connected Google or Microsoft accounts and the email log are not part of it."
+msgstr "Transfère les réglages de tous les écrans vers un autre site. Le fichier contient les mots de passe, les clés et les adresses de webhook et il est chiffré avec une phrase secrète de votre choix. Les mots de passe et les clés de wp-config.php, les comptes Google ou Microsoft connectés et le journal des e-mails n’en font pas partie."
+
+#: admin/pages-options.php:290
+msgid "Moves the settings of all screens to another website. On this website the file contains no passwords, keys or webhook addresses. It is encrypted with a passphrase you choose."
+msgstr "Transfère les réglages de tous les écrans vers un autre site. Sur ce site, le fichier ne contient ni mots de passe, ni clés, ni adresses de webhook. Il est chiffré avec une phrase secrète de votre choix."
+
+#. translators: %d: number of characters.
+#: admin/pages-options.php:294
+#, php-format
+msgid "At least %d characters. Without it the file cannot be opened."
+msgstr "Au moins %d caractères. Sans elle, le fichier ne peut pas être ouvert."
+
+#: admin/pages-options.php:298
+msgid "Passphrase for the export"
+msgstr "Phrase secrète pour l’export"
+
+#: admin/pages-options.php:301
+msgid "Download settings file"
+msgstr "Télécharger le fichier de réglages"
+
+#: admin/pages-options.php:309
+msgid "Settings file"
+msgstr "Fichier de réglages"
+
+#: admin/pages-options.php:312
+msgid "The import replaces the settings, connections and alert channels of this website and turns sending off until you have checked it. A shorter storage time from the file deletes older log entries at once."
+msgstr "L’import remplace les réglages, les connexions et les canaux d’alerte de ce site et désactive l’envoi jusqu’à ce que vous l’ayez vérifié. Une durée de conservation plus courte dans le fichier supprime aussitôt les entrées plus anciennes du journal."
+
+#: admin/pages-options.php:316
+msgid "Passphrase of the file"
+msgstr "Phrase secrète du fichier"
+
+#: admin/pages-options.php:320
+msgid "Import settings"
+msgstr "Importer les réglages"
+
+#: admin/pages-options.php:338
+msgid "For developers: a mail service or mail server can report whether an email was delivered, delayed or bounced. It sends a POST request with message_id, status (delivered, bounced, deferred) and occurred_at to the address below. With a bounce it can also send recipient and reason. The recipient of a bounced email is then blocked."
+msgstr "Pour les développeurs : un service d’e-mail ou un serveur de messagerie peut signaler si un e-mail a été distribué, retardé ou rejeté. Il envoie une requête POST avec message_id, status (delivered, bounced, deferred) et occurred_at à l’adresse ci-dessous. En cas de rejet, il peut aussi envoyer recipient et reason. Le destinataire d’un e-mail rejeté est ensuite bloqué."
+
+#: admin/pages-options.php:350 admin/pages-setup.php:478
+msgid "Off"
+msgstr "Désactivé"
+
+#: admin/pages-options.php:351
+msgid "Every report is refused, because this website does not run over HTTPS"
+msgstr "Chaque retour est refusé, car ce site ne fonctionne pas en HTTPS"
+
+#: admin/pages-options.php:352
+msgid "On, access token set"
+msgstr "Activé, jeton d’accès défini"
+
+#: admin/pages-options.php:358
+msgid "New access token"
+msgstr "Nouveau jeton d’accès"
+
+#: admin/pages-options.php:361
+msgid "Copy the token now. It is shown only this once and sent as “Authorization: Bearer …”."
+msgstr "Copiez le jeton maintenant. Il n’est affiché que cette seule fois et est envoyé sous la forme « Authorization: Bearer … »."
+
+#: admin/pages-options.php:369
+msgid "Create a new token"
+msgstr "Créer un nouveau jeton"
+
+#: admin/pages-options.php:369
+msgid "Create token and turn on"
+msgstr "Créer le jeton et activer"
+
+#: admin/pages-options.php:373
+msgid "Remove token and turn off"
+msgstr "Retirer le jeton et désactiver"
+
+#: admin/pages-options.php:398
+msgid "S-EDV Mail in the network"
+msgstr "S-EDV Mail dans le réseau"
+
+#: admin/pages-options.php:402
+msgid "Defaults for the websites"
+msgstr "Valeurs par défaut pour les sites"
+
+#: admin/pages-options.php:403
+msgid "New websites start with these values. Sending is set up and turned on for each website. S_EDV_MAIL_PASSWORD from wp-config.php is only sent to the SMTP server entered here or to the one named by S_EDV_MAIL_HOST."
+msgstr "Les nouveaux sites démarrent avec ces valeurs. L’envoi est configuré et activé pour chaque site. S_EDV_MAIL_PASSWORD de wp-config.php n’est envoyé qu’au serveur SMTP saisi ici ou à celui désigné par S_EDV_MAIL_HOST."
+
+#. translators: %s: host name of the mail server.
+#: admin/pages-options.php:408 admin/pages-setup.php:160
+#: admin/pages-setup.php:163 admin/pages-setup.php:259
+#: admin/pages-setup.php:548
+msgid "SMTP server"
+msgstr "Serveur SMTP"
+
+#: admin/pages-options.php:409 admin/pages-setup.php:165
+#: admin/pages-setup.php:549
+msgid "Port"
+msgstr "Port"
+
+#: admin/pages-options.php:410 admin/pages-setup.php:168
+#: admin/pages-setup.php:550
+msgid "Encryption"
+msgstr "Chiffrement"
+
+#. translators: %s: user name of the mailbox.
+#: admin/pages-options.php:411 admin/pages-setup.php:178
+#: admin/pages-setup.php:180 admin/pages-setup.php:555
+msgid "User name"
+msgstr "Nom d’utilisateur"
+
+#: admin/pages-options.php:412 admin/pages-setup.php:224
+#: admin/pages-setup.php:260 admin/pages-setup.php:557
+#: includes/guidance.php:620 includes/guidance.php:628
+msgid "Sender address"
+msgstr "Adresse d’expédition"
+
+#: admin/pages-options.php:413
+msgid "Let the administrators of each website manage S-EDV Mail themselves"
+msgstr "Laisser les administrateurs de chaque site gérer eux-mêmes S-EDV Mail"
+
+#: admin/pages-options.php:413
+msgid "Who manages it"
+msgstr "Qui le gère"
+
+#. translators: %s: list of port numbers.
+#: admin/pages-options.php:416
+#, php-format
+msgid "Off: only network administrators see the plugin, its settings and the email log. On: the administrators of a website choose its mail server, read its email log and can send test emails. All emails of that website, also those with reset links, then go through the server they choose. They can only use these ports: %s."
+msgstr "Désactivé : seuls les administrateurs du réseau voient l’extension, ses réglages et le journal des e-mails. Activé : les administrateurs d’un site choisissent son serveur de messagerie, lisent son journal des e-mails et peuvent envoyer des e-mails de test. Tous les e-mails de ce site, y compris ceux contenant des liens de réinitialisation, passent alors par le serveur qu’ils choisissent. Ils ne peuvent utiliser que ces ports : %s."
+
+#: admin/pages-options.php:422
+msgid "Save network defaults"
+msgstr "Enregistrer les valeurs par défaut du réseau"
+
+#: admin/pages-options.php:424
+msgid "Websites"
+msgstr "Sites"
+
+#: admin/pages-setup.php:32
+msgid "SMTP server (mailbox or mail provider)"
+msgstr "Serveur SMTP (boîte de messagerie ou fournisseur de messagerie)"
+
+#. translators: %s: name of a mail service.
+#: admin/pages-setup.php:35
+#, php-format
+msgid "%s (mail service over HTTPS)"
+msgstr "%s (service d’envoi via HTTPS)"
+
+#: admin/pages-setup.php:37
+msgid "Web server without SMTP (PHP mail), with log"
+msgstr "Serveur web sans SMTP (PHP mail), avec journal"
+
+#. translators: %s: name of a saved connection.
+#: admin/pages-setup.php:50
+#, php-format
+msgid "Saved connection: %s"
+msgstr "Connexion enregistrée : %s"
+
+#: admin/pages-setup.php:63 admin/pages-setup.php:65 includes/guidance.php:627
+msgid "API key"
+msgstr "Clé API"
+
+#: admin/pages-setup.php:63
+msgid "Set in wp-config.php (S_EDV_MAIL_API_KEY)"
+msgstr "Définie dans wp-config.php (S_EDV_MAIL_API_KEY)"
+
+#: admin/pages-setup.php:68
+msgid "Stored encrypted in the database."
+msgstr "Enregistrement chiffré dans la base de données."
+
+#: admin/pages-setup.php:71
+msgid "Secret key"
+msgstr "Clé secrète"
+
+#: admin/pages-setup.php:74
+msgid "Sending domain"
+msgstr "Domaine d’envoi"
+
+#: admin/pages-setup.php:77
+msgid "The domain you added and confirmed in your account at the mail service."
+msgstr "Le domaine que vous avez ajouté et confirmé dans votre compte auprès du service d’envoi."
+
+#: admin/pages-setup.php:79
+msgid "Region"
+msgstr "Région"
+
+#: admin/pages-setup.php:80
+msgid "Standard"
+msgstr "Standard"
+
+#: admin/pages-setup.php:81
+msgid "European Union"
+msgstr "Union européenne"
+
+#: admin/pages-setup.php:84
+msgid "Choose the European Union only if your account or sending domain at the mail service was set up for it."
+msgstr "Choisissez l’Union européenne uniquement si votre compte ou votre domaine d’envoi auprès du service d’envoi a été configuré pour cela."
+
+#: admin/pages-setup.php:86
+msgid "Where to find the key"
+msgstr "Où trouver la clé"
+
+#: admin/pages-setup.php:96 admin/pages-setup.php:552
+msgid "User name and password"
+msgstr "Nom d’utilisateur et mot de passe"
+
+#: admin/pages-setup.php:97
+msgid "Google account (OAuth 2.0)"
+msgstr "Compte Google (OAuth 2.0)"
+
+#: admin/pages-setup.php:98
+msgid "Microsoft account (OAuth 2.0)"
+msgstr "Compte Microsoft (OAuth 2.0)"
+
+#: admin/pages-setup.php:99 admin/pages-setup.php:553
+msgid "No sign-in (local relay)"
+msgstr "Sans authentification (relais local)"
+
+#: admin/pages-setup.php:116
+msgid "Other server"
+msgstr "Autre serveur"
+
+#: admin/pages-setup.php:125
+msgid "Sending method"
+msgstr "Méthode d’envoi"
+
+#: admin/pages-setup.php:126
+msgid "Choose how WordPress hands over its emails: to the SMTP server of your mailbox, or to a mail service. A mail service sends over HTTPS and also works when the hosting company blocks mail ports."
+msgstr "Choisissez comment WordPress transmet ses e-mails : au serveur SMTP de votre boîte de messagerie ou à un service d’envoi. Un service d’envoi passe par HTTPS et fonctionne aussi quand l’hébergeur bloque les ports de messagerie."
+
+#: admin/pages-setup.php:135
+msgid "Send all WordPress emails with the method below"
+msgstr "Envoyer tous les e-mails de WordPress avec la méthode ci-dessous"
+
+#: admin/pages-setup.php:135
+msgid "Sending"
+msgstr "Envoi"
+
+#: admin/pages-setup.php:136
+msgid "When this is on, every email of WordPress goes out through S-EDV Mail. When it is off, WordPress sends as it does without this plugin."
+msgstr "Activé, chaque e-mail de WordPress part par S-EDV Mail. Désactivé, WordPress envoie comme sans cette extension."
+
+#: admin/pages-setup.php:138 admin/pages-setup.php:546
+msgid "Send with"
+msgstr "Envoyer avec"
+
+#: admin/pages-setup.php:140 admin/pages-setup.php:145
+msgid "Note"
+msgstr "Remarque"
+
+#: admin/pages-setup.php:141
+msgid "The main connection takes over the server and access data of this saved connection. The current main connection stays as an additional connection and becomes the backup connection."
+msgstr "La connexion principale reprend le serveur et les accès de cette connexion enregistrée. La connexion principale actuelle est conservée comme connexion supplémentaire et devient la connexion de secours."
+
+#: admin/pages-setup.php:146
+msgid "Emails leave through the mail function of the web server, as they do without this plugin. Log, queue and alerts work, but delivery is less reliable than with an SMTP server or a mail service."
+msgstr "Les e-mails partent par la fonction d’e-mail du serveur web, comme sans cette extension. Le journal, la file d’attente et les alertes fonctionnent, mais la distribution est moins fiable qu’avec un serveur SMTP ou un service d’envoi."
+
+#: admin/pages-setup.php:153
+msgid "Mail provider"
+msgstr "Fournisseur de messagerie"
+
+#: admin/pages-setup.php:156
+msgid "Fills in server, port and encryption. Check the values against the data of your provider."
+msgstr "Remplit le serveur, le port et le chiffrement. Comparez les valeurs avec les données de votre fournisseur."
+
+#: admin/pages-setup.php:163
+#, php-format
+msgid "%s, set in wp-config.php (S_EDV_MAIL_HOST)"
+msgstr "%s, défini dans wp-config.php (S_EDV_MAIL_HOST)"
+
+#: admin/pages-setup.php:171
+msgid "With STARTTLS and SSL/TLS the certificate of the server is always verified."
+msgstr "Avec STARTTLS et SSL/TLS, le certificat du serveur est toujours vérifié."
+
+#: admin/pages-setup.php:173 admin/pages-setup.php:551
+msgid "Sign-in"
+msgstr "Authentification"
+
+#: admin/pages-setup.php:174 admin/pages-setup.php:383
+#: includes/settings.php:633
+msgid "Signing in with a Google or Microsoft account needs WordPress 6.9 or newer."
+msgstr "L’authentification avec un compte Google ou Microsoft nécessite WordPress 6.9 ou une version plus récente."
+
+#: admin/pages-setup.php:178
+#, php-format
+msgid "%s, set in wp-config.php (S_EDV_MAIL_USERNAME)"
+msgstr "%s, défini dans wp-config.php (S_EDV_MAIL_USERNAME)"
+
+#: admin/pages-setup.php:182
+msgid "Usually the full email address of the mailbox."
+msgstr "En général l’adresse e-mail complète de la boîte de messagerie."
+
+#: admin/pages-setup.php:186 admin/pages-setup.php:188
+#: admin/pages-setup.php:261 admin/pages-setup.php:556
+msgid "Password"
+msgstr "Mot de passe"
+
+#: admin/pages-setup.php:186
+msgid "Set in wp-config.php (S_EDV_MAIL_PASSWORD)"
+msgstr "Défini dans wp-config.php (S_EDV_MAIL_PASSWORD)"
+
+#: admin/pages-setup.php:190
+msgid "Stored encrypted in the database. Many providers need an app password here."
+msgstr "Enregistrement chiffré dans la base de données. De nombreux fournisseurs exigent ici un mot de passe d’application."
+
+#: admin/pages-setup.php:193
+msgid "Client ID"
+msgstr "ID client"
+
+#: admin/pages-setup.php:194
+msgid "Client secret"
+msgstr "Secret client"
+
+#: admin/pages-setup.php:195
+msgid "Tenant"
+msgstr "Locataire"
+
+#: admin/pages-setup.php:198
+msgid "Directory (tenant) ID of the Microsoft Entra app, or common, organizations, consumers."
+msgstr "ID de l’annuaire (locataire) de l’application Microsoft Entra, ou common, organizations, consumers."
+
+#: admin/pages-setup.php:202
+msgid "Redirect address"
+msgstr "Adresse de redirection"
+
+#: admin/pages-setup.php:205
+msgid "Enter this address as an authorised redirect URI in the OAuth client of your Google or Microsoft account."
+msgstr "Saisissez cette adresse comme URI de redirection autorisé dans le client OAuth de votre compte Google ou Microsoft."
+
+#: admin/pages-setup.php:207
+msgid "Microsoft does not accept an address with a question mark for private accounts. First choose a structure other than “Plain” under Settings, Permalinks. The address then changes."
+msgstr "Microsoft n’accepte pas d’adresse avec un point d’interrogation pour les comptes privés. Choisissez d’abord une autre structure que « Simple » sous Réglages, Permaliens. L’adresse change alors."
+
+#: admin/pages-setup.php:216
+msgid "The address must be allowed to send through the mail server or mail service, otherwise the emails are rejected."
+msgstr "L’adresse doit être autorisée à envoyer via le serveur de messagerie ou le service d’envoi, sinon les e-mails sont rejetés."
+
+#: admin/pages-setup.php:225
+msgid "Suggested address. Check that your mail server or mail service may send with it."
+msgstr "Adresse suggérée. Vérifiez que votre serveur de messagerie ou votre service d’e-mail peut envoyer avec elle."
+
+#: admin/pages-setup.php:228
+msgid "Use this address for every email, even if a plugin sets another one"
+msgstr "Utiliser cette adresse pour chaque e-mail, même si une extension en définit une autre"
+
+#: admin/pages-setup.php:229
+msgid "Sender name"
+msgstr "Nom d’expéditeur"
+
+#: admin/pages-setup.php:230
+msgid "Use this name for every email"
+msgstr "Utiliser ce nom pour chaque e-mail"
+
+#: admin/pages-setup.php:234
+msgid "Save settings"
+msgstr "Enregistrer les réglages"
+
+#. translators: %s: name of a mail plugin.
+#: admin/pages-setup.php:253
+#, php-format
+msgid "Take over from %s"
+msgstr "Reprendre de %s"
+
+#: admin/pages-setup.php:254
+msgid "This website already has a connection there. You can take it over with one click and do not have to enter anything again."
+msgstr "Ce site y a déjà une connexion. Vous pouvez la reprendre en un clic, sans rien saisir de nouveau."
+
+#: admin/pages-setup.php:260
+msgid "missing"
+msgstr "manquante"
+
+#: admin/pages-setup.php:262
+msgid "found, is taken over encrypted"
+msgstr "trouvé, sera repris chiffré"
+
+#: admin/pages-setup.php:263
+msgid "cannot be read, you enter it afterwards"
+msgstr "illisible, à saisir ensuite"
+
+#: admin/pages-setup.php:264
+msgid "not needed"
+msgstr "pas nécessaire"
+
+#: admin/pages-setup.php:270
+msgid "Take over this connection"
+msgstr "Reprendre cette connexion"
+
+#: admin/pages-setup.php:289
+msgid "No SMTP access?"
+msgstr "Pas d’accès SMTP ?"
+
+#: admin/pages-setup.php:290
+msgid "If you have a mailbox for your domain, you already have SMTP access: use its email address and password below. Without a mailbox, a mail service sends for you. These four offer a free plan to start with, check its limits there. You sign the contract with the service, not with us."
+msgstr "Si vous avez une boîte e-mail pour votre domaine, vous avez déjà un accès SMTP : utilisez son adresse et son mot de passe ci-dessous. Sans boîte e-mail, un service d’e-mail envoie pour vous. Ces quatre services proposent une offre gratuite pour commencer, consultez-y ses limites. Vous concluez le contrat avec le service, pas avec nous."
+
+#. translators: %s: name of a mail service.
+#: admin/pages-setup.php:300
+#, php-format
+msgid "Create an account at %s."
+msgstr "Créez un compte chez %s."
+
+#: admin/pages-setup.php:301
+msgid "(opens in a new tab)"
+msgstr "(s’ouvre dans un nouvel onglet)"
+
+#: admin/pages-setup.php:303
+msgid "Add the domain of your website there. The service shows DNS entries, which you enter where you manage your domain, usually at your hosting company. If you do not find the place, send the entries to its support."
+msgstr "Ajoutez-y le domaine de votre site. Le service affiche des entrées DNS que vous saisissez là où vous gérez votre domaine, en général chez votre hébergeur. Si vous ne trouvez pas l’endroit, envoyez les entrées à son support."
+
+#: admin/pages-setup.php:305
+msgid "Choose the service here, paste the key into the form below and save."
+msgstr "Choisissez le service ici, collez la clé dans le formulaire ci-dessous et enregistrez."
+
+#. translators: %s: name of a mail service.
+#: admin/pages-setup.php:308
+#, php-format
+msgid "Set up %s"
+msgstr "Configurer %s"
+
+#: admin/pages-setup.php:326 includes/dns-check.php:56
+msgid "DNS entries of the sender domain"
+msgstr "Entrées DNS du domaine d’expédition"
+
+#: admin/pages-setup.php:327
+msgid "These entries at your domain show receivers that your emails are genuine. Without them, emails often end up in the spam folder."
+msgstr "Ces entrées de votre domaine montrent aux destinataires que vos e-mails sont authentiques. Sans elles, les e-mails finissent souvent dans le dossier spam."
+
+#: admin/pages-setup.php:331
+msgid "fine"
+msgstr "correct"
+
+#: admin/pages-setup.php:332
+msgid "needs attention"
+msgstr "à corriger"
+
+#: admin/pages-setup.php:333
+msgid "please check"
+msgstr "à vérifier"
+
+#. translators: 1: domain name, 2: date and time.
+#: admin/pages-setup.php:352
+#, php-format
+msgid "Checked: %1$s, %2$s"
+msgstr "Vérifié : %1$s, %2$s"
+
+#: admin/pages-setup.php:357
+msgid "Check DNS entries"
+msgstr "Vérifier les entrées DNS"
+
+#: admin/pages-setup.php:357
+msgid "Check again"
+msgstr "Vérifier de nouveau"
+
+#: admin/pages-setup.php:381
+msgid "Account connection"
+msgstr "Connexion du compte"
+
+#: admin/pages-setup.php:390
+msgid "Connected"
+msgstr "Connecté"
+
+#: admin/pages-setup.php:390
+msgid "Not connected"
+msgstr "Non connecté"
+
+#: admin/pages-setup.php:394
+msgid "This website sends with the connected account."
+msgstr "Ce site envoie avec le compte connecté."
+
+#: admin/pages-setup.php:396
+msgid "Client ID and client secret are saved. Now connect the account. You sign in at the provider and return to this page."
+msgstr "L’ID client et le secret client sont enregistrés. Connectez maintenant le compte. La connexion se fait chez le fournisseur et vous ramène à cette page."
+
+#: admin/pages-setup.php:398
+msgid "Save client ID, client secret and tenant first, then connect the account. You sign in at the provider and return to this page."
+msgstr "Enregistrez d’abord l’ID client, le secret client et le locataire, puis connectez le compte. Vous vous authentifiez auprès du fournisseur et revenez sur cette page."
+
+#: admin/pages-setup.php:400
+msgid "Save client ID and client secret first, then connect the account. You sign in at the provider and return to this page."
+msgstr "Enregistrez d’abord l’ID client et le secret client, puis connectez le compte. Vous vous authentifiez auprès du fournisseur et revenez sur cette page."
+
+#: admin/pages-setup.php:406
+msgid "Connect account"
+msgstr "Connecter le compte"
+
+#: admin/pages-setup.php:406
+msgid "Disconnect account"
+msgstr "Déconnecter le compte"
+
+#: admin/pages-setup.php:417
+msgid "Test email"
+msgstr "E-mail de test"
+
+#: admin/pages-setup.php:418
+msgid "Sends one email with the saved settings and shows step by step how far it got. The result also appears in the email log."
+msgstr "Envoie un e-mail avec les réglages enregistrés et montre étape par étape jusqu’où il est allé. Le résultat apparaît aussi dans le journal des e-mails."
+
+#: admin/pages-setup.php:426
+msgid "Sending is off. Turn on “Sending” in step 1 and save, then send a test email here."
+msgstr "L’envoi est désactivé. Activez « Envoi » à l’étape 1 et enregistrez, puis envoyez ici un e-mail de test."
+
+#: admin/pages-setup.php:427
+msgid "First complete the steps above and save them. Then send a test email here."
+msgstr "Remplissez d’abord les étapes ci-dessus et enregistrez-les. Envoyez ensuite ici un e-mail de test."
+
+#: admin/pages-setup.php:431
+msgid "You changed settings above. Save them first, the test email uses the saved settings."
+msgstr "Vous avez modifié des réglages ci-dessus. Enregistrez-les d’abord, l’e-mail de test utilise les réglages enregistrés."
+
+#: admin/pages-setup.php:435
+msgid "Recipient of the test email"
+msgstr "Destinataire de l’e-mail de test"
+
+#: admin/pages-setup.php:437 includes/remote-dashboard.php:213
+msgid "Send test email"
+msgstr "Envoyer un e-mail de test"
+
+#: admin/pages-setup.php:452
+msgid "Choose a condition"
+msgstr "Choisir une condition"
+
+#: admin/pages-setup.php:456
+msgid "Additional connections"
+msgstr "Connexions supplémentaires"
+
+#: admin/pages-setup.php:457
+msgid "More SMTP servers or mail services for the backup connection, for routing rules and for alert emails."
+msgstr "D’autres serveurs SMTP ou services d’envoi pour la connexion de secours, pour les règles d’acheminement et pour les e-mails d’alerte."
+
+#: admin/pages-setup.php:468 admin/pages-setup.php:477
+msgid "Backup connection"
+msgstr "Connexion de secours"
+
+#: admin/pages-setup.php:469
+msgid "If sending fails before the email was handed over, for example because the server cannot be reached, refuses the sign-in or rejects the sender, the email goes out through the backup connection. Once the message was handed over, there is no second attempt, so no email is sent twice."
+msgstr "Si l’envoi échoue avant que l’e-mail ait été transmis, par exemple parce que le serveur est injoignable, refuse l’authentification ou rejette l’expéditeur, l’e-mail part par la connexion de secours. Une fois le message transmis, il n’y a pas de seconde tentative, pour qu’aucun e-mail ne soit envoyé deux fois."
+
+#: admin/pages-setup.php:484 admin/pages-setup.php:529
+msgid "Save connections"
+msgstr "Enregistrer les connexions"
+
+#: admin/pages-setup.php:488
+msgid "Routing rules"
+msgstr "Règles d’acheminement"
+
+#: admin/pages-setup.php:489
+msgid "The first matching rule decides which connection sends an email. Without a match the main connection is used. The email log shows for every email which rule matched."
+msgstr "La première règle correspondante décide par quelle connexion part un e-mail. Sans correspondance, la connexion principale est utilisée. Le journal des e-mails indique pour chaque e-mail quelle règle a correspondu."
+
+#: admin/pages-setup.php:493
+msgid "Choose what the rule checks."
+msgstr "Choisissez ce que la règle vérifie."
+
+#: admin/pages-setup.php:502 admin/pages-setup.php:514
+msgid "Condition"
+msgstr "Condition"
+
+#: admin/pages-setup.php:503 admin/pages-setup.php:516
+msgid "Value"
+msgstr "Valeur"
+
+#: admin/pages-setup.php:527
+msgid "Leave the value empty to remove a rule. Empty rows are ignored."
+msgstr "Laissez la valeur vide pour retirer une règle. Les lignes vides sont ignorées."
+
+#: admin/pages-setup.php:542
+msgid "Add a connection"
+msgstr "Ajouter une connexion"
+
+#: admin/pages-setup.php:545
+msgid "Backup server"
+msgstr "Serveur de secours"
+
+#: admin/pages-setup.php:545
+msgid "Name"
+msgstr "Nom"
+
+#: admin/pages-setup.php:559
+msgid "Optional. Use it if this connection only accepts another sender address than the main connection."
+msgstr "Facultatif. À utiliser si cette connexion n’accepte qu’une autre adresse d’expédition que la connexion principale."
+
+#: admin/pages-setup.php:562
+msgid "Delete this connection when saving"
+msgstr "Supprimer cette connexion lors de l’enregistrement"
+
+#: includes/alerts.php:36 includes/dns-check.php:379 includes/health.php:153
+#: includes/overview.php:36
+msgid "Email"
+msgstr "E-mail"
+
+#: includes/alerts.php:41
+msgid "Webhook"
+msgstr "Webhook"
+
+#: includes/alerts.php:42
+msgid "SMS (Twilio)"
+msgstr "SMS (Twilio)"
+
+#: includes/alerts.php:170
+msgid "SMS: account SID, auth token and both phone numbers in the format +491234567 are required."
+msgstr "SMS : l’Account SID, l’Auth token et les deux numéros de téléphone au format +491234567 sont obligatoires."
+
+#: includes/alerts.php:183
+msgid "Enter only one alert address. For several people, use the address of a group or a distribution list."
+msgstr "Saisissez une seule adresse d’alerte. Pour plusieurs personnes, utilisez l’adresse d’un groupe ou d’une liste de diffusion."
+
+#: includes/alerts.php:184
+msgid "The alert address is not a valid email address."
+msgstr "L’adresse d’alerte n’est pas une adresse e-mail valide."
+
+#. translators: %s: name of the alert channel.
+#: includes/alerts.php:206
+#, php-format
+msgid "%s: the address must start with https://."
+msgstr "%s : l’adresse doit commencer par https://."
+
+#: includes/alerts.php:225
+msgid "The address of the webhook has changed. The saved token was removed. Enter it again if the new address needs one."
+msgstr "L’adresse du webhook a changé. Le jeton enregistré a été supprimé. Saisissez-le de nouveau si la nouvelle adresse en demande un."
+
+#: includes/alerts.php:228
+msgid "The webhook token contains characters that are not allowed in a bearer token."
+msgstr "Le jeton du webhook contient des caractères non autorisés dans un jeton Bearer."
+
+#: includes/alerts.php:249
+msgid "SMS: the account SID begins with AC, followed by 32 letters and digits. The previous value was kept."
+msgstr "SMS : l’Account SID commence par AC, suivi de 32 lettres et chiffres. La valeur précédente a été conservée."
+
+#: includes/alerts.php:250
+msgid "SMS: the sender number needs the format +491234567. The previous value was kept."
+msgstr "SMS : le numéro d’expéditeur doit avoir le format +491234567. La valeur précédente a été conservée."
+
+#: includes/alerts.php:251
+msgid "SMS: the recipient number needs the format +491234567. The previous value was kept."
+msgstr "SMS : le numéro du destinataire doit avoir le format +491234567. La valeur précédente a été conservée."
+
+#: includes/alerts.php:277
+msgid "Telegram: the bot token does not have the format that BotFather issues, for example 123456789:AA…"
+msgstr "Telegram : le jeton du bot n’a pas le format délivré par BotFather, par exemple 123456789:AA…"
+
+#: includes/alerts.php:282
+msgid "Telegram: the chat ID is a number, for groups with a leading minus, or the public name of a channel such as @mychannel."
+msgstr "Telegram : l’identifiant du chat est un nombre, précédé d’un moins pour les groupes, ou le nom public d’un canal comme @moncanal."
+
+#: includes/alerts.php:285
+msgid "Telegram: bot token and chat ID are both required."
+msgstr "Telegram : le jeton du bot et l’identifiant du chat sont tous deux nécessaires."
+
+#: includes/alerts.php:421
+msgid "No alert sent yet."
+msgstr "Aucune alerte envoyée pour l’instant."
+
+#. translators: %s: result of the test alert.
+#: includes/alerts.php:426
+#, php-format
+msgid "Test alert: %s"
+msgstr "Alerte de test : %s"
+
+#: includes/alerts.php:435
+msgid "Accepted by the receiving service."
+msgstr "Le service destinataire a accepté l’envoi."
+
+#: includes/alerts.php:436
+msgid "The HTTPS request failed."
+msgstr "La requête HTTPS a échoué."
+
+#: includes/alerts.php:437
+msgid "The alert email could not be sent."
+msgstr "L’e-mail d’alerte n’a pas pu être envoyé."
+
+#: includes/alerts.php:438
+msgid "Accepted, but the confirmation could not be saved locally."
+msgstr "Envoi accepté, mais la confirmation n’a pas pu être enregistrée localement."
+
+#: includes/alerts.php:439
+msgid "The channel is not completely configured."
+msgstr "Le canal n’est pas entièrement configuré."
+
+#: includes/alerts.php:440
+msgid "Telegram does not deliver to this chat yet. Open the chat with your bot in Telegram and tap “Start” or send it any message. For a group, add the bot to the group first. Then send the test again. If it still fails, check the chat ID."
+msgstr "Telegram ne livre pas encore dans ce chat. Ouvrez le chat avec votre bot dans Telegram et touchez « Démarrer » ou envoyez-lui un message. Pour un groupe, ajoutez d’abord le bot au groupe. Renvoyez ensuite le test. Si cela échoue encore, vérifiez l’ID du chat."
+
+#: includes/alerts.php:441
+msgid "The bot may not write to this chat. Unblock the bot in Telegram or tap “Start” in the chat with it, then send the test again."
+msgstr "Le bot n’a pas le droit d’écrire dans ce chat. Débloquez le bot dans Telegram ou touchez « Démarrer » dans le chat avec lui, puis renvoyez le test."
+
+#: includes/alerts.php:442
+msgid "Telegram does not accept the bot token. Copy the token again from BotFather and save it."
+msgstr "Telegram n’accepte pas le jeton du bot. Copiez à nouveau le jeton depuis BotFather et enregistrez-le."
+
+#. translators: %d: HTTP status code.
+#: includes/alerts.php:444
+#, php-format
+msgid "The receiving service answered with status %d."
+msgstr "Le service destinataire a répondu avec le code d’état %d."
+
+#. translators: %s: address of the website.
+#: includes/alerts.php:524
+#, php-format
+msgid "S-EDV Mail test alert from %s. The alert channel works."
+msgstr "Alerte de test S-EDV Mail de %s. Le canal d’alerte fonctionne."
+
+#: includes/alerts.php:530
+#, php-format
+msgid "S-EDV Mail alert from %1$s: %2$d email event needs attention (log %3$d to %4$d)."
+msgid_plural "S-EDV Mail alert from %1$s: %2$d email events need attention (log %3$d to %4$d)."
+msgstr[0] "Alerte S-EDV Mail de %1$s : %2$d évènement d’e-mail demande votre attention (journal %3$d à %4$d)."
+msgstr[1] "Alerte S-EDV Mail de %1$s : %2$d évènements d’e-mail demandent votre attention (journal %3$d à %4$d)."
+
+#: includes/alerts.php:576
+msgid "S-EDV Mail alert"
+msgstr "Alerte S-EDV Mail"
+
+#: includes/connections.php:84
+msgid "Main connection"
+msgstr "Connexion principale"
+
+#. translators: %s: name of a connection.
+#: includes/connections.php:116
+#, php-format
+msgid "%s (not usable, check the access data)"
+msgstr "%s (inutilisable, vérifiez les données d’accès)"
+
+#: includes/connections.php:205
+msgid "The maximum number of additional connections is reached."
+msgstr "Le nombre maximal de connexions supplémentaires est atteint."
+
+#. translators: %d: number of the rule.
+#: includes/connections.php:253
+#, php-format
+msgid "Rule %d was not saved because the value is empty."
+msgstr "La règle %d n’a pas été enregistrée, car la valeur est vide."
+
+#. translators: %d: number of rules.
+#: includes/connections.php:259
+#, php-format
+msgid "At most %d routing rules are possible. Further rules were not saved."
+msgstr "%d règles d’acheminement au maximum sont possibles. Les règles supplémentaires n’ont pas été enregistrées."
+
+#. translators: %d: number of the rule.
+#: includes/connections.php:264
+#, php-format
+msgid "Rule %d was not saved because no condition is chosen. Choose what the rule checks, for example “Subject contains”."
+msgstr "La règle %d n’a pas été enregistrée, car aucune condition n’est choisie. Choisissez ce que la règle vérifie, par exemple « L’objet contient »."
+
+#. translators: %d: number of characters.
+#: includes/connections.php:269
+#, php-format
+msgid "The text to look for in a routing rule was shortened to %d characters."
+msgstr "Le texte à rechercher d’une règle d’acheminement a été raccourci à %d caractères."
+
+#. translators: %d: number of the rule.
+#: includes/connections.php:274
+#, php-format
+msgid "Rule %d was skipped because its condition or connection is not available."
+msgstr "La règle %d a été ignorée, car sa condition ou sa connexion n’est pas disponible."
+
+#. translators: 1: number of the rule, 2: what is wrong with it.
+#: includes/connections.php:281
+#, php-format
+msgid "Rule %1$d: %2$s"
+msgstr "Règle %1$d : %2$s"
+
+#: includes/connections.php:303
+msgid "New connection"
+msgstr "Nouvelle connexion"
+
+#: includes/connections.php:306 includes/providers.php:114
+#: includes/settings.php:536
+msgid "Choose a valid sending method."
+msgstr "Choisissez une méthode d’envoi valide."
+
+#. translators: %s: name of the connection.
+#: includes/connections.php:311
+#, php-format
+msgid "Connection “%s”: the sender address is not a valid email address."
+msgstr "Connexion « %s » : l’adresse d’expédition n’est pas une adresse e-mail valide."
+
+#. translators: 1: name of the connection, 2: problem found.
+#: includes/connections.php:322 includes/connections.php:346
+#: includes/connections.php:351
+#, php-format
+msgid "Connection “%1$s”: %2$s"
+msgstr "Connexion « %1$s » : %2$s"
+
+#: includes/connections.php:338
+msgid "Enter the SMTP server."
+msgstr "Saisissez le serveur SMTP."
+
+#: includes/connections.php:339 includes/settings.php:617
+msgid "The SMTP server is not a valid host name."
+msgstr "Le serveur SMTP n’est pas un nom d’hôte valide."
+
+#: includes/connections.php:341 includes/settings.php:625
+msgid "Choose a valid encryption and sign-in method."
+msgstr "Choisissez un chiffrement et une méthode d’authentification valides."
+
+#. translators: %s: name of the connection.
+#: includes/connections.php:356
+#, php-format
+msgid "Connection “%s”: user name and password are required."
+msgstr "Connexion « %s » : le nom d’utilisateur et le mot de passe sont obligatoires."
+
+#. translators: %s: name of the connection.
+#: includes/connections.php:361
+#, php-format
+msgid "Connection “%s”: a sign-in without encryption is only allowed for a local relay."
+msgstr "Connexion « %s » : une authentification sans chiffrement n’est autorisée que pour un relais local."
+
+#: includes/connections.php:401
+msgid "Subject contains"
+msgstr "L’objet contient"
+
+#: includes/connections.php:402
+msgid "The subject contains this text somewhere. Upper and lower case do not matter."
+msgstr "L’objet contient ce texte à n’importe quel endroit. Les majuscules et minuscules n’ont pas d’importance."
+
+#: includes/connections.php:403
+msgid "Invoice"
+msgstr "Facture"
+
+#: includes/connections.php:406
+msgid "Message contains"
+msgstr "Le message contient"
+
+#: includes/connections.php:407
+msgid "The text of the email contains this text somewhere. Upper and lower case do not matter."
+msgstr "Le texte de l’e-mail contient ce texte à n’importe quel endroit. Les majuscules et minuscules n’ont pas d’importance."
+
+#: includes/connections.php:408
+msgid "Order"
+msgstr "Commande"
+
+#: includes/connections.php:411
+msgid "Sending plugin or theme folder is"
+msgstr "Le dossier de l’extension ou du thème qui envoie est"
+
+#: includes/connections.php:412
+msgid "The email comes from this plugin or theme. Choose it from the list. “WordPress” stands for the emails of WordPress itself."
+msgstr "L’e-mail provient de cette extension ou de ce thème. Choisissez-le dans la liste. « WordPress » désigne les e-mails de WordPress lui-même."
+
+#: includes/connections.php:416
+msgid "All recipients at the domain"
+msgstr "Tous les destinataires du domaine"
+
+#: includes/connections.php:417
+msgid "Every recipient address ends in this domain. Upper and lower case do not matter."
+msgstr "Chaque adresse de destinataire se termine par ce domaine. Les majuscules et minuscules n’ont pas d’importance."
+
+#: includes/connections.php:421
+msgid "Single recipient is"
+msgstr "Le seul destinataire est"
+
+#: includes/connections.php:422
+msgid "The email goes to exactly one recipient with this address. Upper and lower case do not matter."
+msgstr "L’e-mail est envoyé à un seul destinataire avec cette adresse. Les majuscules et minuscules n’ont pas d’importance."
+
+#: includes/connections.php:426
+msgid "Sender address is"
+msgstr "L’adresse d’expédition est"
+
+#: includes/connections.php:427
+msgid "The sender address of the email is exactly this address. Upper and lower case do not matter."
+msgstr "L’adresse d’expéditeur de l’e-mail est exactement cette adresse. Les majuscules et minuscules n’ont pas d’importance."
+
+#: includes/connections.php:484
+msgid "Enter a domain name here, for example customer.com. To look for a word in the subject, choose “Subject contains”."
+msgstr "Saisissez ici un nom de domaine, par exemple client.fr. Pour chercher un mot dans l’objet, choisissez « L’objet contient »."
+
+#: includes/connections.php:488
+msgid "Enter a complete email address here, for example info@customer.com."
+msgstr "Saisissez ici une adresse e-mail complète, par exemple info@client.fr."
+
+#: includes/connections.php:492
+msgid "Every email gets the main sender address at the moment, so this rule does not match. Turn off “Use this address for every email” in the Setup tab if other senders should stay."
+msgstr "Chaque e-mail reçoit actuellement l’adresse d’expéditeur principale, cette règle ne s’applique donc pas. Désactivez « Utiliser cette adresse pour chaque e-mail, même si une extension en définit une autre » dans l’onglet Configuration si d’autres expéditeurs doivent être conservés."
+
+#: includes/connections.php:496
+msgid "Enter the folder name of a plugin or theme here, for example woocommerce."
+msgstr "Saisissez ici le nom du dossier d’une extension ou d’un thème, par exemple woocommerce."
+
+#: includes/connections.php:500
+msgid "No installed plugin or theme uses this folder. The rule applies once it is installed."
+msgstr "Aucune extension ni aucun thème installé n’utilise ce dossier. La règle s’appliquera dès son installation."
+
+#. translators: 1: number of the rule, 2: condition, 3: value the rule looks for.
+#: includes/connections.php:512
+#, php-format
+msgid "rule %1$d: %2$s “%3$s”"
+msgstr "règle %1$d : %2$s « %3$s »"
+
+#: includes/connections.php:537
+msgid "Web server (PHP mail)"
+msgstr "Serveur web (PHP mail)"
+
+#: includes/connections.php:553
+msgid "This saved connection does not exist any more. Choose another sending method."
+msgstr "Cette connexion enregistrée n’existe plus. Choisissez une autre méthode d’envoi."
+
+#. translators: %s: name of a constant in wp-config.php.
+#: includes/connections.php:559
+#, php-format
+msgid "%s in wp-config.php sets data of the main connection and takes precedence over this saved connection. Nothing was changed. The operator of the website has to change or remove the constant first."
+msgstr "%s dans wp-config.php fixe des données de la connexion principale et prévaut sur cette connexion enregistrée. Rien n’a été modifié. L’exploitant du site doit d’abord modifier ou supprimer la constante."
+
+#: includes/delivery.php:91
+msgid "Delivered according to the mail service"
+msgstr "Distribué selon le service d’envoi"
+
+#: includes/delivery.php:93
+msgid "Delayed according to the mail service"
+msgstr "Retardé selon le service d’envoi"
+
+#: includes/delivery.php:94
+msgid "No feedback received"
+msgstr "Aucun retour reçu"
+
+#: includes/delivery.php:163
+msgid "The time is outside the accepted range."
+msgstr "L’heure indiquée est en dehors de la plage acceptée."
+
+#: includes/delivery.php:178
+msgid "The delivery status could not be saved."
+msgstr "L’état de distribution n’a pas pu être enregistré."
+
+#: includes/dns-check.php:155
+msgid "The name server did not answer. Try again later."
+msgstr "Le serveur de noms n’a pas répondu. Réessayez plus tard."
+
+#: includes/dns-check.php:302
+msgid "There is more than one SPF entry. Receivers then ignore all of them. Merge them into one."
+msgstr "Il y a plusieurs entrées SPF. Les destinataires les ignorent alors toutes. Réunissez-les en une seule."
+
+#: includes/dns-check.php:303
+msgid "The SPF entry allows every server in the world to send with your domain. It should end with ~all or -all."
+msgstr "L’entrée SPF permet à n’importe quel serveur au monde d’envoyer avec votre domaine. Elle devrait se terminer par ~all ou -all."
+
+#: includes/dns-check.php:304
+msgid "There is an SPF entry. Check once that it contains what your mail provider asks for."
+msgstr "Il y a une entrée SPF. Vérifiez une fois qu’elle contient ce que demande votre fournisseur de messagerie."
+
+#. translators: %s: host name of the mail server.
+#: includes/dns-check.php:306
+#, php-format
+msgid "The SPF entry allows your mail server %s to send for your domain."
+msgstr "L’entrée SPF autorise votre serveur de messagerie %s à envoyer pour votre domaine."
+
+#. translators: %s: host name of the mail server.
+#: includes/dns-check.php:308
+#, php-format
+msgid "There is an SPF entry. Whether it allows your mail server %s could not be confirmed, many providers send through other servers. Compare it with what your mail provider asks for."
+msgstr "Il y a une entrée SPF. Impossible de confirmer qu’elle autorise votre serveur de messagerie %s, car de nombreux fournisseurs envoient par d’autres serveurs. Comparez-la avec ce que demande votre fournisseur de messagerie."
+
+#: includes/dns-check.php:310
+msgid "There is no SPF entry for your domain. Many mail services do not need one there. Check in your account at the service whether the domain is shown as confirmed."
+msgstr "Il n’y a pas d’entrée SPF pour votre domaine. Beaucoup de services d’e-mail n’en ont pas besoin à cet endroit. Vérifiez dans votre compte auprès du service si le domaine est indiqué comme confirmé."
+
+#: includes/dns-check.php:311
+msgid "There is no SPF entry. Receivers cannot see which server may send for your domain, and sort emails out as spam. Your mail provider tells you the right entry."
+msgstr "Il n’y a pas d’entrée SPF. Les destinataires ne voient pas quel serveur peut envoyer pour votre domaine et classent les e-mails comme spam. Votre fournisseur de messagerie vous indique la bonne entrée."
+
+#: includes/dns-check.php:326
+msgid "The DKIM key of your mail provider is there. Receivers can check that the emails are genuine."
+msgstr "La clé DKIM de votre fournisseur de messagerie est présente. Les destinataires peuvent vérifier que les e-mails sont authentiques."
+
+#: includes/dns-check.php:329
+msgid "No DKIM key was found under the usual name of your mail provider. Check there whether DKIM is turned on for your domain."
+msgstr "Aucune clé DKIM n’a été trouvée sous le nom habituel de votre fournisseur de messagerie. Vérifiez-y si DKIM est activé pour votre domaine."
+
+#: includes/dns-check.php:346
+msgid "There is more than one DMARC entry. Receivers then ignore all of them. Keep only one."
+msgstr "Il y a plusieurs entrées DMARC. Les destinataires les ignorent alors toutes. N’en gardez qu’une."
+
+#: includes/dns-check.php:350
+msgid "The DMARC entry is incomplete, it does not say what happens to forged emails."
+msgstr "L’entrée DMARC est incomplète : elle ne dit pas ce qu’il advient des e-mails falsifiés."
+
+#: includes/dns-check.php:352
+msgid "There is a DMARC entry. It only observes and does not stop forged emails yet, which is fine for the start."
+msgstr "Il y a une entrée DMARC. Elle ne fait qu’observer et n’arrête pas encore les e-mails falsifiés, ce qui suffit pour commencer."
+
+#: includes/dns-check.php:353
+msgid "There is a DMARC entry, and it protects your domain against forged emails."
+msgstr "Il y a une entrée DMARC, et elle protège votre domaine contre les e-mails falsifiés."
+
+#: includes/dns-check.php:356
+msgid "There is no DMARC entry. Large providers such as Google and Yahoo ask for one. For the start, a text entry with the name _dmarc and the value v=DMARC1; p=none is enough."
+msgstr "Il n’y a pas d’entrée DMARC. De grands fournisseurs comme Google et Yahoo en demandent une. Pour commencer, une entrée texte avec le nom _dmarc et la valeur v=DMARC1; p=none suffit."
+
+#: includes/dns-check.php:373
+msgid "The sender domain has no public DNS entries to check"
+msgstr "Le domaine d’expédition n’a pas d’entrées DNS publiques à vérifier"
+
+#: includes/dns-check.php:374
+msgid "DNS entries of the sender domain are missing or wrong"
+msgstr "Des entrées DNS du domaine d’expédition manquent ou sont incorrectes"
+
+#: includes/dns-check.php:375
+msgid "The DNS entries of the sender domain could not be checked"
+msgstr "Les entrées DNS du domaine d’expédition n’ont pas pu être vérifiées"
+
+#: includes/dns-check.php:376
+msgid "No problem was found in the DNS entries of the sender domain"
+msgstr "Aucun problème trouvé dans les entrées DNS du domaine d’expédition"
+
+#: includes/dns-check.php:381
+msgid "Open the setup of S-EDV Mail"
+msgstr "Ouvrir la configuration de S-EDV Mail"
+
+#: includes/guidance.php:61
+msgid "Turn on “Authenticated SMTP” for the mailbox. An administrator finds it in the Microsoft 365 admin center under Users, Active users, the name of the user, Mail, Manage email apps."
+msgstr "Activez « SMTP authentifié » pour la boîte aux lettres. Un administrateur le trouve dans le centre d’administration Microsoft 365 sous Utilisateurs, Utilisateurs actifs, le nom de l’utilisateur, Courrier, Gérer les applications de messagerie."
+
+#: includes/guidance.php:108
+msgid "The setup is not complete"
+msgstr "La configuration est incomplète"
+
+#: includes/guidance.php:109
+msgid "Sending is turned on, but the sending method, the sender address or the sign-in data are missing."
+msgstr "L’envoi est activé, mais la méthode d’envoi, l’adresse d’expédition ou les identifiants manquent."
+
+#: includes/guidance.php:111
+msgid "Open the Setup tab and fill in all fields of the sending method."
+msgstr "Ouvrez l’onglet Configuration et remplissez tous les champs de la méthode d’envoi."
+
+#: includes/guidance.php:112 includes/guidance.php:276
+msgid "Save the settings and send a test email."
+msgstr "Enregistrez les réglages et envoyez un e-mail de test."
+
+#: includes/guidance.php:117
+msgid "This website is or may be a test copy"
+msgstr "Ce site est ou pourrait être une copie de test"
+
+#: includes/guidance.php:118
+msgid "A copy of a website knows the real customers. So that nobody gets an email from it by mistake, S-EDV Mail sends nothing from a test copy except password emails and test emails."
+msgstr "La copie d’un site connaît les vrais clients. Pour que personne ne reçoive d’e-mail par erreur, S-EDV Mail n’envoie rien depuis une copie de test, sauf les e-mails de mot de passe et de test."
+
+#: includes/guidance.php:120
+msgid "On a test copy there is nothing to do."
+msgstr "Sur une copie de test, il n’y a rien à faire."
+
+#: includes/guidance.php:121
+msgid "If this is the live website, say so with the button at the top of this page. New emails then go out again."
+msgstr "S’il s’agit du vrai site, indiquez-le avec le bouton en haut de cette page. Les nouveaux e-mails partent alors de nouveau."
+
+#: includes/guidance.php:126
+msgid "The recipient is blocked"
+msgstr "Le destinataire est bloqué"
+
+#: includes/guidance.php:127
+msgid "A mail service has reported this address as undeliverable. Further emails to it would harm the reputation of your sender address, so S-EDV Mail no longer sends to it. Password emails still go out."
+msgstr "Un service d’e-mail a signalé cette adresse comme non distribuable. D’autres e-mails nuiraient à la réputation de votre adresse d’expédition, c’est pourquoi S-EDV Mail ne lui envoie plus rien. Les e-mails de mot de passe partent toujours."
+
+#: includes/guidance.php:129
+msgid "Check the spelling of the address, or ask the person for the right one."
+msgstr "Vérifiez l’orthographe de l’adresse ou demandez la bonne à la personne."
+
+#: includes/guidance.php:130
+msgid "If the address works again, release it under “Blocked addresses” in the Email log tab."
+msgstr "Si l’adresse fonctionne de nouveau, débloquez-la sous « Adresses bloquées » dans l’onglet du journal des e-mails."
+
+#: includes/guidance.php:135
+msgid "The queue could not store or read the email"
+msgstr "La file d’attente n’a pas pu enregistrer ou lire l’e-mail"
+
+#: includes/guidance.php:136
+msgid "The email waited in the queue, but its saved copy could not be written or opened again."
+msgstr "L’e-mail attendait dans la file d’attente, mais sa copie enregistrée n’a pas pu être écrite ou rouverte."
+
+#: includes/guidance.php:138
+msgid "Look at the notices at the top of this page. They name problems with the database or the encryption key."
+msgstr "Regardez les notifications en haut de cette page. Elles indiquent les problèmes liés à la base de données ou à la clé de chiffrement."
+
+#: includes/guidance.php:139 includes/guidance.php:150
+#: includes/guidance.php:159 includes/guidance.php:466
+msgid "Send the email again if it is still needed."
+msgstr "Envoyez à nouveau l’e-mail s’il est encore utile."
+
+#: includes/guidance.php:144
+msgid "Too many emails from one plugin wait in the queue"
+msgstr "Trop d’e-mails d’une extension attendent dans la file d’attente"
+
+#. translators: %d: number of emails.
+#: includes/guidance.php:146
+#, php-format
+msgid "One plugin or theme can have at most %d emails waiting at the same time. This email came on top and was not sent. “Sent by” names the plugin or theme."
+msgstr "Une extension ou un thème peut avoir au plus %d e-mails en attente en même temps. Cet e-mail est venu en plus et n’a pas été envoyé. « Envoyé par » indique l’extension ou le thème."
+
+#: includes/guidance.php:148
+msgid "Check the plugin that sends, for example a form that receives spam."
+msgstr "Vérifiez l’extension qui envoie, par exemple un formulaire qui reçoit du spam."
+
+#: includes/guidance.php:149
+msgid "Wait until the waiting emails are sent, or raise the send limit in the Options tab."
+msgstr "Attendez que les e-mails en attente soient envoyés, ou augmentez la limite d’envoi dans l’onglet Options."
+
+#: includes/guidance.php:155
+msgid "The email was too large to wait for the send limit"
+msgstr "L’e-mail était trop volumineux pour attendre la limite d’envoi"
+
+#: includes/guidance.php:156
+msgid "The send limit of the current period was used up. Other emails wait in the queue then. This one has a long text or large attachments and cannot be stored there, so it was not sent."
+msgstr "La limite d’envoi de la période en cours était atteinte. Les autres e-mails attendent alors dans la file d’attente. Celui-ci a un texte long ou des pièces jointes volumineuses et ne peut pas y être stocké, il n’a donc pas été envoyé."
+
+#: includes/guidance.php:158
+msgid "Raise the send limit in the Options tab, or wait until the next period begins."
+msgstr "Augmentez la limite d’envoi dans l’onglet Options, ou attendez le début de la période suivante."
+
+#: includes/guidance.php:164 includes/guidance.php:419
+msgid "It is unclear whether the email was sent"
+msgstr "On ne sait pas si l’e-mail a été envoyé"
+
+#: includes/guidance.php:165
+msgid "The website was interrupted while it sent the email, for example by a time limit of the server. To avoid sending an email twice, it is not repeated automatically."
+msgstr "Le site a été interrompu pendant l’envoi de l’e-mail, par exemple par une limite de temps du serveur. Pour éviter d’envoyer un e-mail deux fois, l’envoi n’est pas répété automatiquement."
+
+#: includes/guidance.php:167 includes/guidance.php:422
+msgid "Ask the recipient, or look into the sent folder of the mailbox."
+msgstr "Demandez au destinataire, ou regardez dans le dossier des messages envoyés de la boîte de messagerie."
+
+#: includes/guidance.php:168
+msgid "If the email did not arrive, send it again where it was created, for example in the shop or in the form plugin. The log keeps no copy of it."
+msgstr "Si l’e-mail n’est pas arrivé, renvoyez-le là où il a été créé, par exemple dans la boutique ou dans l’extension de formulaire. Le journal n’en conserve aucune copie."
+
+#: includes/guidance.php:173
+msgid "The email waited too long and was not sent"
+msgstr "L’e-mail a attendu trop longtemps et n’a pas été envoyé"
+
+#: includes/guidance.php:174
+msgid "The email waited in the queue for more than three days, for example because sending was turned off, the maintenance task stood still or the send limit was too low. Emails that old are not sent late."
+msgstr "L’e-mail a attendu plus de trois jours dans la file d’attente, par exemple parce que l’envoi était désactivé, que la tâche de maintenance était arrêtée ou que la limite d’envoi était trop basse. Des e-mails aussi anciens ne sont pas envoyés en retard."
+
+#: includes/guidance.php:176
+msgid "Look at the notices at the top of this page. They show whether the maintenance task runs."
+msgstr "Consultez les avis en haut de cette page. Ils indiquent si la tâche de maintenance s’exécute."
+
+#: includes/guidance.php:177
+msgid "Check whether the send limit in the options fits the number of emails of this website."
+msgstr "Vérifiez que la limite d’envoi dans les options correspond au nombre d’e-mails de ce site."
+
+#: includes/guidance.php:178
+msgid "If the email is still needed, send it again where it was created. The log keeps no copy of it."
+msgstr "Si l’e-mail est encore nécessaire, renvoyez-le là où il a été créé. Le journal n’en conserve aucune copie."
+
+#: includes/guidance.php:183
+msgid "The send limit of the mail service is reached"
+msgstr "La limite d’envoi du service d’envoi est atteinte"
+
+#: includes/guidance.php:184
+msgid "The provider only allows a certain number of emails per hour or day, or the credit of the account is used up."
+msgstr "Le fournisseur n’autorise qu’un certain nombre d’e-mails par heure ou par jour, ou le crédit du compte est épuisé."
+
+#: includes/guidance.php:186
+msgid "Wait until the limit starts again and send the email again from the log."
+msgstr "Attendez que la limite reparte de zéro, puis envoyez à nouveau l’e-mail depuis le journal des e-mails."
+
+#: includes/guidance.php:187
+msgid "Set a send limit in the Options tab. Further emails then wait in the queue instead of failing."
+msgstr "Définissez une limite d’envoi dans l’onglet Options. Les e-mails suivants attendent alors dans la file d’attente au lieu d’échouer."
+
+#: includes/guidance.php:188
+msgid "If you regularly need more, ask the provider for a higher limit."
+msgstr "Si vous avez régulièrement besoin de plus, demandez une limite plus élevée au fournisseur."
+
+#: includes/guidance.php:193
+msgid "The account at the mail service may not send yet"
+msgstr "Le compte auprès du service d’envoi ne peut pas encore envoyer"
+
+#: includes/guidance.php:194
+msgid "The service knows the key, but the account is still being checked, is not activated or was blocked."
+msgstr "Le service connaît la clé, mais le compte est encore en cours de vérification, n’est pas activé ou a été bloqué."
+
+#: includes/guidance.php:196
+msgid "Sign in at the mail service and look for a notice about activation or a review of the account."
+msgstr "Connectez-vous à votre compte auprès du service d’envoi et cherchez un message sur l’activation ou sur une vérification du compte."
+
+#: includes/guidance.php:197
+msgid "Complete the missing details there, or answer the questions of the service."
+msgstr "Complétez-y les informations manquantes, ou répondez aux questions du service."
+
+#: includes/guidance.php:198
+msgid "Until the account is cleared, some services only deliver to your own address."
+msgstr "Tant que le compte n’est pas validé, certains services ne distribuent les e-mails qu’à votre propre adresse."
+
+#: includes/guidance.php:214
+msgid "The mail service did not accept the API key"
+msgstr "Le service d’envoi n’a pas accepté la clé API"
+
+#: includes/guidance.php:215
+msgid "The key is wrong, was deleted or is not allowed to send emails."
+msgstr "La clé est incorrecte, a été supprimée ou n’est pas autorisée à envoyer des e-mails."
+
+#: includes/guidance.php:217
+msgid "Create a new API key in your account at the mail service and enter it in the Setup tab."
+msgstr "Créez une nouvelle clé API dans votre compte auprès du service d’envoi et saisissez-la dans l’onglet Configuration."
+
+#: includes/guidance.php:218
+msgid "Make sure the key has the permission to send emails."
+msgstr "Vérifiez que la clé a l’autorisation d’envoyer des e-mails."
+
+#: includes/guidance.php:219
+msgid "If the service offers regions, choose the region in which your account was created."
+msgstr "Si le service propose des régions, choisissez la région dans laquelle votre compte a été créé."
+
+#: includes/guidance.php:226
+msgid "Microsoft 365 does not allow sending through SMTP for this mailbox"
+msgstr "Microsoft 365 n’autorise pas l’envoi par SMTP pour cette boîte aux lettres"
+
+#: includes/guidance.php:227
+msgid "The sign-in with the Microsoft account works, but “Authenticated SMTP” is switched off for the mailbox."
+msgstr "La connexion avec le compte Microsoft fonctionne, mais « SMTP authentifié » est désactivé pour la boîte aux lettres."
+
+#: includes/guidance.php:230
+msgid "Wait a few minutes until Microsoft has applied the change, then send another test email."
+msgstr "Attendez quelques minutes que Microsoft applique la modification, puis envoyez un nouvel e-mail de test."
+
+#: includes/guidance.php:237
+msgid "Microsoft 365 does not allow the sign-in with a password for this mailbox"
+msgstr "Microsoft 365 n’autorise pas l’authentification par mot de passe pour cette boîte de messagerie"
+
+#: includes/guidance.php:238
+msgid "The mailbox exists, but sending with user name and password is switched off in Microsoft 365."
+msgstr "La boîte de messagerie existe, mais l’envoi avec nom d’utilisateur et mot de passe est désactivé dans Microsoft 365."
+
+#: includes/guidance.php:240
+msgid "Choose the sign-in with a Microsoft account in the Setup tab."
+msgstr "Choisissez la connexion avec un compte Microsoft dans l’onglet Configuration."
+
+#: includes/guidance.php:248
+msgid "The mail server did not accept the connected account"
+msgstr "Le serveur de messagerie n’a pas accepté le compte connecté"
+
+#: includes/guidance.php:249
+msgid "The provider issued an access token, but the mail server refused the sign-in with it. Most often the user name belongs to another mailbox than the connected account."
+msgstr "Le fournisseur a délivré un jeton d’accès, mais le serveur de messagerie a refusé la connexion avec celui-ci. Le plus souvent, le nom d’utilisateur appartient à une autre boîte que le compte connecté."
+
+#: includes/guidance.php:251
+msgid "Enter the email address of the connected account as user name in the Setup tab."
+msgstr "Saisissez l’adresse e-mail du compte connecté comme nom d’utilisateur dans l’onglet Configuration."
+
+#: includes/guidance.php:252 includes/guidance.php:262
+msgid "Open the Setup tab, disconnect the account and connect it again."
+msgstr "Ouvrez l’onglet Configuration, déconnectez le compte et connectez-le à nouveau."
+
+#: includes/guidance.php:259
+msgid "The connected account did not grant access"
+msgstr "Le compte connecté n’a pas accordé l’accès"
+
+#: includes/guidance.php:260
+msgid "The provider did not issue a new access token. The connection may have been withdrawn, the client secret may have expired, or the provider could not be reached."
+msgstr "Le fournisseur n’a pas délivré de nouveau jeton d’accès. La connexion a peut-être été révoquée, le secret client a peut-être expiré ou le fournisseur était injoignable."
+
+#: includes/guidance.php:263
+msgid "Check in the console of the provider whether the client secret is still valid."
+msgstr "Vérifiez dans la console du fournisseur si le secret client est encore valide."
+
+#: includes/guidance.php:271
+msgid "The mail provider expects an app password"
+msgstr "Le fournisseur de messagerie attend un mot de passe d’application"
+
+#: includes/guidance.php:272
+msgid "Providers such as Google, Yahoo or Apple do not accept the normal account password when a website sends emails."
+msgstr "Des fournisseurs comme Google, Yahoo ou Apple n’acceptent pas le mot de passe habituel du compte quand un site envoie des e-mails."
+
+#: includes/guidance.php:274
+msgid "Turn on two-step verification in the account of the mailbox."
+msgstr "Activez la validation en deux étapes dans le compte de la boîte de messagerie."
+
+#: includes/guidance.php:275
+msgid "Create an app password there and enter it in the Setup tab as password."
+msgstr "Créez-y un mot de passe d’application et saisissez-le comme mot de passe dans l’onglet Configuration."
+
+#: includes/guidance.php:282
+msgid "The mail server did not accept user name or password"
+msgstr "Le serveur de messagerie n’a pas accepté le nom d’utilisateur ou le mot de passe"
+
+#: includes/guidance.php:283
+msgid "The server was reached, but it refused the sign-in."
+msgstr "Le serveur a été joint, mais il a refusé l’authentification."
+
+#: includes/guidance.php:285
+msgid "Check the user name. It is usually the full email address of the mailbox."
+msgstr "Vérifiez le nom d’utilisateur. C’est en général l’adresse e-mail complète de la boîte de messagerie."
+
+#: includes/guidance.php:286
+msgid "Enter the password again and make sure there is no space before or after it."
+msgstr "Saisissez à nouveau le mot de passe et vérifiez qu’il n’y a pas d’espace avant ou après."
+
+#: includes/guidance.php:287
+msgid "Some providers only allow sending after it was turned on in the settings of the mailbox, or they expect an app password instead of the normal password."
+msgstr "Certains fournisseurs n’autorisent l’envoi qu’après son activation dans les réglages de la boîte de messagerie, ou attendent un mot de passe d’application à la place du mot de passe habituel."
+
+#: includes/guidance.php:288
+msgid "After several failed attempts a provider may block the sign-in for a few minutes. Wait a moment before the next test."
+msgstr "Après plusieurs tentatives échouées, un fournisseur peut bloquer l’authentification pendant quelques minutes. Attendez un moment avant le prochain test."
+
+#: includes/guidance.php:303
+msgid "The web server could not reach the mail service"
+msgstr "Le serveur web n’a pas pu joindre le service d’envoi"
+
+#: includes/guidance.php:305
+msgid "The request to the mail service took too long. It is not certain whether the email was sent, so it is not repeated automatically."
+msgstr "La requête vers le service d’envoi a pris trop de temps. Il n’est pas certain que l’e-mail ait été envoyé, l’envoi n’est donc pas répété automatiquement."
+
+#: includes/guidance.php:306
+msgid "The request to the mail service did not get through."
+msgstr "La requête vers le service d’envoi n’a pas abouti."
+
+#: includes/guidance.php:308 includes/guidance.php:344
+msgid "Try again in a few minutes."
+msgstr "Réessayez dans quelques minutes."
+
+#: includes/guidance.php:309
+msgid "If it keeps failing, ask your hosting company whether the website may open outgoing HTTPS connections."
+msgstr "Si l’échec persiste, demandez à votre hébergeur si le site peut ouvrir des connexions HTTPS sortantes."
+
+#: includes/guidance.php:316
+msgid "The mail server is not on the internet"
+msgstr "Le serveur de messagerie n’est pas sur Internet"
+
+#: includes/guidance.php:317
+msgid "The name of the mail server leads to this server or to a private network. This website may only connect to mail servers on the internet."
+msgstr "Le nom du serveur de messagerie mène à ce serveur ou à un réseau privé. Ce site ne peut se connecter qu’à des serveurs de messagerie sur Internet."
+
+#: includes/guidance.php:319 includes/guidance.php:330
+#: includes/guidance.php:356
+msgid "Compare the server name letter by letter with the data from your mail provider."
+msgstr "Comparez le nom du serveur lettre par lettre avec les données de votre fournisseur de messagerie."
+
+#: includes/guidance.php:320 includes/guidance.php:332
+msgid "If the server is meant to be used, ask the operator of the website to allow it with S_EDV_MAIL_HOST in wp-config.php."
+msgstr "Si ce serveur doit être utilisé, demandez à l’exploitant du site de l’autoriser avec S_EDV_MAIL_HOST dans wp-config.php."
+
+#: includes/guidance.php:327 includes/guidance.php:353
+msgid "The mail server was not found"
+msgstr "Le serveur de messagerie est introuvable"
+
+#: includes/guidance.php:328
+msgid "The name of the SMTP server does not exist, contains a typing error or leads to a private network. This website may only connect to mail servers on the internet."
+msgstr "Le nom du serveur SMTP n’existe pas, contient une faute de frappe ou mène à un réseau privé. Ce site peut uniquement se connecter à des serveurs de messagerie sur Internet."
+
+#: includes/guidance.php:331 includes/guidance.php:357
+msgid "Enter only the name, for example smtp.example.com, without “https://” and without a slash."
+msgstr "Saisissez uniquement le nom, par exemple smtp.example.com, sans « https:// » et sans barre oblique."
+
+#: includes/guidance.php:339
+msgid "The mail server refused the connection"
+msgstr "Le serveur de messagerie a refusé la connexion"
+
+#: includes/guidance.php:341
+msgid "The server answered, but takes no further connection at the moment."
+msgstr "Le serveur a répondu, mais n’accepte pas d’autre connexion pour le moment."
+
+#: includes/guidance.php:342
+msgid "The server answered, but does not accept emails from this web server. Its address may be on a block list."
+msgstr "Le serveur a répondu, mais n’accepte pas d’e-mails de ce serveur web. Son adresse figure peut-être sur une liste de blocage."
+
+#: includes/guidance.php:345 includes/guidance.php:540
+msgid "If it happens again, pass the technical answer on to your mail provider."
+msgstr "Si cela se reproduit, transmettez la réponse technique à votre fournisseur de messagerie."
+
+#: includes/guidance.php:346
+msgid "If the address of the web server is blocked, ask your hosting company, or choose a mail service as sending method."
+msgstr "Si l’adresse du serveur web est bloquée, contactez votre hébergeur ou choisissez un service d’envoi comme méthode d’envoi."
+
+#: includes/guidance.php:354
+msgid "The name of the SMTP server does not exist or contains a typing error."
+msgstr "Le nom du serveur SMTP n’existe pas ou contient une faute de frappe."
+
+#: includes/guidance.php:364
+msgid "The secure connection could not be set up"
+msgstr "La connexion sécurisée n’a pas pu être établie"
+
+#: includes/guidance.php:365
+msgid "The mail server was reached, but its security certificate or the kind of encryption did not match."
+msgstr "Le serveur de messagerie a été joint, mais son certificat de sécurité ou le type de chiffrement ne correspondait pas."
+
+#: includes/guidance.php:367
+msgid "Use exactly the server name your provider gives you. A name of your own domain often does not match the certificate."
+msgstr "Utilisez exactement le nom de serveur indiqué par votre fournisseur. Un nom de votre propre domaine ne correspond souvent pas au certificat."
+
+#: includes/guidance.php:368
+msgid "Port 587 belongs to STARTTLS, port 465 to SSL/TLS. Try the other pair."
+msgstr "Le port 587 va avec STARTTLS, le port 465 avec SSL/TLS. Essayez l’autre paire."
+
+#: includes/guidance.php:369
+msgid "If it still fails, ask the provider which server name and port to use."
+msgstr "Si l’échec persiste, demandez au fournisseur quel nom de serveur et quel port utiliser."
+
+#: includes/guidance.php:375
+msgid "The web server could not reach the mail server"
+msgstr "Le serveur web n’a pas pu joindre le serveur de messagerie"
+
+#: includes/guidance.php:376
+msgid "No connection came about. Most often the hosting company blocks outgoing mail ports, or server name and port do not fit together."
+msgstr "Aucune connexion n’a pu être établie. Le plus souvent, l’hébergeur bloque les ports de messagerie sortants, ou le nom du serveur et le port ne vont pas ensemble."
+
+#: includes/guidance.php:378
+msgid "Check the server name and the port."
+msgstr "Vérifiez le nom du serveur et le port."
+
+#: includes/guidance.php:379
+msgid "Try the other usual combination: port 587 with STARTTLS or port 465 with SSL/TLS."
+msgstr "Essayez l’autre combinaison habituelle : port 587 avec STARTTLS ou port 465 avec SSL/TLS."
+
+#: includes/guidance.php:380
+msgid "Ask your hosting company whether outgoing connections on this port are allowed."
+msgstr "Demandez à votre hébergeur si les connexions sortantes sur ce port sont autorisées."
+
+#: includes/guidance.php:381
+msgid "If the ports stay blocked, choose a mail service as sending method. It works over the normal web port 443."
+msgstr "Si les ports restent bloqués, choisissez un service d’envoi comme méthode d’envoi. Il fonctionne par le port web habituel 443."
+
+#: includes/guidance.php:403
+msgid "The mail server accepted the email for the other recipients. Send a new email only to the address that was refused."
+msgstr "Le serveur de messagerie a accepté l’e-mail pour les autres destinataires. Envoyez un nouvel e-mail uniquement à l’adresse refusée."
+
+#: includes/guidance.php:408
+msgid "The mail service does not accept the sender address"
+msgstr "Le service d’envoi n’accepte pas l’adresse d’expédition"
+
+#: includes/guidance.php:409
+msgid "Mail services only send from addresses or domains that were confirmed in the account."
+msgstr "Les services d’envoi n’envoient que depuis des adresses ou des domaines confirmés dans le compte."
+
+#: includes/guidance.php:411
+msgid "Confirm the sender address or its domain in your account at the mail service."
+msgstr "Confirmez l’adresse d’expédition ou son domaine dans votre compte auprès du service d’envoi."
+
+#: includes/guidance.php:412
+msgid "Enter exactly this confirmed address as sender address in the Setup tab."
+msgstr "Saisissez exactement cette adresse confirmée comme adresse d’expédition dans l’onglet Configuration."
+
+#: includes/guidance.php:420
+msgid "The mail server received the whole email, but the connection ended before it confirmed that. To avoid sending an email twice, it is not repeated automatically."
+msgstr "Le serveur de messagerie a reçu l’e-mail entier, mais la connexion s’est terminée avant sa confirmation. Pour éviter un double envoi, il n’est pas renvoyé automatiquement."
+
+#: includes/guidance.php:423
+msgid "If the email did not arrive, send it again."
+msgstr "Si l’e-mail n’est pas arrivé, renvoyez-le."
+
+#: includes/guidance.php:430
+msgid "The mail server is busy at the moment"
+msgstr "Le serveur de messagerie est occupé pour le moment"
+
+#: includes/guidance.php:431
+msgid "The server asked to try again later. This is usually temporary."
+msgstr "Le serveur a demandé de réessayer plus tard. C’est en général temporaire."
+
+#: includes/guidance.php:433
+msgid "Send the email again in a few minutes."
+msgstr "Renvoyez l’e-mail dans quelques minutes."
+
+#: includes/guidance.php:434
+msgid "If this happens often, set a send limit in the Options tab."
+msgstr "Si cela arrive souvent, définissez une limite d’envoi dans l’onglet Options."
+
+#: includes/guidance.php:441
+msgid "The mail server rejected the sender address"
+msgstr "Le serveur de messagerie a rejeté l’adresse d’expédition"
+
+#: includes/guidance.php:442
+msgid "Most servers only send emails whose sender address belongs to the mailbox that signed in."
+msgstr "La plupart des serveurs n’envoient que les e-mails dont l’adresse d’expédition appartient à la boîte de messagerie authentifiée."
+
+#: includes/guidance.php:444
+msgid "Enter the address of the mailbox as sender address in the Setup tab, or an alias your provider has approved."
+msgstr "Saisissez l’adresse de la boîte de messagerie comme adresse d’expédition dans l’onglet Configuration, ou un alias approuvé par votre fournisseur."
+
+#: includes/guidance.php:445
+msgid "Turn on “Use this address for every email”, so that other plugins cannot set a different sender."
+msgstr "Activez « Utiliser cette adresse pour chaque e-mail », pour que les autres extensions ne puissent pas définir un autre expéditeur."
+
+#: includes/guidance.php:452
+msgid "The email has no main recipient"
+msgstr "L’e-mail n’a pas de destinataire principal"
+
+#: includes/guidance.php:453
+msgid "The email only has recipients in Cc or Bcc. The mail service needs at least one address in the “To” field, so the email was not handed over."
+msgstr "L’e-mail n’a de destinataires qu’en Cc ou Cci. Le service d’envoi a besoin d’au moins une adresse dans le champ « À », l’e-mail n’a donc pas été transmis."
+
+#: includes/guidance.php:455
+msgid "Enter a recipient in the “To” field of the plugin that sends, for example your own address."
+msgstr "Saisissez un destinataire dans le champ « À » de l’extension qui envoie, par exemple votre propre adresse."
+
+#: includes/guidance.php:462
+msgid "An attachment could not be read"
+msgstr "Une pièce jointe n’a pas pu être lue"
+
+#: includes/guidance.php:463
+msgid "The file was deleted or is not readable for the web server, so the email was not handed over."
+msgstr "Le fichier a été supprimé ou n’est pas lisible par le serveur web, l’e-mail n’a donc pas été transmis."
+
+#: includes/guidance.php:465
+msgid "Check in the plugin that sends whether the file still exists."
+msgstr "Vérifiez dans l’extension qui envoie si le fichier existe encore."
+
+#: includes/guidance.php:485
+msgid "The mail server refuses to pass the email on"
+msgstr "Le serveur de messagerie refuse de faire suivre l’e-mail"
+
+#: includes/guidance.php:486
+msgid "The server treats the website as a stranger, usually because it did not sign in."
+msgstr "Le serveur considère le site comme un inconnu, en général parce que le site ne s’est pas authentifié."
+
+#: includes/guidance.php:489
+msgid "Choose the sign-in with user name and password in the Setup tab."
+msgstr "Choisissez l’authentification avec nom d’utilisateur et mot de passe dans l’onglet Configuration."
+
+#: includes/guidance.php:490
+msgid "Use port 587 or 465 instead of port 25."
+msgstr "Utilisez le port 587 ou 465 au lieu du port 25."
+
+#: includes/guidance.php:496
+msgid "A recipient address was rejected"
+msgstr "Une adresse de destinataire a été rejetée"
+
+#: includes/guidance.php:497
+msgid "The address does not exist, contains a typing error or its mailbox does not accept emails. Your settings are fine."
+msgstr "L’adresse n’existe pas, contient une faute de frappe ou sa boîte de messagerie n’accepte pas d’e-mails. Vos réglages sont corrects."
+
+#: includes/guidance.php:500
+msgid "Check the recipient address for typing errors."
+msgstr "Vérifiez que l’adresse du destinataire ne contient pas de faute de frappe."
+
+#: includes/guidance.php:501
+msgid "If the address is correct, the recipient has to clarify it with their mail provider."
+msgstr "Si l’adresse est correcte, le destinataire doit voir cela avec son fournisseur de messagerie."
+
+#: includes/guidance.php:515
+msgid "The email is too large"
+msgstr "L’e-mail est trop volumineux"
+
+#: includes/guidance.php:516
+msgid "The mail server or mail service only accepts emails up to a certain size."
+msgstr "Le serveur de messagerie ou le service d’envoi n’accepte les e-mails que jusqu’à une certaine taille."
+
+#: includes/guidance.php:518
+msgid "Send smaller attachments, or a download link instead of the file."
+msgstr "Envoyez des pièces jointes plus petites, ou un lien de téléchargement à la place du fichier."
+
+#: includes/guidance.php:525
+msgid "The content of the email was rejected"
+msgstr "Le contenu de l’e-mail a été rejeté"
+
+#: includes/guidance.php:526
+msgid "The server judged the email as unwanted or as a breach of its rules."
+msgstr "Le serveur a jugé l’e-mail indésirable ou contraire à ses règles."
+
+#: includes/guidance.php:528
+msgid "Use a sender address of your own domain and ask the provider of the domain to set up SPF and DKIM."
+msgstr "Utilisez une adresse d’expédition de votre propre domaine et demandez au fournisseur du domaine de configurer SPF et DKIM."
+
+#: includes/guidance.php:529
+msgid "Avoid shortened links and wording that is typical for advertising."
+msgstr "Évitez les liens raccourcis et les formulations typiques de la publicité."
+
+#: includes/guidance.php:530
+msgid "Ask the mail provider for the reason and pass on the technical answer."
+msgstr "Demandez la raison au fournisseur de messagerie et transmettez-lui la réponse technique."
+
+#: includes/guidance.php:536
+msgid "The email itself was not accepted"
+msgstr "L’e-mail lui-même n’a pas été accepté"
+
+#: includes/guidance.php:537
+msgid "Connection and sign-in worked, but the server refused the message."
+msgstr "La connexion et l’authentification ont fonctionné, mais le serveur a refusé le message."
+
+#: includes/guidance.php:539
+msgid "Send the email again later."
+msgstr "Envoyez à nouveau l’e-mail plus tard."
+
+#: includes/guidance.php:553
+msgid "The web server could not send the email itself"
+msgstr "Le serveur web n’a pas pu envoyer l’e-mail lui-même"
+
+#: includes/guidance.php:554
+msgid "The mail function of the web server is switched off or not set up. Many hosting companies restrict it."
+msgstr "La fonction d’e-mail du serveur web est désactivée ou n’est pas configurée. De nombreux hébergeurs la limitent."
+
+#: includes/guidance.php:556
+msgid "Choose an SMTP server or a mail service as sending method in the Setup tab."
+msgstr "Choisissez un serveur SMTP ou un service d’envoi comme méthode d’envoi dans l’onglet Configuration."
+
+#: includes/guidance.php:563
+msgid "The mail service has a problem at the moment"
+msgstr "Le service d’envoi rencontre un problème pour le moment"
+
+#: includes/guidance.php:564
+msgid "The service answered with an internal error. It is not certain whether the email was sent, so it is not repeated automatically."
+msgstr "Le service a répondu par une erreur interne. Il n’est pas certain que l’e-mail ait été envoyé, l’envoi n’est donc pas répété automatiquement."
+
+#: includes/guidance.php:566
+msgid "Look at the status page of the mail service."
+msgstr "Consultez la page d’état du service d’envoi."
+
+#: includes/guidance.php:567
+msgid "If the email did not arrive, send it again from the log later."
+msgstr "Si l’e-mail n’est pas arrivé, envoyez-le à nouveau plus tard depuis le journal des e-mails."
+
+#: includes/guidance.php:573
+msgid "The email could not be sent"
+msgstr "L’e-mail n’a pas pu être envoyé"
+
+#: includes/guidance.php:574
+msgid "The reason could not be narrowed down automatically."
+msgstr "La raison n’a pas pu être déterminée automatiquement."
+
+#: includes/guidance.php:577
+msgid "If it fails as well, pass the technical answer on to your mail provider or hosting company."
+msgstr "Si cela échoue aussi, transmettez la réponse technique à votre fournisseur de messagerie ou à votre hébergeur."
+
+#: includes/guidance.php:596
+msgid "worked"
+msgstr "réussi"
+
+#: includes/guidance.php:597
+msgid "failed"
+msgstr "échoué"
+
+#: includes/guidance.php:598
+msgid "not reached"
+msgstr "non atteint"
+
+#: includes/guidance.php:613
+msgid "Hand over to the web server"
+msgstr "Transmettre au serveur web"
+
+#: includes/guidance.php:616
+msgid "Find the mail server"
+msgstr "Trouver le serveur de messagerie"
+
+#: includes/guidance.php:617
+msgid "Connect"
+msgstr "Établir la connexion"
+
+#: includes/guidance.php:618
+msgid "Encrypt the connection"
+msgstr "Chiffrer la connexion"
+
+#: includes/guidance.php:619
+msgid "Sign in"
+msgstr "S’authentifier"
+
+#: includes/guidance.php:621 includes/guidance.php:629
+msgid "Recipient address"
+msgstr "Adresse du destinataire"
+
+#: includes/guidance.php:622 includes/guidance.php:630
+msgid "Hand over the email"
+msgstr "Transmettre l’e-mail"
+
+#: includes/guidance.php:626
+msgid "Reach the mail service"
+msgstr "Joindre le service d’envoi"
+
+#. translators: %s: list of plugin names.
+#: includes/health.php:83
+#, php-format
+msgid "Another mail plugin is active: %s. Only one plugin should send the emails, deactivate the other one."
+msgstr "Une autre extension d’e-mail est active : %s. Une seule extension doit envoyer les e-mails, désactivez l’autre."
+
+#: includes/health.php:86
+msgid "Sending is turned on, but the connection is incomplete. Emails fail until server, sender address and sign-in data are complete."
+msgstr "L’envoi est activé, mais la connexion est incomplète. Les e-mails échouent tant que le serveur, l’adresse d’expédition et les identifiants ne sont pas complets."
+
+#: includes/health.php:89
+msgid "S_EDV_MAIL_KEY in wp-config.php is not a valid key. It must be 32 random bytes in base64 notation. Until it is corrected, passwords and email content cannot be stored or read."
+msgstr "S_EDV_MAIL_KEY dans wp-config.php n’est pas une clé valide. Elle doit contenir 32 octets aléatoires en notation base64. Tant qu’elle n’est pas corrigée, les mots de passe et le contenu des e-mails ne peuvent être ni enregistrés ni lus."
+
+#: includes/health.php:91
+msgid "The keys of this website are stored in the database and not in wp-config.php. A copy of the database is then enough to read saved passwords and archived emails. Set the WordPress keys and salts, or S_EDV_MAIL_KEY, in wp-config.php."
+msgstr "Les clés de ce site sont stockées dans la base de données et non dans wp-config.php. Une copie de la base de données suffit alors pour lire les mots de passe enregistrés et les e-mails archivés. Définissez les clés et les salts de WordPress, ou S_EDV_MAIL_KEY, dans wp-config.php."
+
+#: includes/health.php:94
+msgid "S_EDV_MAIL_PASSWORD in wp-config.php is not used. It is only sent to the server named by S_EDV_MAIL_HOST in wp-config.php or by the network defaults. Emails fail until the server matches or a password is saved."
+msgstr "S_EDV_MAIL_PASSWORD dans wp-config.php n’est pas utilisé. Il n’est envoyé qu’au serveur désigné par S_EDV_MAIL_HOST dans wp-config.php ou par les valeurs par défaut du réseau. Les e-mails échouent tant que le serveur ne correspond pas ou qu’aucun mot de passe n’est enregistré."
+
+#: includes/health.php:97
+msgid "S_EDV_MAIL_API_KEY in wp-config.php is not used. On this website it is only sent to the mail service named by S_EDV_MAIL_API_SERVICE in wp-config.php. Without a matching service the saved key counts, and if no key is saved, emails fail."
+msgstr "S_EDV_MAIL_API_KEY dans wp-config.php n’est pas utilisée. Sur ce site, la clé n’est envoyée qu’au service d’envoi nommé par S_EDV_MAIL_API_SERVICE dans wp-config.php. Sans service correspondant, la clé enregistrée s’applique, et si aucune clé n’est enregistrée, les e-mails échouent."
+
+#: includes/health.php:100
+msgid "Another plugin has replaced the mailer of WordPress. Its emails are not sent or logged by S-EDV Mail. Deactivate the other mail plugin."
+msgstr "Une autre extension a remplacé le système d’envoi de WordPress. Ses e-mails ne sont ni envoyés ni journalisés par S-EDV Mail. Désactivez l’autre extension d’e-mail."
+
+#: includes/health.php:104
+msgid "Emails travel to the SMTP server without encryption. Use this only for a mail relay inside your own network."
+msgstr "Les e-mails sont transmis au serveur SMTP sans chiffrement. N’utilisez cela que pour un relais de messagerie dans votre propre réseau."
+
+#. translators: %s: names of the tabs with affected passwords.
+#: includes/health.php:110
+#, php-format
+msgid "The encryption key of this website has changed. Saved passwords and archived content can no longer be read. Enter the passwords and keys again in these tabs: %s."
+msgstr "La clé de chiffrement de ce site a changé. Les mots de passe enregistrés et les contenus archivés ne sont plus lisibles. Saisissez à nouveau les mots de passe et les clés dans ces onglets : %s."
+
+#. translators: %s: names of constants in wp-config.php.
+#: includes/health.php:114
+#, php-format
+msgid "The value of these constants in wp-config.php cannot be used: %s. Check the spelling. S_EDV_MAIL_HOST takes only the name of the server, S_EDV_MAIL_API_SERVICE the short name of a mail service such as brevo."
+msgstr "La valeur de ces constantes dans wp-config.php est inutilisable : %s. Vérifiez l’orthographe. S_EDV_MAIL_HOST n’accepte que le nom du serveur, S_EDV_MAIL_API_SERVICE le nom court d’un service d’envoi, par exemple brevo."
+
+#: includes/health.php:117
+msgid "The database tables could not be created. Check the permissions of the database user."
+msgstr "Les tables de la base de données n’ont pas pu être créées. Vérifiez les droits de l’utilisateur de la base de données."
+
+#: includes/health.php:120
+msgid "The email log reported a database error. Entries can be missing or deleted late."
+msgstr "Le journal des e-mails a signalé une erreur de base de données. Des entrées peuvent manquer ou être supprimées en retard."
+
+#: includes/health.php:123
+msgid "The queue could not store an email. Emails are sent at once as long as the send limit allows it. Check the database."
+msgstr "La file d’attente n’a pas pu enregistrer un e-mail. Les e-mails sont envoyés immédiatement tant que la limite d’envoi le permet. Vérifiez la base de données."
+
+#. translators: %s: number of emails.
+#: includes/health.php:128
+#, php-format
+msgid "Sending is off, but %s email still waits in the queue. It is only sent when sending is turned on again, and it is dropped when it has waited too long."
+msgid_plural "Sending is off, but %s emails still wait in the queue. They are only sent when sending is turned on again, and they are dropped when they have waited too long."
+msgstr[0] "L’envoi est désactivé, mais %s e-mail attend encore dans la file d’attente. Il ne sera envoyé que lorsque l’envoi sera réactivé, et il sera abandonné s’il a attendu trop longtemps."
+msgstr[1] "L’envoi est désactivé, mais %s e-mails attendent encore dans la file d’attente. Ils ne seront envoyés que lorsque l’envoi sera réactivé, et ils seront abandonnés s’ils ont attendu trop longtemps."
+
+#. translators: %s: number of emails.
+#: includes/health.php:133
+#, php-format
+msgid "The mail server could not be reached. %s email waits in the queue for another attempt."
+msgid_plural "The mail server could not be reached. %s emails wait in the queue for another attempt."
+msgstr[0] "Le serveur de messagerie était injoignable. %s e-mail attend une nouvelle tentative dans la file d’attente."
+msgstr[1] "Le serveur de messagerie était injoignable. %s e-mails attendent une nouvelle tentative dans la file d’attente."
+
+#: includes/health.php:136
+msgid "The maintenance task is not scheduled. Deactivate and activate the plugin to restore it."
+msgstr "La tâche de maintenance n’est pas planifiée. Désactivez puis activez l’extension pour la rétablir."
+
+#: includes/health.php:138
+msgid "The maintenance task has not run for more than an hour. Check the system cron of this website."
+msgstr "La tâche de maintenance n’a pas été exécutée depuis plus d’une heure. Vérifiez le cron système de ce site."
+
+#: includes/health.php:151
+msgid "Emails are sent with S-EDV Mail"
+msgstr "Les e-mails sont envoyés avec S-EDV Mail"
+
+#: includes/health.php:154
+msgid "S-EDV Mail hands the emails of this website to your mail server or mail service and keeps a log."
+msgstr "S-EDV Mail transmet les e-mails de ce site à votre serveur de messagerie ou à votre service d’envoi et tient un journal."
+
+#: includes/health.php:158
+msgid "Open S-EDV Mail"
+msgstr "Ouvrir S-EDV Mail"
+
+#: includes/health.php:164
+msgid "S-EDV Mail is installed but sending is turned off"
+msgstr "S-EDV Mail est installé, mais l’envoi est désactivé"
+
+#: includes/health.php:165
+msgid "This plugin does not send or log any emails at the moment. Set up a sending method and turn on sending."
+msgstr "Cette extension n’envoie et ne journalise aucun e-mail pour le moment. Configurez une méthode d’envoi et activez l’envoi."
+
+#: includes/health.php:168
+msgid "S-EDV Mail needs attention"
+msgstr "S-EDV Mail demande votre attention"
+
+#: includes/health.php:172
+msgid "Emails failed in the last 24 hours"
+msgstr "Des e-mails ont échoué au cours des 24 dernières heures"
+
+#: includes/health.php:182
+msgid "Open the failed email in the log"
+msgstr "Ouvrir l’e-mail en échec dans le journal des e-mails"
+
+#. translators: %s: host name of the mail server.
+#: includes/host.php:93
+#, php-format
+msgid "No mail server on the internet was found under “%s”. Check the spelling of the server name. If it leads to a private network, the operator of the server can allow it with S_EDV_MAIL_HOST in wp-config.php."
+msgstr "Aucun serveur de messagerie n’a été trouvé sur Internet sous « %s ». Vérifiez l’orthographe du nom du serveur. S’il mène à un réseau privé, l’exploitant du serveur peut l’autoriser avec S_EDV_MAIL_HOST dans wp-config.php."
+
+#. translators: %s: host name of the mail server.
+#: includes/host.php:96
+#, php-format
+msgid "This website only connects to mail servers on the internet. “%s” leads to this server or to a private network. The operator of the server can allow it with S_EDV_MAIL_HOST in wp-config.php."
+msgstr "Ce site se connecte uniquement à des serveurs de messagerie sur Internet. « %s » mène à ce serveur ou à un réseau privé. L’exploitant du serveur peut l’autoriser avec S_EDV_MAIL_HOST dans wp-config.php."
+
+#: includes/log.php:350
+msgid "The email was sent again."
+msgstr "L’e-mail a été renvoyé."
+
+#: includes/log.php:351
+msgid "The email waits in the queue. The background task sends it within the next minutes or when the send limit allows it."
+msgstr "L’e-mail attend dans la file d’attente. La tâche de fond l’envoie dans les prochaines minutes ou dès que la limite d’envoi le permet."
+
+#: includes/log.php:352
+msgid "The email could not be sent again."
+msgstr "L’e-mail n’a pas pu être envoyé à nouveau."
+
+#: includes/log.php:428
+msgid "Setup incomplete"
+msgstr "Configuration incomplète"
+
+#: includes/log.php:429
+msgid "Sign-in failed"
+msgstr "Échec de l’authentification"
+
+#: includes/log.php:430
+msgid "Connection failed"
+msgstr "Échec de la connexion"
+
+#: includes/log.php:431
+msgid "Recipient rejected"
+msgstr "Destinataire rejeté"
+
+#: includes/log.php:432
+msgid "Sender rejected"
+msgstr "Expéditeur rejeté"
+
+#: includes/log.php:433
+msgid "Message rejected"
+msgstr "Message rejeté"
+
+#: includes/log.php:434
+msgid "Send limit reached"
+msgstr "Limite d’envoi atteinte"
+
+#: includes/log.php:435
+msgid "Account not cleared for sending"
+msgstr "Compte non validé pour l’envoi"
+
+#: includes/log.php:436
+msgid "Queue could not process the message"
+msgstr "La file d’attente n’a pas pu traiter le message"
+
+#: includes/log.php:437
+msgid "Result unclear after an interruption"
+msgstr "Résultat incertain après une interruption"
+
+#: includes/log.php:438
+msgid "Too many waiting emails from this sender"
+msgstr "Trop d’e-mails en attente de cet expéditeur"
+
+#: includes/log.php:439
+msgid "Too large to wait for the send limit"
+msgstr "Trop volumineux pour attendre la limite d’envoi"
+
+#: includes/log.php:440
+msgid "Waited too long in the queue"
+msgstr "A attendu trop longtemps dans la file d’attente"
+
+#: includes/log.php:441
+msgid "Not sent from a test copy"
+msgstr "Non envoyé depuis une copie de test"
+
+#: includes/log.php:442
+msgid "Recipient blocked"
+msgstr "Destinataire bloqué"
+
+#: includes/log.php:443
+msgid "Sending failed"
+msgstr "Échec de l’envoi"
+
+#: includes/oauth-flow.php:65
+msgid "This sign-in link is no longer valid. Start the connection again from the settings."
+msgstr "Ce lien d’authentification n’est plus valide. Relancez la connexion depuis les réglages."
+
+#: includes/oauth-flow.php:222
+msgid "The account is connected. Turn on sending and send a test email."
+msgstr "Le compte est connecté. Activez l’envoi et envoyez un e-mail de test."
+
+#: includes/oauth-flow.php:223
+msgid "The sign-in was cancelled, or the account may not allow this app. Start it again and agree to the access. In a company account an administrator may have to allow the app first."
+msgstr "La connexion a été annulée, ou le compte ne peut pas autoriser cette application. Recommencez et acceptez l’accès. Pour un compte d’entreprise, un administrateur doit peut-être d’abord autoriser l’application."
+
+#: includes/oauth-flow.php:224
+msgid "The provider did not confirm the connection. Check client ID, client secret and the redirect address."
+msgstr "Le fournisseur n’a pas confirmé la connexion. Vérifiez l’ID client, le secret client et l’adresse de redirection."
+
+#: includes/overview.php:50 includes/remote-dashboard.php:154
+msgid "Emails are held back, possible test copy"
+msgstr "E-mails retenus, copie de test possible"
+
+#. translators: 1: number of sent emails, 2: number of failed emails.
+#: includes/overview.php:54
+#, php-format
+msgid "last 7 days: %1$s sent, %2$s failed"
+msgstr "7 derniers jours : %1$s envoyés, %2$s échoués"
+
+#: includes/overview.php:69
+msgid "Emails of the last 7 days"
+msgstr "E-mails des 7 derniers jours"
+
+#. translators: %s: number of emails.
+#: includes/overview.php:71
+#, php-format
+msgid "Sent: %s"
+msgstr "Envoyés : %s"
+
+#. translators: %s: number of emails.
+#: includes/overview.php:72
+#, php-format
+msgid "Failed: %s"
+msgstr "Échoués : %s"
+
+#: includes/overview.php:75
+msgid "Open the email log"
+msgstr "Ouvrir le journal des e-mails"
+
+#: includes/overview.php:77
+msgid "Show failed emails"
+msgstr "Afficher les e-mails échoués"
+
+#. translators: %d: number of days.
+#: includes/privacy.php:39
+#, php-format
+msgid "This website keeps a log of the emails it sends for up to %d days to find and fix delivery problems. Depending on the settings the log contains sender, recipients, subject, delivery status, message content and attachments. Name the purpose, legal basis, service providers and storage period in your privacy policy. Measuring opens and clicks is off by default and needs a separate, revocable consent."
+msgstr "Ce site tient un journal des e-mails qu’il envoie pendant %d jours au maximum, afin de trouver et de corriger les problèmes de distribution. Selon les réglages, le journal contient l’expéditeur, les destinataires, l’objet, l’état de distribution, le contenu du message et les pièces jointes. Indiquez la finalité, la base légale, les prestataires et la durée de conservation dans votre politique de confidentialité. La mesure des ouvertures et des clics est désactivée par défaut et nécessite un consentement distinct et révocable."
+
+#: includes/privacy.php:41
+msgid "The tools of WordPress for exporting and erasing personal data find a person by the sender and recipient addresses in this log. Addresses inside the stored message content are not searched. A request for the sender address of the website covers every logged email."
+msgstr "Les outils de WordPress pour exporter et effacer les données personnelles trouvent une personne grâce aux adresses d’expéditeur et de destinataire de ce journal. Les adresses présentes dans le contenu enregistré des messages ne sont pas recherchées. Une demande portant sur l’adresse d’expéditeur du site concerne tous les e-mails journalisés."
+
+#: includes/privacy.php:42
+msgid "An address that a mail service reports as undeliverable is stored with the reason and date until somebody releases it."
+msgstr "Une adresse signalée comme non distribuable par un service d’e-mail est enregistrée avec la raison et la date jusqu’à ce que quelqu’un la débloque."
+
+#: includes/privacy.php:130 includes/privacy.php:152
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+#: includes/privacy.php:140 includes/privacy.php:141
+msgid "Not recorded"
+msgstr "Non enregistré"
+
+#: includes/privacy.php:140
+msgid "Open signal"
+msgstr "Signal d’ouverture"
+
+#: includes/privacy.php:140 includes/privacy.php:141
+msgid "Recorded"
+msgstr "Enregistré"
+
+#: includes/privacy.php:141
+msgid "Click signal"
+msgstr "Signal de clic"
+
+#: includes/privacy.php:161
+msgid "Blocked address"
+msgstr "Adresse bloquée"
+
+#: includes/privacy.php:225
+msgid "Some queue or log entries could not be removed. Check emails that are being sent right now, the encryption key and the database."
+msgstr "Certaines entrées de la file d’attente ou du journal n’ont pas pu être retirées. Vérifiez les e-mails en cours d’envoi, la clé de chiffrement et la base de données."
+
+#: includes/providers.php:58
+msgid "In your Brevo account, open “SMTP & API” and create a key on the tab “API keys”. The sender address must be a confirmed sender in Brevo."
+msgstr "Dans votre compte Brevo, ouvrez « SMTP & API » et créez une clé dans l’onglet « API keys ». L’adresse d’expédition doit être un expéditeur confirmé dans Brevo."
+
+#: includes/providers.php:63
+msgid "In your Mailgun account, open the settings of the sending domain and add a sending key under “Sending API keys”. Choose the region in which the domain was created."
+msgstr "Dans votre compte Mailgun, ouvrez les réglages du domaine d’envoi et ajoutez une clé d’envoi sous « Sending API keys ». Choisissez la région dans laquelle le domaine a été créé."
+
+#: includes/providers.php:68
+msgid "In your SendGrid account, open “Settings”, “API Keys” and create a key with the permission “Mail Send”. Choose the European Union only for an EU subuser."
+msgstr "Dans votre compte SendGrid, ouvrez « Settings », « API Keys » et créez une clé avec l’autorisation « Mail Send ». Choisissez l’Union européenne uniquement pour un sous-utilisateur (subuser) de l’UE."
+
+#: includes/providers.php:73
+msgid "In your Postmark account, open the server and copy the Server API token from the tab “API Tokens”. The sender address must be a confirmed sender signature."
+msgstr "Dans votre compte Postmark, ouvrez le serveur et copiez le Server API token depuis l’onglet « API Tokens ». L’adresse d’expédition doit être une signature d’expéditeur confirmée."
+
+#: includes/providers.php:78
+msgid "In your Mailjet account, open “Account settings”, “API keys”. Enter the API key and the secret key. The sender address must be a confirmed sender in Mailjet."
+msgstr "Dans votre compte Mailjet, ouvrez « Account settings », « API keys ». Saisissez la clé API et la clé secrète. L’adresse d’expédition doit être un expéditeur confirmé dans Mailjet."
+
+#: includes/providers.php:83
+msgid "In your SMTP2GO account, open “Sending”, “API Keys” and add a key. The sender address or its domain must be confirmed there. Choose the European Union to keep the data on servers in the EU."
+msgstr "Dans votre compte SMTP2GO, ouvrez « Sending », « API Keys » et ajoutez une clé. L’adresse d’expédition ou son domaine doit y être confirmé. Choisissez l’Union européenne pour conserver les données sur des serveurs dans l’UE."
+
+#: includes/providers.php:88
+msgid "In your Resend account, open “API Keys” and create a key with sending access. The domain of the sender address must be confirmed in Resend."
+msgstr "Dans votre compte Resend, ouvrez « API Keys » et créez une clé avec accès d’envoi. Le domaine de l’adresse d’expédition doit être confirmé dans Resend."
+
+#: includes/providers.php:128
+msgid "The sending domain is not a valid domain name."
+msgstr "Le domaine d’envoi n’est pas un nom de domaine valide."
+
+#: includes/providers.php:130
+msgid "Enter the sending domain of the mail service."
+msgstr "Saisissez le domaine d’envoi du service d’envoi."
+
+#: includes/providers.php:133
+msgid "Enter the API key of the mail service."
+msgstr "Saisissez la clé API du service d’envoi."
+
+#: includes/providers.php:136
+msgid "Enter the secret key of the mail service."
+msgstr "Saisissez la clé secrète du service d’envoi."
+
+#: includes/providers.php:149
+msgid "The access data of the mail service is not complete."
+msgstr "Les données d’accès au service d’envoi sont incomplètes."
+
+#: includes/providers.php:154
+msgid "An attachment could not be read."
+msgstr "Une pièce jointe n’a pas pu être lue."
+
+#: includes/providers.php:157
+msgid "The attachments are larger than 25 MB. Mail services do not take emails of that size."
+msgstr "Les pièces jointes dépassent 25 Mo. Les services d’e-mail n’acceptent pas d’e-mails de cette taille."
+
+#: includes/providers.php:160
+msgid "This mail service needs at least one recipient in the “To” field."
+msgstr "Ce service d’envoi nécessite au moins un destinataire dans le champ « À »."
+
+#: includes/providers.php:172
+msgid "The email contains characters that could not be prepared for the mail service."
+msgstr "L’e-mail contient des caractères qui n’ont pas pu être préparés pour le service d’envoi."
+
+#. translators: 1: name of a mail service, 2: answer of the service.
+#: includes/providers.php:211
+#, php-format
+msgid "%1$s did not accept the email: %2$s"
+msgstr "%1$s n’a pas accepté l’e-mail : %2$s"
+
+#: includes/queue.php:85
+msgid "minute"
+msgstr "minute"
+
+#: includes/queue.php:86
+msgid "hour"
+msgstr "heure"
+
+#: includes/queue.php:87
+msgid "day"
+msgstr "jour"
+
+#: includes/queue.php:88
+msgid "week"
+msgstr "semaine"
+
+#: includes/queue.php:89
+msgid "month"
+msgstr "mois"
+
+#: includes/queue.php:99
+msgid "Waiting"
+msgstr "En attente"
+
+#: includes/queue.php:100
+msgid "In progress"
+msgstr "En cours"
+
+#: includes/queue.php:101
+msgid "Processed"
+msgstr "Traité"
+
+#: includes/queue.php:103
+msgid "Result unclear"
+msgstr "Résultat incertain"
+
+#: includes/queue.php:104
+msgid "Waited too long"
+msgstr "A attendu trop longtemps"
+
+#: includes/queue.php:182
+msgid "The email is too large to wait in the queue, and the send limit is used up. It was not sent."
+msgstr "L’e-mail est trop volumineux pour attendre dans la file d’attente, et la limite d’envoi est atteinte. Il n’a pas été envoyé."
+
+#: includes/queue.php:183
+msgid "The message could not be added to the queue."
+msgstr "Le message n’a pas pu être ajouté à la file d’attente."
+
+#. translators: 1: name of the plugin or theme, 2: number of emails.
+#: includes/queue.php:238
+#, php-format
+msgid "The queue already holds %2$d waiting emails from “%1$s”. More emails from there are refused until some are sent."
+msgstr "La file d’attente contient déjà %2$d e-mails en attente de « %1$s ». Les autres e-mails de cette source sont refusés jusqu’à ce que certains soient envoyés."
+
+#. translators: %d: number of emails.
+#: includes/queue.php:432
+#, php-format
+msgid "Queue: %d email waited too long and was not sent"
+msgid_plural "Queue: %d emails waited too long and were not sent"
+msgstr[0] "File d’attente : %d e-mail a attendu trop longtemps et n’a pas été envoyé"
+msgstr[1] "File d’attente : %d e-mails ont attendu trop longtemps et n’ont pas été envoyés"
+
+#: includes/queue.php:498
+msgid "Queue: result unclear after an interruption"
+msgstr "File d’attente : résultat incertain après une interruption"
+
+#: includes/queue.php:565
+msgid "Queue: message could not be read"
+msgstr "File d’attente : le message n’a pas pu être lu"
+
+#: includes/remote-dashboard.php:146
+msgid "not checked yet"
+msgstr "pas encore vérifié"
+
+#: includes/remote-dashboard.php:149
+msgid "Website not reachable"
+msgstr "Site injoignable"
+
+#: includes/remote-dashboard.php:150
+msgid "S-EDV Mail is not active there"
+msgstr "S-EDV Mail n’y est pas actif"
+
+#: includes/remote-dashboard.php:151
+msgid "Not allowed there. Turn on “MainWP” in the options of S-EDV Mail on that website."
+msgstr "Non autorisé sur ce site. Activez « MainWP » dans les options de S-EDV Mail de ce site."
+
+#: includes/remote-dashboard.php:152
+msgid "The website refused the command"
+msgstr "Le site a refusé la commande"
+
+#. translators: %s: number of notices.
+#: includes/remote-dashboard.php:156
+#, php-format
+msgid "Sending is on, %s notice"
+msgid_plural "Sending is on, %s notices"
+msgstr[0] "L’envoi est activé, %s remarque"
+msgstr[1] "L’envoi est activé, %s remarques"
+
+#: includes/remote-dashboard.php:159
+msgid "Test email accepted"
+msgstr "E-mail de test accepté"
+
+#: includes/remote-dashboard.php:159
+msgid "Test email failed"
+msgstr "Échec de l’e-mail de test"
+
+#. translators: 1: number of sent emails, 2: number of failed emails, 3: number of waiting emails.
+#: includes/remote-dashboard.php:164
+#, php-format
+msgid "%1$s sent, %2$s failed, %3$s waiting"
+msgstr "%1$s envoyés, %2$s échoués, %3$s en attente"
+
+#: includes/remote-dashboard.php:184
+msgid "working …"
+msgstr "en cours …"
+
+#: includes/remote-dashboard.php:185
+msgid "The request failed. Reload the page and try again."
+msgstr "La requête a échoué. Rechargez la page et réessayez."
+
+#: includes/remote-dashboard.php:212
+msgid "Check state"
+msgstr "Vérifier l’état"
+
+#: includes/remote-dashboard.php:213
+msgid "Send a test email to the administrator address of every selected website?"
+msgstr "Envoyer un e-mail de test à l’adresse de l’administrateur de chaque site sélectionné ?"
+
+#: includes/remote-dashboard.php:214
+msgid "Replace the retention period and the WordPress notifications on every selected website with those of this website? With a shorter period, older log entries there are deleted at once."
+msgstr "Remplacer la durée de conservation et les notifications WordPress de chaque site sélectionné par celles de ce site ? Avec une durée plus courte, les entrées plus anciennes du journal y sont supprimées immédiatement."
+
+#: includes/remote-dashboard.php:214
+msgid "Transfer options"
+msgstr "Transférer les options"
+
+#: includes/remote-dashboard.php:218
+msgid "State of the emails on your websites. Each website must allow this in its S-EDV Mail options. “Transfer options” hands out the retention period and the WordPress notifications set in the S-EDV Mail options of this website. Access data, recipients and email content are never transferred."
+msgstr "État des e-mails sur vos sites. Chaque site doit l’autoriser dans ses options S-EDV Mail. « Transférer les options » distribue la durée de conservation et les notifications WordPress définies dans les options S-EDV Mail de ce site. Les données d’accès, les destinataires et le contenu des e-mails ne sont jamais transférés."
+
+#: includes/remote-dashboard.php:227
+msgid "Select all websites"
+msgstr "Sélectionner tous les sites"
+
+#: includes/remote-dashboard.php:228
+msgid "Website"
+msgstr "Site"
+
+#: includes/remote-dashboard.php:229
+msgid "State"
+msgstr "État"
+
+#: includes/remote-dashboard.php:230
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#: includes/remote-dashboard.php:231
+msgid "Last accepted email"
+msgstr "Dernier e-mail accepté"
+
+#: includes/remote-dashboard.php:232
+msgid "Checked"
+msgstr "Vérifié"
+
+#. translators: %s: address of the website.
+#: includes/reports.php:123
+#, php-format
+msgid "Website: %s"
+msgstr "Site : %s"
+
+#: includes/reports.php:125
+msgid "Emails of the last seven days"
+msgstr "E-mails des sept derniers jours"
+
+#. translators: %d: number of emails.
+#: includes/reports.php:127
+#, php-format
+msgid "Accepted: %d"
+msgstr "Acceptés : %d"
+
+#. translators: %d: number of emails.
+#: includes/reports.php:129
+#, php-format
+msgid "Failed: %d"
+msgstr "En échec : %d"
+
+#. translators: %d: number of emails.
+#: includes/reports.php:131
+#, php-format
+msgid "Delivery confirmed: %d"
+msgstr "Distribution confirmée : %d"
+
+#. translators: %d: number of emails.
+#: includes/reports.php:133
+#, php-format
+msgid "Undeliverable: %d"
+msgstr "Non distribuables : %d"
+
+#. translators: 1: measured emails, 2: emails with an open signal, 3: emails with a click signal.
+#: includes/reports.php:137
+#, php-format
+msgid "Measured: %1$d, opened: %2$d, clicked: %3$d"
+msgstr "Mesurés : %1$d, ouverts : %2$d, cliqués : %3$d"
+
+#: includes/reports.php:139
+msgid "S-EDV Mail weekly report"
+msgstr "Rapport hebdomadaire S-EDV Mail"
+
+#: includes/settings.php:454
+msgid "The port must be a number between 1 and 65535."
+msgstr "Le port doit être un nombre compris entre 1 et 65535."
+
+#. translators: %s: list of port numbers.
+#: includes/settings.php:456
+#, php-format
+msgid "This website accepts only these ports for mail servers: %s."
+msgstr "Ce site n’accepte que ces ports pour les serveurs de messagerie : %s."
+
+#: includes/settings.php:467
+msgid "S_EDV_MAIL_KEY in wp-config.php is not a valid key, so passwords and keys cannot be encrypted. Nothing was changed. Correct the key and try again."
+msgstr "S_EDV_MAIL_KEY dans wp-config.php n’est pas une clé valide, les mots de passe et les clés ne peuvent donc pas être chiffrés. Rien n’a été modifié. Corrigez la clé et réessayez."
+
+#: includes/settings.php:539
+msgid "The sender address is not a valid email address."
+msgstr "L’adresse d’expédition n’est pas une adresse e-mail valide."
+
+#. translators: %d: number of characters.
+#: includes/settings.php:548
+#, php-format
+msgid "The sender name can have at most %d characters."
+msgstr "Le nom d’expéditeur peut comporter au plus %d caractères."
+
+#: includes/settings.php:590
+msgid "The settings are saved. Sending stays off until the account is connected."
+msgstr "Les réglages sont enregistrés. L’envoi reste désactivé tant que le compte n’est pas connecté."
+
+#: includes/settings.php:592
+msgid "The settings are saved. Sending stays off until server, sender address and sign-in data are complete."
+msgstr "Les réglages sont enregistrés. L’envoi reste désactivé tant que le serveur, l’adresse d’expédition et les identifiants ne sont pas complets."
+
+#: includes/settings.php:594
+msgid "The settings are saved. Sending stays off until the sender address and the access data of the mail service are complete."
+msgstr "Les réglages sont enregistrés. L’envoi reste désactivé tant que l’adresse d’expédition et les données d’accès au service d’envoi ne sont pas complètes."
+
+#. translators: %s: address of the mail server.
+#: includes/settings.php:616
+#, php-format
+msgid "“%s” is a reserved address and cannot be a mail server."
+msgstr "« %s » est une adresse réservée et ne peut pas être un serveur de messagerie."
+
+#: includes/settings.php:631
+msgid "Without encryption the sign-in data would travel in plain text. Choose STARTTLS or SSL/TLS, or turn off the sign-in for a local relay."
+msgstr "Sans chiffrement, les identifiants circuleraient en clair. Choisissez STARTTLS ou SSL/TLS, ou désactivez l’authentification pour un relais local."
+
+#. translators: %s: list of host names.
+#: includes/settings.php:637
+#, php-format
+msgid "This sign-in method only works with the server %s."
+msgstr "Cette méthode d’authentification ne fonctionne qu’avec le serveur %s."
+
+#: includes/settings.php:641
+msgid "The tenant must be a directory ID or one of common, organizations, consumers."
+msgstr "Le locataire doit être un ID d’annuaire ou l’une des valeurs common, organizations, consumers."
+
+#: includes/settings.php:643
+msgid "Enter the tenant for the Microsoft account: the directory ID of the app, organizations for work accounts or consumers for Outlook.com accounts."
+msgstr "Saisissez le locataire du compte Microsoft : l’ID d’annuaire de l’application, organizations pour les comptes professionnels ou consumers pour les comptes Outlook.com."
+
+#: includes/settings.php:666
+msgid "The SMTP server has changed. Enter the password again, so it is only sent to the server you entered it for."
+msgstr "Le serveur SMTP a changé. Saisissez de nouveau le mot de passe, afin qu’il ne soit envoyé qu’au serveur pour lequel vous l’avez saisi."
+
+#: includes/settings.php:705
+msgid "The address for the weekly report is not a valid email address."
+msgstr "L’adresse pour le rapport hebdomadaire n’est pas une adresse e-mail valide."
+
+#. translators: %d: highest number.
+#: includes/settings.php:711
+#, php-format
+msgid "The send limit must be a whole number between 0 and %d. The previous value was kept."
+msgstr "La limite d’envoi doit être un nombre entier compris entre 0 et %d. La valeur précédente a été conservée."
+
+#: includes/settings.php:752
+msgid "Check server, port, encryption and sender address."
+msgstr "Vérifiez le serveur, le port, le chiffrement et l’adresse d’expédition."
+
+#: includes/settings.php:755
+msgid "Without encryption the sign-in data would travel in plain text. Choose STARTTLS or SSL/TLS, or leave the user name empty for a local relay."
+msgstr "Sans chiffrement, les données de connexion circuleraient en clair. Choisissez STARTTLS ou SSL/TLS, ou laissez le nom d’utilisateur vide pour un relais local."
+
+#: includes/shop.php:75
+msgid "Emails of this order"
+msgstr "E-mails de cette commande"
+
+#: includes/shop.php:95
+msgid "The email log has no entry for this order. Emails that still wait in the queue are not listed."
+msgstr "Le journal des e-mails ne contient rien sur cette commande. Les e-mails encore en file d’attente ne sont pas listés."
+
+#: includes/shop.php:102
+msgid "Recipient"
+msgstr "Destinataire"
+
+#: includes/shop.php:120
+msgid "The order has no email address of the customer."
+msgstr "La commande n’a pas d’adresse e-mail du client."
+
+#: includes/shop.php:124
+msgid "Send the order email to the customer again"
+msgstr "Renvoyer l’e-mail de commande au client"
+
+#: includes/shop.php:138
+msgid "You are not allowed to send this email."
+msgstr "Vous n’avez pas le droit d’envoyer cet e-mail."
+
+#: includes/site-copy.php:137
+msgid "This website is marked as a test copy. S-EDV Mail sends no emails from here, except password emails and test emails."
+msgstr "Ce site est marqué comme copie de test. S-EDV Mail n’envoie aucun e-mail d’ici, sauf les e-mails de mot de passe et de test."
+
+#. translators: 1: former address of the website, 2: current address.
+#: includes/site-copy.php:140
+#, php-format
+msgid "The address of this website has changed from %1$s to %2$s. Is this a test copy, or has the website moved? Until you answer, S-EDV Mail holds back all emails, except password emails and test emails. An email that waits longer than three days is not sent."
+msgstr "L’adresse de ce site est passée de %1$s à %2$s. Est-ce une copie de test ou le site a-t-il déménagé ? Jusqu’à votre réponse, S-EDV Mail retient tous les e-mails, sauf ceux de mot de passe et de test. Un e-mail qui attend plus de trois jours n’est pas envoyé."
+
+#: includes/site-copy.php:171
+msgid "This is a test copy"
+msgstr "C’est une copie de test"
+
+#: includes/site-copy.php:172
+msgid "The website has moved"
+msgstr "Le site a déménagé"
+
+#: includes/site-copy.php:172
+msgid "This is the live website"
+msgstr "C’est le vrai site"
+
+#: includes/takeover.php:52
+msgid "The data of the other mail plugin can no longer be read."
+msgstr "Les données de l’autre extension d’e-mail ne sont plus lisibles."
+
+#. translators: %s: name of a constant in wp-config.php.
+#: includes/takeover.php:58
+#, php-format
+msgid "%s in wp-config.php would replace data of this connection. Nothing was changed. Remove the constant first, then take over the connection."
+msgstr "%s dans wp-config.php remplacerait des données de cette connexion. Rien n’a été modifié. Supprimez d’abord la constante, puis reprenez la connexion."
+
+#: includes/testmail.php:23
+msgid "Enter the address that should receive the test email."
+msgstr "Saisissez l’adresse qui doit recevoir l’e-mail de test."
+
+#: includes/testmail.php:24
+msgid "Enter only one address for the test email."
+msgstr "Saisissez une seule adresse pour l’e-mail de test."
+
+#: includes/testmail.php:25
+msgid "Enter a valid recipient address for the test."
+msgstr "Saisissez une adresse de destinataire valide pour le test."
+
+#: includes/testmail.php:29
+msgid "Save a complete connection and turn on sending before you send a test email."
+msgstr "Enregistrez une connexion complète et activez l’envoi avant d’envoyer un e-mail de test."
+
+#: includes/testmail.php:61
+msgid "S-EDV Mail test email"
+msgstr "E-mail de test de S-EDV Mail"
+
+#. translators: %s: address of the website.
+#: includes/testmail.php:63
+#, php-format
+msgid "This test email was sent by %s with S-EDV Mail. Sending works."
+msgstr "Cet e-mail de test a été envoyé par %s avec S-EDV Mail. L’envoi fonctionne."
+
+#: includes/testmail.php:71
+msgid "Another plugin took over or stopped the test email, so the main connection was not tested. Turn off that plugin and send the test again."
+msgstr "Une autre extension a pris en charge ou arrêté l’e-mail de test, la connexion principale n’a donc pas été testée. Désactivez cette extension et renvoyez le test."
+
+#. translators: %s: email address.
+#: includes/testmail.php:80
+#, php-format
+msgid "The test email for %s was accepted. Look into the inbox, and into the spam folder if it is missing."
+msgstr "L’e-mail de test pour %s a été accepté. Regardez dans la boîte de réception, et dans le dossier des indésirables s’il n’y est pas."
+
+#: includes/testmail.php:88
+msgid "The test email could not be sent through the main connection. The test does not switch to the backup connection, so that it shows whether the main connection works."
+msgstr "L’e-mail de test n’a pas pu être envoyé par la connexion principale. Le test ne passe pas à la connexion de secours, afin de montrer si la connexion principale fonctionne."
+
+#: includes/testmail.php:89
+msgid "The test email could not be sent."
+msgstr "L’e-mail de test n’a pas pu être envoyé."
+
+#: includes/transfer.php:55
+msgid "The passphrase for the settings file is too long. Choose a shorter one."
+msgstr "La phrase secrète du fichier de réglages est trop longue. Choisissez-en une plus courte."
+
+#. translators: %d: number of characters.
+#: includes/transfer.php:60
+#, php-format
+msgid "The passphrase for the settings file needs at least %d characters."
+msgstr "La phrase secrète du fichier de réglages doit comporter au moins %d caractères."
+
+#: includes/transfer.php:135
+msgid "The saved passwords and keys cannot be read with the current key. No settings file was created."
+msgstr "Les mots de passe et les clés enregistrés ne peuvent pas être lus avec la clé actuelle. Aucun fichier de réglages n’a été créé."
+
+#: includes/transfer.php:239
+msgid "The settings file does not contain the password of the main connection. Enter it in the Setup tab."
+msgstr "Le fichier de réglages ne contient pas le mot de passe de la connexion principale. Saisissez-le dans l’onglet Configuration."
+
+#: includes/transfer.php:283
+msgid "The connection for alert emails was not taken over, because it is missing on this website. Alerts use the main connection."
+msgstr "La connexion pour les e-mails d’alerte n’a pas été reprise, car elle n’existe pas sur ce site. Les alertes utilisent la connexion principale."
+
+#: includes/transfer.php:286
+msgid "The backup connection was not taken over, because it is missing on this website. Choose one in the Connections tab."
+msgstr "La connexion de secours n’a pas été reprise, car elle n’existe pas sur ce site. Choisissez-en une dans l’onglet Connexions."
+
+#: includes/transport.php:172
+msgid "The sending method is not completely set up."
+msgstr "La méthode d’envoi n’est pas entièrement configurée."
+
+#: includes/transport.php:176
+msgid "The recipient is blocked, because a mail service has reported the address as undeliverable. The email was not sent."
+msgstr "Le destinataire est bloqué, car un service d’e-mail a signalé l’adresse comme non distribuable. L’e-mail n’a pas été envoyé."
+
+#. Description of the plugin in the plugin list.
+msgid "Professional SMTP, email logging and delivery monitoring for WordPress, with mail services, backup connection, queue, alerts and plain help when something fails. Free, no Pro version."
+msgstr "SMTP professionnel, journal des e-mails et suivi de la distribution pour WordPress, avec services d’envoi, connexion de secours, file d’attente, alertes et une aide claire en cas d’échec. Gratuit, sans version Pro."

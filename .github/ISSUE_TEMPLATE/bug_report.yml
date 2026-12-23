@@ -1,0 +1,53 @@
+# Mail by Schönfelder EDV
+# Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
+
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove passwords, keys, email addresses and host names that are private before you send the report.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: Explanation and technical answer
+      description: Open the failed email in the email log and copy the explanation and the technical answer of the server.
+      render: text
+  - type: dropdown
+    id: method
+    attributes:
+      label: Sending method
+      options:
+        - SMTP server
+        - Mail service over HTTPS
+        - Web server without SMTP
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Mail provider or mail service
+      placeholder: for example Microsoft 365, Gmail, Brevo
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Plugin, WordPress and PHP. You find them under Tools, Site Health, Info.
+      placeholder: S-EDV Mail 1.0.0, WordPress 6.9, PHP 8.3
+    validations:
+      required: true
+  - type: checkboxes
+    id: setup
+    attributes:
+      label: Website
+      options:
+        - label: Multisite network
+        - label: Another mail plugin is active

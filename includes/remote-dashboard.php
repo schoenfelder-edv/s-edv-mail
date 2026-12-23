@@ -1,0 +1,249 @@
+<?php
+/**
+ * Mail by Schönfelder EDV
+ * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
+ */
+
+namespace SchoenfelderEDV\Mail;
+
+defined('ABSPATH') || exit;
+
+/**
+ * Extension of the MainWP dashboard: shows the state of the sending on all connected websites, sends test emails and
+ * hands out the options of this website.
+ */
+final class RemoteDashboard
+{
+    private const ACTION = 's_edv_mail_remote';
+    private const EXTENSION = 's-edv-mail';
+    private const PAGE = 'Extensions-S-Edv-Mail';
+    private const STORED = 's_edv_mail_websites';
+    private const COMMANDS = ['status', 'test', 'options'];
+
+    /**
+     * Registers the extension with MainWP. Without MainWP the callbacks do nothing, because allowed() is false then.
+     */
+    public static function register(): void
+    {
+        // MainWP stores this list in the database, so the callback has to be a name and not a closure.
+        add_filter('mainwp_getextensions', static fn($extensions): array => array_merge(is_array($extensions) ? $extensions : [], [
+            ['plugin' => PLUGIN_FILE, 'name' => 'Mail by Schönfelder EDV', 'callback' => [self::class, 'render']],
+        ]));
+        add_action('wp_ajax_' . self::ACTION, [self::class, 'run']);
+        add_action('admin_enqueue_scripts', [self::class, 'assets']);
+        add_action('mainwp_delete_site', static function ($site): void {
+            $stored = self::stored();
+            if (is_object($site) && isset($stored[(int) ($site->id ?? 0)])) {
+                unset($stored[(int) $site->id]);
+                update_option(self::STORED, $stored, false);
+            }
+        });
+    }
+
+    /**
+     * Key MainWP hands out to an enabled extension, or an empty string.
+     */
+    private static function key(): string
+    {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
+        $access = has_filter('mainwp_extension_enabled_check') ? apply_filters('mainwp_extension_enabled_check', PLUGIN_FILE) : null;
+        return is_array($access) ? (string) ($access['key'] ?? '') : '';
+    }
+
+    /**
+     * True if the current user may use the extension.
+     */
+    private static function allowed(): bool
+    {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
+        return current_user_can('manage_options') && self::key() !== '' && (bool) apply_filters('mainwp_currentusercan', true, 'extension', self::EXTENSION);
+    }
+
+    /**
+     * Names of the connected websites the current user may manage, by number.
+     */
+    private static function sites(): array
+    {
+        $sites = [];
+        // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hooks of MainWP.
+        $list = apply_filters('mainwp_getsites', PLUGIN_FILE, self::key());
+        foreach (is_array($list) ? $list : [] as $site) {
+            if (apply_filters('mainwp_currentusercan', true, 'site', $site['id'])) {
+                $sites[(int) $site['id']] = (string) $site['name'];
+            }
+        }
+        // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+        return $sites;
+    }
+
+    /**
+     * Last known states of the websites, by number.
+     */
+    private static function stored(): array
+    {
+        $stored = get_option(self::STORED);
+        return is_array($stored) ? $stored : [];
+    }
+
+    /**
+     * Sends one command to one website, stores the new state, answers the browser with the texts for its row and ends the
+     * request. Ends it with status 403 if the user may not do this or the website is not known.
+     */
+    public static function run(): void
+    {
+        check_ajax_referer(self::ACTION);
+        $site = isset($_POST['site']) ? absint(wp_unslash($_POST['site'])) : 0;
+        $command = isset($_POST['command']) ? sanitize_key(wp_unslash($_POST['command'])) : '';
+        if (!self::allowed() || !in_array($command, self::COMMANDS, true) || !isset(self::sites()[$site])) {
+            wp_send_json_error(null, 403);
+        }
+        $request = ['command' => $command, 'id' => wp_generate_uuid4()];
+        if ($command === 'options') {
+            $request['options'] = array_intersect_key(Settings::get(), array_flip(RemoteChild::options()));
+        }
+        try {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
+            $reply = apply_filters('mainwp_fetchurlauthed', PLUGIN_FILE, self::key(), $site, 'extra_execution', [RemoteChild::REQUEST => wp_json_encode($request)]);
+        } catch (\Throwable $error) {
+            $reply = null;
+        }
+        $state = self::read(is_array($reply) ? $reply : ['error' => true]);
+        $stored = self::stored();
+        $stored[$site] = $state;
+        update_option(self::STORED, $stored, false);
+        wp_send_json_success(self::texts($state));
+    }
+
+    /**
+     * Takes over the known fields of an answer. It comes from another website, so every value is brought into its form.
+     */
+    private static function read(array $reply): array
+    {
+        $answer = is_array($reply[RemoteChild::ANSWER] ?? null) ? $reply[RemoteChild::ANSWER] : [];
+        $state = is_string($answer['state'] ?? null) ? $answer['state'] : '';
+        $number = static fn(string $key): int => is_numeric($answer[$key] ?? null) ? max(0, (int) $answer[$key]) : 0;
+        $last = is_string($answer['last'] ?? null) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/D', $answer['last']) ? $answer['last'] : '';
+        return [
+            'time' => time(),
+            'state' => match (true) {
+                isset($reply['error']) => 'unreachable',
+                in_array($state, ['ok', 'locked', 'invalid'], true) => $state,
+                default => 'silent',
+            },
+            'active' => !empty($answer['active']), 'copy' => !empty($answer['copy']),
+            'sent' => $number('sent'), 'failed' => $number('failed'), 'waiting' => $number('waiting'), 'problems' => $number('problems'),
+            'last' => $last,
+            'test' => isset($answer['accepted']) ? (empty($answer['accepted']) ? 'failed' : 'sent') : '',
+        ];
+    }
+
+    /**
+     * The texts of one row: state, numbers of the last 7 days, last accepted email and time of the check.
+     */
+    private static function texts(array $data): array
+    {
+        if ($data === []) {
+            return [__('not checked yet', 's-edv-mail'), '', '', ''];
+        }
+        $state = match (true) {
+            $data['state'] === 'unreachable' => __('Website not reachable', 's-edv-mail'),
+            $data['state'] === 'silent' => __('S-EDV Mail is not active there', 's-edv-mail'),
+            $data['state'] === 'locked' => __('Not allowed there. Turn on “MainWP” in the options of S-EDV Mail on that website.', 's-edv-mail'),
+            $data['state'] === 'invalid' => __('The website refused the command', 's-edv-mail'),
+            !$data['active'] => __('Sending is off', 's-edv-mail'),
+            $data['copy'] => __('Emails are held back, possible test copy', 's-edv-mail'),
+            /* translators: %s: number of notices. */
+            $data['problems'] > 0 => sprintf(_n('Sending is on, %s notice', 'Sending is on, %s notices', $data['problems'], 's-edv-mail'), number_format_i18n($data['problems'])),
+            default => __('Sending is on', 's-edv-mail'),
+        };
+        $test = ['sent' => __('Test email accepted', 's-edv-mail'), 'failed' => __('Test email failed', 's-edv-mail')][$data['test']] ?? '';
+        $known = $data['state'] === 'ok';
+        return [
+            $test !== '' ? $state . ' · ' . $test : $state,
+            /* translators: 1: number of sent emails, 2: number of failed emails, 3: number of waiting emails. */
+            $known ? sprintf(__('%1$s sent, %2$s failed, %3$s waiting', 's-edv-mail'), number_format_i18n($data['sent']), number_format_i18n($data['failed']), number_format_i18n($data['waiting'])) : '',
+            $known && $data['last'] !== '' ? Admin::time($data['last']) : '',
+            Admin::time(gmdate('Y-m-d H:i:s', (int) $data['time'])),
+        ];
+    }
+
+    /**
+     * Loads the script, only on the own page.
+     */
+    public static function assets(): void
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only selects the files to load.
+        if (!isset($_GET['page']) || $_GET['page'] !== self::PAGE || !self::allowed()) {
+            return;
+        }
+        wp_enqueue_script('s-edv-mail-mainwp', plugins_url('assets/mainwp.js', PLUGIN_FILE), [], VERSION, true);
+        wp_localize_script('s-edv-mail-mainwp', 'sEdvMailRemote', [
+            'address' => admin_url('admin-ajax.php'),
+            'action' => self::ACTION,
+            'nonce' => wp_create_nonce(self::ACTION),
+            'working' => __('working …', 's-edv-mail'),
+            'error' => __('The request failed. Reload the page and try again.', 's-edv-mail'),
+        ]);
+    }
+
+    /**
+     * Prints the page inside the frame of MainWP.
+     */
+    public static function render(): void
+    {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
+        do_action('mainwp_pageheader_extensions', PLUGIN_FILE);
+        if (self::allowed()) {
+            self::table();
+        } else {
+            echo '<p>' . esc_html__('You are not allowed to manage S-EDV Mail.', 's-edv-mail') . '</p>';
+        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
+        do_action('mainwp_pagefooter_extensions', PLUGIN_FILE);
+    }
+
+    /**
+     * Prints the websites with their last known state and the buttons for the selected ones.
+     */
+    private static function table(): void
+    {
+        $stored = self::stored();
+        $buttons = [
+            'status' => [__('Check state', 's-edv-mail'), ''],
+            'test' => [__('Send test email', 's-edv-mail'), __('Send a test email to the administrator address of every selected website?', 's-edv-mail')],
+            'options' => [__('Transfer options', 's-edv-mail'), __('Replace the retention period and the WordPress notifications on every selected website with those of this website? With a shorter period, older log entries there are deleted at once.', 's-edv-mail')],
+        ];
+        ?>
+        <div class="ui segment" id="s-edv-mail-remote">
+            <p><?php esc_html_e('State of the emails on your websites. Each website must allow this in its S-EDV Mail options. “Transfer options” hands out the retention period and the WordPress notifications set in the S-EDV Mail options of this website. Access data, recipients and email content are never transferred.', 's-edv-mail'); ?></p>
+            <p>
+                <?php foreach ($buttons as $command => [$label, $question]) : ?>
+                    <button type="button" class="ui button" data-command="<?php echo esc_attr($command); ?>" data-question="<?php echo esc_attr($question); ?>"><?php echo esc_html($label); ?></button>
+                <?php endforeach; ?>
+                <span role="status"></span>
+            </p>
+            <table class="ui table">
+                <thead><tr>
+                    <th><input type="checkbox" id="s-edv-mail-remote-all" checked aria-label="<?php esc_attr_e('Select all websites', 's-edv-mail'); ?>"></th>
+                    <th scope="col"><?php esc_html_e('Website', 's-edv-mail'); ?></th>
+                    <th scope="col"><?php esc_html_e('State', 's-edv-mail'); ?></th>
+                    <th scope="col"><?php esc_html_e('Last 7 days', 's-edv-mail'); ?></th>
+                    <th scope="col"><?php esc_html_e('Last accepted email', 's-edv-mail'); ?></th>
+                    <th scope="col"><?php esc_html_e('Checked', 's-edv-mail'); ?></th>
+                </tr></thead>
+                <tbody>
+                <?php foreach (self::sites() as $id => $name) : ?>
+                    <tr>
+                        <td><input type="checkbox" value="<?php echo esc_attr((string) $id); ?>" checked aria-label="<?php echo esc_attr($name); ?>"></td>
+                        <td><?php echo esc_html($name); ?></td>
+                        <?php foreach (self::texts($stored[$id] ?? []) as $text) : ?>
+                            <td data-text><?php echo esc_html($text); ?></td>
+                        <?php endforeach; ?>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php
+    }
+}

@@ -1,0 +1,3816 @@
+# Mail by Schönfelder EDV. Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
+# Copyright (C) 2026 Schönfelder EDV
+# This file is distributed under the same license as the Mail by Schönfelder EDV package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Mail by Schönfelder EDV 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/schoenfelder-edv/s-edv-mail/issues\n"
+"POT-Creation-Date: 2026-12-23 23:27+0100\n"
+"PO-Revision-Date: 2026-12-20 12:00+0100\n"
+"Last-Translator: Schönfelder EDV\n"
+"Language-Team: Schönfelder EDV\n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. translators: %s: name of the new main connection.
+#: admin/actions.php:98
+#, php-format
+msgid "“%s” is now the main connection."
+msgstr "“%s” is nu de hoofdverbinding."
+
+#. translators: 1: name of the new main connection, 2: name of the former main connection.
+#: admin/actions.php:100
+#, php-format
+msgid "“%1$s” is now the main connection. The former main connection stays as “%2$s” and is the backup connection."
+msgstr "“%1$s” is nu de hoofdverbinding. De vorige hoofdverbinding blijft bewaard als “%2$s” en is de reserveverbinding."
+
+#. translators: 1: name of the new main connection, 2: name of the former main connection.
+#: admin/actions.php:102
+#, php-format
+msgid "“%1$s” is now the main connection. The former main connection stays as “%2$s”."
+msgstr "‘%1$s’ is nu de hoofdverbinding. De vorige hoofdverbinding blijft bestaan als ‘%2$s’."
+
+#: admin/actions.php:119 admin/actions.php:577
+msgid "Unknown form."
+msgstr "Onbekend formulier."
+
+#: admin/actions.php:127
+msgid "Settings saved. Now send a test email to check that sending works."
+msgstr "Instellingen opgeslagen. Verstuur nu een test-e-mail om te controleren of verzenden werkt."
+
+#: admin/actions.php:130
+msgid "Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use S-EDV Mail."
+msgstr "Instellingen opgeslagen. Verzenden staat uit, dus WordPress verstuurt zijn e-mails nog zoals zonder deze plugin. Zet “Verzenden” aan om S-EDV Mail te gebruiken."
+
+#: admin/actions.php:134
+msgid "Settings saved."
+msgstr "Instellingen opgeslagen."
+
+#. translators: %s: name of the connection.
+#: admin/actions.php:138
+#, php-format
+msgid "“%s” is now the backup connection. Emails go out through it when the main connection fails."
+msgstr "“%s” is nu de reserveverbinding. E-mails gaan daarlangs als de hoofdverbinding faalt."
+
+#: admin/actions.php:177
+msgid "This alert channel does not exist."
+msgstr "Dit waarschuwingskanaal bestaat niet."
+
+#: admin/actions.php:194
+msgid "The account is disconnected. Sending is turned off."
+msgstr "Het account is ontkoppeld. Verzenden is uitgeschakeld."
+
+#: admin/actions.php:204
+msgid "Save the client ID, the client secret and the tenant first."
+msgstr "Sla eerst de client-ID, het clientgeheim en de tenant op."
+
+#: admin/actions.php:205
+msgid "Save the client ID and the client secret first."
+msgstr "Sla eerst de client-ID en het clientgeheim op."
+
+#: admin/actions.php:296 admin/pages-log.php:201
+msgid "The log entry has expired or does not exist."
+msgstr "Het logboekitem is verlopen of bestaat niet."
+
+#: admin/actions.php:301
+msgid "The log entry was deleted."
+msgstr "Het logboekitem is verwijderd."
+
+#: admin/actions.php:302
+msgid "The log entry could not be deleted."
+msgstr "Het logboekitem kon niet worden verwijderd."
+
+#: admin/actions.php:313
+msgid "Forwarding is turned off. Allow it in the Options tab under “Email log and archive”."
+msgstr "Doorsturen staat uit. Sta het toe op het tabblad Opties onder “E-maillogboek en archief”."
+
+#: admin/actions.php:314
+msgid "Enter the email address of the new recipient."
+msgstr "Vul het e-mailadres van de nieuwe ontvanger in."
+
+#: admin/actions.php:315
+msgid "Enter one valid email address as the new recipient."
+msgstr "Vul één geldig e-mailadres in als nieuwe ontvanger."
+
+#: admin/actions.php:341
+msgid "This action is not available for the entry."
+msgstr "Deze actie is niet beschikbaar voor dit item."
+
+#: admin/actions.php:359
+msgid "Choose an action for the selected entries."
+msgstr "Kies een actie voor de geselecteerde items."
+
+#: admin/actions.php:359
+msgid "Select at least one entry in the list."
+msgstr "Selecteer minimaal één item in de lijst."
+
+#. translators: %d: maximum number of emails.
+#: admin/actions.php:364
+#, php-format
+msgid "You can send at most %d emails again in one step."
+msgstr "Je kunt in één keer maximaal %d e-mails opnieuw verzenden."
+
+#. translators: 1: number of deleted entries, 2: number of skipped entries.
+#: admin/actions.php:385
+#, php-format
+msgid "Deleted: %1$d. Skipped: %2$d."
+msgstr "Verwijderd: %1$d. Overgeslagen: %2$d."
+
+#. translators: 1: number of emails sent again, 2: number of emails waiting in the queue, 3: number of skipped emails.
+#: admin/actions.php:387
+#, php-format
+msgid "Sent again: %1$d. Waiting in the queue: %2$d. Skipped: %3$d. Only emails with archived content can be sent again."
+msgstr "Opnieuw verzonden: %1$d. In de wachtrij: %2$d. Overgeslagen: %3$d. Alleen e-mails met gearchiveerde inhoud kunnen opnieuw worden verzonden."
+
+#: admin/actions.php:401
+msgid "The settings file could not be created."
+msgstr "Het instellingenbestand kon niet worden gemaakt."
+
+#: admin/actions.php:434
+msgid "The file is too large to be a settings file of S-EDV Mail."
+msgstr "Het bestand is te groot om een instellingenbestand van S-EDV Mail te zijn."
+
+#: admin/actions.php:435
+msgid "Choose the settings file first."
+msgstr "Kies eerst het instellingenbestand."
+
+#: admin/actions.php:436
+msgid "The file could not be uploaded. Try again."
+msgstr "Het bestand kon niet worden geüpload. Probeer het opnieuw."
+
+#: admin/actions.php:437
+msgid "This file is not a settings file of S-EDV Mail."
+msgstr "Dit bestand is geen instellingenbestand van S-EDV Mail."
+
+#: admin/actions.php:438
+msgid "Enter the passphrase that was chosen for the export."
+msgstr "Vul de wachtwoordzin in die bij het exporteren is gekozen."
+
+#: admin/actions.php:443
+msgid "Nothing was changed."
+msgstr "Er is niets gewijzigd."
+
+#: admin/actions.php:443
+msgid "The passphrase does not fit this file, or the file was changed after the export."
+msgstr "De wachtwoordzin past niet bij dit bestand, of het bestand is na het exporteren gewijzigd."
+
+#: admin/actions.php:447
+msgid "The settings were imported, except for the points listed here. Sending is off: check the connection, turn sending on and send a test email."
+msgstr "De instellingen zijn geïmporteerd, behalve de hier genoemde punten. Verzenden staat uit: controleer de verbinding, schakel het verzenden in en verstuur een testmail."
+
+#: admin/actions.php:448
+msgid "The settings were imported. Sending is off: check the connection, turn sending on and send a test email."
+msgstr "De instellingen zijn geïmporteerd. Verzenden staat uit: controleer de verbinding, schakel het verzenden in en verstuur een testmail."
+
+#: admin/actions.php:450
+msgid "This website is not connected to the Google or Microsoft account yet. Use “Connect account” below, a connection only counts for one website."
+msgstr "Deze website is nog niet gekoppeld aan het Google- of Microsoft-account. Gebruik hieronder ‘Account koppelen’, een koppeling geldt maar voor één website."
+
+#: admin/actions.php:473
+msgid "Log number"
+msgstr "Logboeknummer"
+
+#: admin/actions.php:473 admin/pages-log.php:66 admin/pages-log.php:211
+#: admin/pages-options.php:354 includes/privacy.php:133
+#: includes/privacy.php:154 includes/shop.php:103
+msgid "Status"
+msgstr "Status"
+
+#: admin/actions.php:473 includes/privacy.php:131 includes/privacy.php:153
+#: includes/privacy.php:162
+msgid "Time (UTC)"
+msgstr "Tijd (UTC)"
+
+#: admin/actions.php:474 admin/pages-log.php:64 admin/pages-log.php:216
+msgid "Recipients"
+msgstr "Ontvangers"
+
+#: admin/actions.php:474 admin/pages-log.php:65 admin/pages-log.php:376
+#: includes/privacy.php:132 includes/shop.php:101
+msgid "Subject"
+msgstr "Onderwerp"
+
+#: admin/actions.php:523
+msgid "The access token was removed. Delivery feedback is turned off."
+msgstr "Het toegangstoken is verwijderd. Bezorgfeedback is uitgeschakeld."
+
+#: admin/actions.php:540
+msgid "The domain of the sender address has no public DNS entries that could be checked."
+msgstr "Het domein van het afzenderadres heeft geen openbare DNS-records om te controleren."
+
+#. translators: %s: name of a mail plugin.
+#: admin/actions.php:556
+#, php-format
+msgid "Server and sender were taken over from %s. Its password cannot be read, so enter it below and save."
+msgstr "Server en afzender zijn overgenomen uit %s. Het wachtwoord daar is niet leesbaar. Vul het hieronder in en sla op."
+
+#. translators: %s: name of a mail plugin.
+#: admin/actions.php:565
+#, php-format
+msgid "The connection of %s was taken over. Send a test email now. Then deactivate the other plugin under “Plugins”, if it is still active."
+msgstr "De verbinding van %s is overgenomen. Verstuur nu een testmail. Deactiveer daarna de andere plugin onder ‘Plugins’, als die nog actief is."
+
+#: admin/actions.php:580
+msgid "The answer could not be stored. Nothing was changed."
+msgstr "Het antwoord kon niet worden opgeslagen. Er is niets gewijzigd."
+
+#: admin/actions.php:584
+msgid "This website is now marked as a test copy. Waiting emails were dropped, new ones are not sent."
+msgstr "Deze website is nu gemarkeerd als testkopie. Wachtende e-mails zijn verwijderd, nieuwe worden niet verzonden."
+
+#: admin/actions.php:585
+msgid "This website sends emails again. Waiting emails go out within the next minutes."
+msgstr "Deze website verstuurt weer e-mails. Wachtende e-mails gaan binnen enkele minuten de deur uit."
+
+#: admin/actions.php:597
+msgid "The address was released and gets emails again."
+msgstr "Het adres is vrijgegeven en krijgt weer e-mails."
+
+#: admin/actions.php:598
+msgid "The address could not be released."
+msgstr "Het adres kon niet worden vrijgegeven."
+
+#: admin/actions.php:608 admin/pages-options.php:388
+msgid "You are not allowed to manage the network settings."
+msgstr "Je hebt geen toestemming om de netwerkinstellingen te beheren."
+
+#: admin/actions.php:616
+msgid "Network defaults saved."
+msgstr "Standaardwaarden voor het netwerk opgeslagen."
+
+#: admin/admin.php:42
+msgid "Settings"
+msgstr "Instellingen"
+
+#: admin/admin.php:54 includes/health.php:108
+msgid "Setup"
+msgstr "Configuratie"
+
+#: admin/admin.php:55 includes/health.php:108
+msgid "Connections"
+msgstr "Verbindingen"
+
+#: admin/admin.php:56
+msgid "Email log"
+msgstr "E-maillogboek"
+
+#: admin/admin.php:57
+msgid "Reports"
+msgstr "Rapporten"
+
+#: admin/admin.php:58 includes/health.php:108
+msgid "Alerts"
+msgstr "Waarschuwingen"
+
+#: admin/admin.php:59
+msgid "Options"
+msgstr "Opties"
+
+#: admin/admin.php:102
+msgid "Delete the selected entries permanently?"
+msgstr "De geselecteerde items permanent verwijderen?"
+
+#: admin/admin.php:121 includes/remote-dashboard.php:199
+msgid "You are not allowed to manage S-EDV Mail."
+msgstr "Je hebt geen toestemming om S-EDV Mail te beheren."
+
+#: admin/admin.php:154 includes/cli.php:60
+msgid "What you can do now:"
+msgstr "Wat je nu kunt doen:"
+
+#: admin/admin.php:162 includes/cli.php:66
+msgid "Technical answer for the provider or hosting company"
+msgstr "Technisch antwoord voor de provider of het hostingbedrijf"
+
+#: admin/admin.php:203 includes/overview.php:47 includes/overview.php:64
+#: includes/remote-dashboard.php:153
+msgid "Sending is off"
+msgstr "Verzenden staat uit"
+
+#: admin/admin.php:203 includes/remote-dashboard.php:157
+msgid "Sending is on"
+msgstr "Verzenden staat aan"
+
+#. translators: 1: plugin version, 2: link to the developer.
+#: admin/admin.php:227
+#, php-format
+msgid "S-EDV Mail %1$s · developed by %2$s"
+msgstr "S-EDV Mail %1$s · ontwikkeld door %2$s"
+
+#: admin/fields.php:135
+msgid "Saved. Leave empty to keep it."
+msgstr "Opgeslagen. Laat leeg om het te behouden."
+
+#: admin/fields.php:137
+msgid "Saved encrypted"
+msgstr "Versleuteld opgeslagen"
+
+#: admin/fields.php:140 admin/pages-setup.php:562
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: admin/fields.php:234
+msgid "STARTTLS (usually port 587)"
+msgstr "STARTTLS (meestal poort 587)"
+
+#: admin/fields.php:235
+msgid "SSL/TLS (usually port 465)"
+msgstr "SSL/TLS (meestal poort 465)"
+
+#: admin/fields.php:236
+msgid "None (local relay only)"
+msgstr "Geen (alleen lokale relay)"
+
+#: admin/help.php:25
+msgid "Which sending method fits"
+msgstr "Welke verzendmethode past"
+
+#: admin/help.php:26
+msgid "Use the SMTP server of your mailbox if you already have one at your hosting company, at Microsoft 365 or at Google. Use a mail service for many emails or when the hosting company blocks mail ports. The mail function of the web server is the last resort: many receivers sort these emails out as spam."
+msgstr "Gebruik de SMTP-server van je mailbox als je er al een hebt bij je hostingbedrijf, bij Microsoft 365 of bij Google. Gebruik een e-maildienst voor veel e-mails of als het hostingbedrijf mailpoorten blokkeert. De mailfunctie van de webserver is de laatste optie: veel ontvangers sorteren deze e-mails uit als spam."
+
+#: admin/help.php:30
+msgid "Encryption and port"
+msgstr "Versleuteling en poort"
+
+#: admin/help.php:31
+msgid "Both kinds encrypt the connection, they only start it differently. Take the values your provider names."
+msgstr "Beide varianten versleutelen de verbinding, ze starten die alleen anders. Neem de waarden die je provider noemt."
+
+#: admin/help.php:33
+msgid "STARTTLS with port 587: used by most providers."
+msgstr "STARTTLS met poort 587: gebruikt door de meeste providers."
+
+#: admin/help.php:34
+msgid "SSL/TLS with port 465: use it when your provider names port 465."
+msgstr "SSL/TLS met poort 465: gebruik dit als je provider poort 465 noemt."
+
+#: admin/help.php:35
+msgid "None: only for a mail relay on this server. A password is never sent without encryption to another server."
+msgstr "Geen: alleen voor een mailrelay op deze server. Een wachtwoord wordt nooit zonder versleuteling naar een andere server verzonden."
+
+#: admin/help.php:39
+msgid "How the website signs in"
+msgstr "Hoe de website inlogt"
+
+#: admin/help.php:40
+msgid "The mail server only accepts emails from someone who signs in."
+msgstr "De mailserver accepteert alleen e-mails van iemand die inlogt."
+
+#: admin/help.php:42
+msgid "User name and password: the sign-in data of the mailbox. With two-step sign-in, many providers need an app password that you create in the security settings of your account."
+msgstr "Gebruikersnaam en wachtwoord: de inloggegevens van de mailbox. Met verificatie in twee stappen vragen veel providers om een app-wachtwoord dat je aanmaakt in de beveiligingsinstellingen van je account."
+
+#: admin/help.php:43
+msgid "Google or Microsoft account: you sign in once at Google or Microsoft, no password is stored. You need your own app at the provider, the help at “Account connection” shows the steps."
+msgstr "Google- of Microsoft-account: je logt één keer in bij Google of Microsoft, er wordt geen wachtwoord opgeslagen. Je hebt een eigen app bij de provider nodig, de hulp bij “Accountkoppeling” toont de stappen."
+
+#: admin/help.php:44
+msgid "No sign-in: only for a relay on this server or in your network that accepts emails without sign-in."
+msgstr "Zonder inloggen: alleen voor een relay op deze server of in je netwerk die e-mails zonder inloggen accepteert."
+
+#: admin/help.php:48
+msgid "Connect a Microsoft account"
+msgstr "Een Microsoft-account koppelen"
+
+#: admin/help.php:49
+msgid "You register a small app at Microsoft once. The website then signs in with it, without storing the password of the mailbox."
+msgstr "Je registreert één keer een kleine app bij Microsoft. De website logt daarna daarmee in, zonder het wachtwoord van de mailbox op te slaan."
+
+#: admin/help.php:51
+msgid "Open entra.microsoft.com, then App registrations, New registration."
+msgstr "Open entra.microsoft.com, daarna App registrations, New registration."
+
+#: admin/help.php:52
+msgid "Microsoft 365: choose accounts in this organizational directory only. Outlook.com or Hotmail: choose personal Microsoft accounts. As redirect address choose Web and paste the address shown on this page."
+msgstr "Microsoft 365: kies accounts in alleen deze organisatiemap. Outlook.com of Hotmail: kies persoonlijke Microsoft-accounts. Kies als omleidingsadres Web en plak het adres dat op deze pagina staat."
+
+#: admin/help.php:53
+msgid "Under Certificates & secrets, create a client secret and copy its value right away, Microsoft shows it only once."
+msgstr "Maak onder Certificates & secrets een clientgeheim aan en kopieer de waarde meteen, Microsoft toont die maar één keer."
+
+#: admin/help.php:54
+msgid "Enter the application (client) ID, the secret and the directory (tenant) ID here, save, then click “Connect account”."
+msgstr "Vul hier de toepassings-ID (client), het geheim en de map-ID (tenant) in, sla op en klik daarna op “Account koppelen”."
+
+#: admin/help.php:55
+msgid "Microsoft 365 only: an administrator turns on “Authenticated SMTP” for the mailbox in the Microsoft 365 admin center under Users, Active users, the name of the user, Mail, Manage email apps."
+msgstr "Alleen Microsoft 365: een beheerder schakelt “Geverifieerde SMTP” in voor het postvak in het Microsoft 365-beheercentrum onder Gebruikers, Actieve gebruikers, de naam van de gebruiker, E-mail, E-mail-apps beheren."
+
+#: admin/help.php:59
+msgid "Connect a Google account"
+msgstr "Een Google-account koppelen"
+
+#: admin/help.php:60
+msgid "You create a small app at Google once. The website then signs in with it, without storing the password of the account."
+msgstr "Je maakt één keer een kleine app aan bij Google. De website logt daarna daarmee in, zonder het wachtwoord van het account op te slaan."
+
+#: admin/help.php:62
+msgid "Open console.cloud.google.com and create a project."
+msgstr "Open console.cloud.google.com en maak een project aan."
+
+#: admin/help.php:63
+msgid "Under APIs & Services, set up the OAuth consent screen and set its publishing status to “In production”. Otherwise Google ends the connection after seven days."
+msgstr "Stel onder APIs & Services het OAuth-toestemmingsscherm in en zet de publicatiestatus op “In production”. Anders beëindigt Google de koppeling na zeven dagen."
+
+#: admin/help.php:64
+msgid "Under Credentials, create an OAuth client ID of the type Web application and add the address shown on this page as authorized redirect URI."
+msgstr "Maak onder Credentials een OAuth-client-ID van het type Web application aan en voeg het adres dat op deze pagina staat toe als geautoriseerde omleidings-URI."
+
+#: admin/help.php:65
+msgid "Enter client ID and client secret here, save, then click “Connect account” and sign in with the Gmail account that sends."
+msgstr "Vul hier client-ID en clientgeheim in, sla op, klik daarna op “Account koppelen” en log in met het Gmail-account dat verzendt."
+
+#: admin/help.php:69
+msgid "Set up a mail service"
+msgstr "Een e-maildienst instellen"
+
+#: admin/help.php:70
+msgid "A mail service sends over HTTPS. It needs a key and a sender domain that you have confirmed there."
+msgstr "Een e-maildienst verzendt via HTTPS. Hij heeft een sleutel nodig en een afzenderdomein dat je daar hebt bevestigd."
+
+#: admin/help.php:72
+msgid "Create an account at the service and confirm your sending domain there. The service shows the DNS entries for it."
+msgstr "Maak een account aan bij de dienst en bevestig daar je verzenddomein. De dienst toont de DNS-records die daarvoor nodig zijn."
+
+#: admin/help.php:73
+msgid "Create a key with the right to send emails and paste it here. “Where to find the key” names the place."
+msgstr "Maak een sleutel aan met het recht om e-mails te verzenden en plak hem hier. “Waar je de sleutel vindt” noemt de plek."
+
+#: admin/help.php:74
+msgid "Use a sender address of the confirmed domain and send a test email."
+msgstr "Gebruik een afzenderadres van het bevestigde domein en verzend een test-e-mail."
+
+#: admin/help.php:78
+msgid "Which sender address works"
+msgstr "Welk afzenderadres werkt"
+
+#: admin/help.php:79
+msgid "Receiving servers check whether your server may send for the domain of the sender address. If not, the email is rejected or ends up in spam."
+msgstr "Ontvangende servers controleren of je server mag verzenden voor het domein van het afzenderadres. Zo niet, dan wordt de e-mail geweigerd of komt hij in de spam terecht."
+
+#: admin/help.php:81
+msgid "Mailbox: use the address of the mailbox or an alias that your provider allows."
+msgstr "Mailbox: gebruik het adres van de mailbox of een alias die je provider toestaat."
+
+#: admin/help.php:82
+msgid "Mail service: use an address of the domain you confirmed there."
+msgstr "E-maildienst: gebruik een adres van het domein dat je daar hebt bevestigd."
+
+#: admin/help.php:83
+msgid "“Use this address for every email” stops plugins from sending with addresses that would be rejected."
+msgstr "“Dit adres voor elke e-mail gebruiken” voorkomt dat plugins verzenden met adressen die geweigerd zouden worden."
+
+#: admin/help.php:87
+msgid "Read the test result"
+msgstr "Het testresultaat lezen"
+
+#: admin/help.php:88
+msgid "The test shows every step from the connection to the handover of the email. The first red step names the problem, the explanation below says what to do. “Accepted” means that the server took the email. Whether it reached the inbox only the inbox shows, or the delivery feedback of a mail service."
+msgstr "De test toont elke stap, van de verbinding tot de overdracht van de e-mail. De eerste rode stap noemt het probleem, de uitleg eronder zegt wat je moet doen. “Geaccepteerd” betekent dat de server de e-mail heeft overgenomen. Of hij in de inbox is aangekomen, toont alleen de inbox, of de bezorgfeedback van een e-maildienst."
+
+#: admin/help.php:92
+msgid "When the backup connection steps in"
+msgstr "Wanneer de reserveverbinding inspringt"
+
+#: admin/help.php:93
+msgid "It sends an email when the first attempt fails before the email was handed over."
+msgstr "Die verzendt een e-mail als de eerste poging mislukt voordat de e-mail is overgedragen."
+
+#: admin/help.php:95
+msgid "Add a second connection under “Additional connections”, best at another provider."
+msgstr "Voeg onder “Extra verbindingen” een tweede verbinding toe, het liefst bij een andere provider."
+
+#: admin/help.php:96
+msgid "Choose it here as backup connection and save."
+msgstr "Kies die hier als reserveverbinding en sla op."
+
+#: admin/help.php:97
+msgid "The email log marks every email that went out through the backup connection, and an alert tells you."
+msgstr "Het e-maillogboek markeert elke e-mail die via de reserveverbinding is verzonden, en een waarschuwing laat het je weten."
+
+#: admin/help.php:101
+msgid "Send certain emails another way"
+msgstr "Bepaalde e-mails op een andere manier verzenden"
+
+#: admin/help.php:102
+msgid "A rule sends matching emails through another connection, for example invoices of the shop through a mail service."
+msgstr "Een regel verzendt passende e-mails via een andere verbinding, bijvoorbeeld facturen van de webshop via een e-maildienst."
+
+#: admin/help.php:104
+msgid "Choose what the rule checks: recipient, domain, subject, message, sender address or the plugin that sends."
+msgstr "Kies wat de regel controleert: ontvanger, domein, onderwerp, bericht, afzenderadres of de plugin die verzendt."
+
+#: admin/help.php:105
+msgid "Enter the text to look for and choose the connection."
+msgstr "Vul de tekst in waarnaar gezocht wordt en kies de verbinding."
+
+#: admin/help.php:106
+msgid "The rules are checked from top to bottom, the first match decides."
+msgstr "De regels worden van boven naar beneden gecontroleerd, de eerste die past beslist."
+
+#: admin/help.php:110
+msgid "What to do with a failed email"
+msgstr "Wat te doen met een mislukte e-mail"
+
+#: admin/help.php:111
+msgid "The explanation names the cause in plain words, the steps show where sending stopped."
+msgstr "De uitleg noemt de oorzaak in gewone woorden, de stappen tonen waar het verzenden is gestopt."
+
+#: admin/help.php:113
+msgid "Fix the cause, for example the password, the sender address or the recipient."
+msgstr "Los de oorzaak op, bijvoorbeeld het wachtwoord, het afzenderadres of de ontvanger."
+
+#: admin/help.php:114 includes/guidance.php:576
+msgid "Send a test email from the Setup tab."
+msgstr "Verzend een test-e-mail vanaf het tabblad Configuratie."
+
+#: admin/help.php:115
+msgid "Then send this email again under Actions. With an archived text it goes to the original recipients again."
+msgstr "Verzend deze e-mail daarna opnieuw onder Acties. Met een gearchiveerde tekst gaat hij opnieuw naar de oorspronkelijke ontvangers."
+
+#: admin/help.php:119
+msgid "How alerts work"
+msgstr "Hoe waarschuwingen werken"
+
+#: admin/help.php:120
+msgid "S-EDV Mail reports failed emails, the use of the backup connection and bounces reported by a mail service. If a channel keeps failing, it waits longer before the next try."
+msgstr "S-EDV Mail meldt mislukte e-mails, het gebruik van de reserveverbinding en onbestelbare e-mails die een e-maildienst meldt. Als een kanaal blijft mislukken, wacht het langer voor de volgende poging."
+
+#: admin/help.php:122
+msgid "Send alert emails through another connection than the main one, so they also arrive when the main server is down."
+msgstr "Verzend waarschuwings-e-mails via een andere verbinding dan de hoofdverbinding, zodat ze ook aankomen als de hoofdserver uitvalt."
+
+#: admin/help.php:123
+msgid "Check every channel with “Send test alert” in the list of active channels."
+msgstr "Controleer elk kanaal met “Testwaarschuwing verzenden” in de lijst met actieve kanalen."
+
+#. translators: 1: number of minutes, 2: number of minutes for SMS.
+#: admin/help.php:126
+#, php-format
+msgid "At least %1$d minutes lie between two alerts of one channel, %2$d minutes for SMS. Failures in between are reported together."
+msgstr "Tussen twee waarschuwingen van een kanaal zitten minstens %1$d minuten, bij sms %2$d minuten. Fouten daartussen worden samen gemeld."
+
+#: admin/help.php:133
+msgid "Where to find the webhook address"
+msgstr "Waar je het webhookadres vindt"
+
+#: admin/help.php:134
+msgid "Every chat creates the address in the settings of the channel."
+msgstr "Elke chat maakt het adres aan in de instellingen van het kanaal."
+
+#: admin/help.php:136
+msgid "Slack: create an app with Incoming Webhooks and copy the webhook URL."
+msgstr "Slack: maak een app met Incoming Webhooks en kopieer de webhook-URL."
+
+#: admin/help.php:137
+msgid "Microsoft Teams: add a workflow for webhook requests to the channel and copy its address."
+msgstr "Microsoft Teams: voeg aan het kanaal een werkstroom voor webhookverzoeken toe en kopieer het adres ervan."
+
+#: admin/help.php:138
+msgid "Discord: channel settings, Integrations, Webhooks, New Webhook, copy the URL."
+msgstr "Discord: kanaalinstellingen, Integrations, Webhooks, New Webhook, kopieer de URL."
+
+#: admin/help.php:139
+msgid "Own webhook: receives a JSON document. The bearer token arrives in the Authorization header."
+msgstr "Eigen webhook: ontvangt een JSON-document. Het bearer-token komt binnen in de Authorization-header."
+
+#: admin/help.php:143 admin/pages-options.php:68
+msgid "SMS through Twilio"
+msgstr "Sms via Twilio"
+
+#: admin/help.php:144
+msgid "Twilio charges every SMS to your account."
+msgstr "Twilio brengt elke sms in rekening op je account."
+
+#: admin/help.php:146
+msgid "Copy the Account SID and the Auth token from the start page of the Twilio console."
+msgstr "Kopieer de Account SID en het Auth token van de startpagina van de Twilio-console."
+
+#: admin/help.php:147
+msgid "Sender number: a Twilio number that can send SMS."
+msgstr "Afzendernummer: een Twilio-nummer dat sms kan verzenden."
+
+#: admin/help.php:148
+msgid "Recipient number: your mobile number with country code, for example +491234567890."
+msgstr "Ontvangernummer: je mobiele nummer met landcode, bijvoorbeeld +491234567890."
+
+#: admin/help.php:152
+msgid "Set up Telegram"
+msgstr "Telegram instellen"
+
+#: admin/help.php:153
+msgid "Alerts come from your own bot. Telegram only delivers them after you have written to the bot once."
+msgstr "Waarschuwingen komen van je eigen bot. Telegram bezorgt ze pas nadat je de bot één keer een bericht hebt gestuurd."
+
+#: admin/help.php:155
+msgid "Open @BotFather in Telegram, send /newbot and follow the steps. BotFather answers with the bot token."
+msgstr "Open @BotFather in Telegram, stuur /newbot en volg de stappen. BotFather antwoordt met het bottoken."
+
+#: admin/help.php:156
+msgid "Send your bot any message, or add it to the group."
+msgstr "Stuur je bot een willekeurig bericht, of voeg hem toe aan de groep."
+
+#: admin/help.php:157
+msgid "The chat ID is shown when you open api.telegram.org/bot followed by the token and /getUpdates in the browser. Group IDs start with a minus, those of large groups and channels with -100. A public channel can also be entered as @name."
+msgstr "De chat-ID verschijnt als je in de browser api.telegram.org/bot opent, gevolgd door het token en /getUpdates. Groeps-ID’s beginnen met een minteken, die van grote groepen en kanalen met -100. Een openbaar kanaal kan ook als @naam worden ingevuld."
+
+#: admin/help.php:161
+msgid "What the log stores"
+msgstr "Wat het logboek opslaat"
+
+#: admin/help.php:162
+msgid "Without archive the log keeps time, addresses, subject and status. With archive it also keeps the text and the attachments, encrypted, so you can view, send again and export an email."
+msgstr "Zonder archief bewaart het logboek tijd, adressen, onderwerp en status. Met archief bewaart het ook de tekst en de bijlagen, versleuteld, zodat je een e-mail kunt bekijken, opnieuw verzenden en exporteren."
+
+#: admin/help.php:164
+msgid "Emails of WordPress with reset links, confirmation links or sign-in data are never archived."
+msgstr "E-mails van WordPress met resetlinks, bevestigingslinks of inloggegevens worden nooit gearchiveerd."
+
+#: admin/help.php:165
+msgid "Entries older than the chosen time are deleted automatically."
+msgstr "Items die ouder zijn dan de gekozen periode worden automatisch verwijderd."
+
+#: admin/help.php:169 admin/pages-options.php:172
+msgid "Queue and send limit"
+msgstr "Wachtrij en verzendlimiet"
+
+#: admin/help.php:170
+msgid "With the queue the page does not wait for the mail server. The emails go out in the background within the next minute."
+msgstr "Met de wachtrij wacht de pagina niet op de mailserver. De e-mails worden binnen de volgende minuut op de achtergrond verzonden."
+
+#: admin/help.php:172
+msgid "Send limit: at most this many emails per period, more wait for the next period."
+msgstr "Verzendlimiet: maximaal dit aantal e-mails per periode, de rest wacht op de volgende periode."
+
+#: admin/help.php:173
+msgid "Order: emails of WordPress go first, then those of shop plugins. All other senders take turns, and one plugin or theme can have at most 500 emails waiting."
+msgstr "Volgorde: e-mails van WordPress gaan eerst, daarna die van webshopplugins. Alle andere afzenders wisselen elkaar af, en één plugin of thema kan maximaal 500 wachtende e-mails hebben."
+
+#: admin/help.php:174
+msgid "Emails of WordPress with reset links or sign-in data never wait and are not counted."
+msgstr "E-mails van WordPress met resetlinks of inloggegevens wachten nooit en tellen niet mee."
+
+#: admin/help.php:175
+msgid "An email that waits longer than three days and one period is not sent. The email log reports it."
+msgstr "Een e-mail die langer dan drie dagen en één periode wacht, wordt niet verzonden. Het e-maillogboek meldt dit."
+
+#: admin/help.php:179 admin/pages-log.php:372 admin/pages-options.php:242
+msgid "Opens and clicks"
+msgstr "Opens en klikken"
+
+#: admin/help.php:180
+msgid "Measuring needs the consent of the recipient. S-EDV Mail only measures emails that another plugin marks and confirms through the filters. It stores one signal per email, without IP address and without browser data."
+msgstr "Meten vereist de toestemming van de ontvanger. S-EDV Mail meet alleen e-mails die een andere plugin markeert en via de filters bevestigt. Het slaat één signaal per e-mail op, zonder IP-adres en zonder browsergegevens."
+
+#: admin/help.php:184
+msgid "Move the settings to another website"
+msgstr "De instellingen naar een andere website verhuizen"
+
+#: admin/help.php:185
+msgid "The file is encrypted. Without the passphrase nobody can open it, keep it safe."
+msgstr "Het bestand is versleuteld. Zonder de wachtwoordzin kan niemand het openen, bewaar die goed."
+
+#: admin/help.php:187
+msgid "Enter a passphrase of at least 12 characters and download the settings file."
+msgstr "Vul een wachtwoordzin van minstens 12 tekens in en download het instellingenbestand."
+
+#: admin/help.php:188
+msgid "On the other website, install S-EDV Mail, choose the file here and enter the passphrase."
+msgstr "Installeer S-EDV Mail op de andere website, kies hier het bestand en vul de wachtwoordzin in."
+
+#: admin/help.php:189
+msgid "Check the settings, connect a Google or Microsoft account again, then turn on sending in the Setup tab."
+msgstr "Controleer de instellingen, koppel een Google- of Microsoft-account opnieuw en schakel daarna het verzenden in op het tabblad Configuratie."
+
+#: admin/help.php:193
+msgid "Delivery feedback for developers"
+msgstr "Bezorgfeedback voor ontwikkelaars"
+
+#: admin/help.php:194
+msgid "A mail service or your own mail server reports here what happened to an email after the handover."
+msgstr "Een e-maildienst of je eigen mailserver meldt hier wat er na de overdracht met een e-mail is gebeurd."
+
+#: admin/help.php:196
+msgid "Create an access token. It is shown only once. The website must run over HTTPS."
+msgstr "Maak een toegangstoken aan. Het wordt maar één keer getoond. De website moet via HTTPS draaien."
+
+#: admin/help.php:197
+msgid "Let the service send a POST request to the address with the header Authorization: Bearer and the token."
+msgstr "Laat de dienst een POST-verzoek naar het adres sturen met de header Authorization: Bearer en het token."
+
+#: admin/help.php:198
+msgid "The email log then shows delivered, delayed or bounced."
+msgstr "Het e-maillogboek toont daarna bezorgd, vertraagd of onbestelbaar."
+
+#. translators: %s: title of the help topic.
+#: admin/help.php:223
+#, php-format
+msgid "Help: %s"
+msgstr "Hulp: %s"
+
+#: admin/help.php:232
+msgid "Close help"
+msgstr "Hulp sluiten"
+
+#: admin/pages-log.php:42 admin/pages-log.php:354 admin/pages-log.php:449
+#: includes/log.php:427
+msgid "Accepted"
+msgstr "Geaccepteerd"
+
+#: admin/pages-log.php:42
+msgid "All"
+msgstr "Alle"
+
+#: admin/pages-log.php:42 admin/pages-log.php:355 admin/pages-log.php:450
+#: includes/queue.php:102
+msgid "Failed"
+msgstr "Mislukt"
+
+#: admin/pages-log.php:54
+msgid "Search subject or recipient"
+msgstr "Onderwerp of ontvanger zoeken"
+
+#: admin/pages-log.php:55
+msgid "Subject or recipient"
+msgstr "Onderwerp of ontvanger"
+
+#: admin/pages-log.php:56
+msgid "Search"
+msgstr "Zoeken"
+
+#: admin/pages-log.php:62
+msgid "Select all"
+msgstr "Alles selecteren"
+
+#: admin/pages-log.php:63 admin/pages-log.php:209 includes/shop.php:100
+msgid "Time"
+msgstr "Tijd"
+
+#. translators: %d: log number.
+#: admin/pages-log.php:71
+#, php-format
+msgid "Select entry %d"
+msgstr "Item %d selecteren"
+
+#. translators: %s: date and time the email was created.
+#: admin/pages-log.php:76
+#, php-format
+msgid "Created: %s"
+msgstr "Aangemaakt: %s"
+
+#: admin/pages-log.php:80 admin/pages-log.php:223
+msgid "(no subject)"
+msgstr "(geen onderwerp)"
+
+#: admin/pages-log.php:85
+msgid "No emails found."
+msgstr "Geen e-mails gevonden."
+
+#: admin/pages-log.php:91
+msgid "Bulk action"
+msgstr "Bulkactie"
+
+#: admin/pages-log.php:91
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: admin/pages-log.php:91
+msgid "Send again"
+msgstr "Opnieuw verzenden"
+
+#: admin/pages-log.php:92
+msgid "Apply"
+msgstr "Toepassen"
+
+#. translators: %d: number of emails.
+#: admin/pages-log.php:95
+#, php-format
+msgid "%d email"
+msgid_plural "%d emails"
+msgstr[0] "%d e-mail"
+msgstr[1] "%d e-mails"
+
+#: admin/pages-log.php:97 admin/pages-log.php:164 admin/pages-options.php:431
+msgid "Previous"
+msgstr "Vorige"
+
+#. translators: 1: current page, 2: number of pages.
+#: admin/pages-log.php:99 admin/pages-log.php:166
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "Pagina %1$d van %2$d"
+
+#: admin/pages-log.php:101 admin/pages-log.php:168 admin/pages-options.php:434
+msgid "Next"
+msgstr "Volgende"
+
+#. translators: %d: number of days.
+#: admin/pages-log.php:110
+#, php-format
+msgid "Entries are deleted automatically after %d days. “Accepted” means the mail server or mail service took over the email."
+msgstr "Items worden na %d dagen automatisch verwijderd. “Geaccepteerd” betekent dat de mailserver of e-maildienst de e-mail heeft overgenomen."
+
+#: admin/pages-log.php:113
+msgid "Export list as CSV"
+msgstr "Lijst exporteren als CSV"
+
+#: admin/pages-log.php:132
+msgid "Blocked addresses"
+msgstr "Geblokkeerde adressen"
+
+#: admin/pages-log.php:133
+msgid "A mail service has reported these addresses as undeliverable. They get no more emails until you release them. Password emails still go out."
+msgstr "Een maildienst heeft deze adressen als onbestelbaar gemeld. Ze krijgen geen e-mails meer totdat je ze vrijgeeft. Wachtwoordmails gaan nog wel uit."
+
+#: admin/pages-log.php:139 admin/pages-options.php:344
+msgid "Address"
+msgstr "Adres"
+
+#: admin/pages-log.php:140
+msgid "Blocked since"
+msgstr "Geblokkeerd sinds"
+
+#: admin/pages-log.php:141 includes/privacy.php:163
+msgid "Reason"
+msgstr "Reden"
+
+#: admin/pages-log.php:142
+msgid "Action"
+msgstr "Actie"
+
+#: admin/pages-log.php:149 includes/delivery.php:92
+msgid "Undeliverable according to the mail service"
+msgstr "Onbestelbaar volgens de e-maildienst"
+
+#: admin/pages-log.php:153
+msgid "Release"
+msgstr "Vrijgeven"
+
+#: admin/pages-log.php:185
+msgid "no rule matched"
+msgstr "geen regel van toepassing"
+
+#: admin/pages-log.php:188
+msgid "backup connection used"
+msgstr "reserveverbinding gebruikt"
+
+#: admin/pages-log.php:198
+msgid "Back to the email log"
+msgstr "Terug naar het e-maillogboek"
+
+#: admin/pages-log.php:210
+msgid "Created"
+msgstr "Aangemaakt"
+
+#: admin/pages-log.php:212 admin/pages-options.php:337 includes/privacy.php:145
+msgid "Delivery feedback"
+msgstr "Bezorgfeedback"
+
+#: admin/pages-log.php:213
+msgid "Sent by"
+msgstr "Verzonden door"
+
+#: admin/pages-log.php:214
+msgid "Connection"
+msgstr "Verbinding"
+
+#: admin/pages-log.php:215 admin/pages-setup.php:215
+msgid "Sender"
+msgstr "Afzender"
+
+#: admin/pages-log.php:219
+msgid "Left out, blocked"
+msgstr "Weggelaten, want geblokkeerd"
+
+#: admin/pages-log.php:220
+msgid "Reply to"
+msgstr "Antwoord aan"
+
+#: admin/pages-log.php:221 admin/pages-options.php:164
+msgid "Attachments"
+msgstr "Bijlagen"
+
+#: admin/pages-log.php:235
+msgid "What happened"
+msgstr "Wat er is gebeurd"
+
+#: admin/pages-log.php:240
+msgid "Why the backup connection was used"
+msgstr "Waarom de reserveverbinding is gebruikt"
+
+#: admin/pages-log.php:245
+msgid "Message"
+msgstr "Bericht"
+
+#: admin/pages-log.php:248
+msgid "The content of this email is never archived, because it can contain sign-in links or keys."
+msgstr "De inhoud van deze e-mail wordt nooit gearchiveerd, omdat die inloglinks of sleutels kan bevatten."
+
+#: admin/pages-log.php:249
+msgid "Another plugin or the operator of this website keeps the content of this email out of the archive."
+msgstr "Een andere plugin of de beheerder van deze website houdt de inhoud van deze e-mail buiten het archief."
+
+#: admin/pages-log.php:250
+msgid "The queue has removed the content of this email. The log has no copy of it."
+msgstr "De wachtrij heeft de inhoud van deze e-mail verwijderd. Het logboek heeft er geen kopie van."
+
+#: admin/pages-log.php:251
+msgid "The content of this email was not archived. You can turn on the archive in the options."
+msgstr "De inhoud van deze e-mail is niet gearchiveerd. Je kunt het archief inschakelen in de opties."
+
+#: admin/pages-log.php:254
+msgid "The content cannot be read with the current encryption key."
+msgstr "De inhoud kan niet worden gelezen met de huidige encryptiesleutel."
+
+#: admin/pages-log.php:258
+msgid "The archived content was shortened to 256 KB."
+msgstr "De gearchiveerde inhoud is ingekort tot 256 KB."
+
+#: admin/pages-log.php:265
+msgid "Preview of the email"
+msgstr "Voorbeeld van de e-mail"
+
+#: admin/pages-log.php:268
+msgid "A long email can be cut off here. The complete email is in the EML file."
+msgstr "Een lange e-mail kan hier afgekapt zijn. De volledige e-mail staat in het EML-bestand."
+
+#: admin/pages-log.php:269
+msgid "Show source text"
+msgstr "Brontekst tonen"
+
+#: admin/pages-log.php:276
+msgid "Actions"
+msgstr "Acties"
+
+#. translators: %s: file name.
+#: admin/pages-log.php:281
+#, php-format
+msgid "Download %s"
+msgstr "%s downloaden"
+
+#: admin/pages-log.php:284
+msgid "Send again to the original recipients"
+msgstr "Opnieuw verzenden naar de oorspronkelijke ontvangers"
+
+#: admin/pages-log.php:285
+msgid "Download as EML file"
+msgstr "Downloaden als EML-bestand"
+
+#: admin/pages-log.php:287
+msgid "Delete log entry"
+msgstr "Logboekitem verwijderen"
+
+#: admin/pages-log.php:288
+msgid "Print"
+msgstr "Afdrukken"
+
+#: admin/pages-log.php:293
+msgid "Send a copy to another address"
+msgstr "Kopie naar een ander adres verzenden"
+
+#: admin/pages-log.php:295
+msgid "Send copy"
+msgstr "Kopie verzenden"
+
+#: admin/pages-log.php:296
+msgid "The copy does not go to the former Cc, Bcc or reply addresses."
+msgstr "De kopie gaat niet naar de eerdere Cc-, Bcc- of antwoordadressen."
+
+#. translators: %s: number of emails.
+#: admin/pages-log.php:326
+#, php-format
+msgid "%s email waits in the queue."
+msgid_plural "%s emails wait in the queue."
+msgstr[0] "%s e-mail wacht in de wachtrij."
+msgstr[1] "%s e-mails wachten in de wachtrij."
+
+#: admin/pages-log.php:328
+msgid "Show the queue"
+msgstr "Wachtrij tonen"
+
+#. translators: %d: number of days.
+#: admin/pages-log.php:347 admin/pages-options.php:146
+#, php-format
+msgid "%d days"
+msgstr "%d dagen"
+
+#: admin/pages-log.php:353
+msgid "Emails"
+msgstr "E-mails"
+
+#: admin/pages-log.php:356
+msgid "Delivery confirmed"
+msgstr "Bezorging bevestigd"
+
+#: admin/pages-log.php:357
+msgid "Undeliverable"
+msgstr "Onbestelbaar"
+
+#: admin/pages-log.php:367
+msgid "Days in UTC. Dark bars are accepted emails, red bars are failed ones."
+msgstr "Dagen in UTC. Donkere balken zijn geaccepteerde e-mails, rode balken zijn mislukte e-mails."
+
+#: admin/pages-log.php:367 admin/pages-log.php:423 admin/pages-log.php:446
+msgid "Emails per day"
+msgstr "E-mails per dag"
+
+#: admin/pages-log.php:372
+msgid "Only emails that were cleared for measuring with the consent of the recipient."
+msgstr "Alleen e-mails die met toestemming van de ontvanger zijn vrijgegeven voor meting."
+
+#: admin/pages-log.php:377
+msgid "Measured"
+msgstr "Gemeten"
+
+#: admin/pages-log.php:378
+msgid "Opened"
+msgstr "Geopend"
+
+#: admin/pages-log.php:379
+msgid "Clicked"
+msgstr "Geklikt"
+
+#: admin/pages-log.php:396
+msgid "Emails that wait for the background task or for the next window of the send limit."
+msgstr "E-mails die wachten op de achtergrondtaak of op de volgende periode van de verzendlimiet."
+
+#: admin/pages-log.php:396 admin/pages-options.php:180
+msgid "Queue"
+msgstr "Wachtrij"
+
+#. translators: 1: date, 2: accepted emails, 3: failed emails.
+#: admin/pages-log.php:431
+#, php-format
+msgid "%1$s: %2$d accepted, %3$d failed"
+msgstr "%1$s: %2$d geaccepteerd, %3$d mislukt"
+
+#. translators: %s: highest number of emails on one day.
+#: admin/pages-log.php:442
+#, php-format
+msgid "Peak: %s per day"
+msgstr "Piek: %s per dag"
+
+#: admin/pages-log.php:448
+msgid "Day"
+msgstr "Dag"
+
+#: admin/pages-options.php:27
+msgid "Alert by email"
+msgstr "Waarschuwing per e-mail"
+
+#: admin/pages-options.php:28
+msgid "You get a message when emails fail, when the backup connection had to step in or when a mail service reports a bounce."
+msgstr "Je krijgt een bericht als e-mails mislukken, als de reserveverbinding moest inspringen of als een e-maildienst een onbestelbare e-mail meldt."
+
+#: admin/pages-options.php:34
+msgid "Send alerts to"
+msgstr "Waarschuwingen verzenden naar"
+
+#: admin/pages-options.php:35 admin/pages-setup.php:504
+#: admin/pages-setup.php:522
+msgid "Send through"
+msgstr "Verzenden via"
+
+#: admin/pages-options.php:36
+msgid "Pick another connection than the main one, so the alert still arrives when the main server is down."
+msgstr "Kies een andere verbinding dan de hoofdverbinding, zodat de waarschuwing ook aankomt als de hoofdserver niet werkt."
+
+#: admin/pages-options.php:44
+msgid "Chat and webhook"
+msgstr "Chat en webhook"
+
+#: admin/pages-options.php:45
+msgid "Paste the incoming webhook address of the channel. Addresses are stored encrypted and are not shown again."
+msgstr "Plak het adres van de inkomende webhook van het kanaal. Adressen worden versleuteld opgeslagen en niet opnieuw getoond."
+
+#. translators: %s: name of the chat service.
+#: admin/pages-options.php:53
+#, php-format
+msgid "%s webhook address"
+msgstr "Webhookadres voor %s"
+
+#: admin/pages-options.php:55
+msgid "Own webhook address"
+msgstr "Eigen webhookadres"
+
+#: admin/pages-options.php:57
+msgid "Receives a JSON document with event, website, number of failures, categories and log numbers."
+msgstr "Ontvangt een JSON-document met gebeurtenis, website, aantal mislukkingen, categorieën en logboeknummers."
+
+#: admin/pages-options.php:59
+msgid "Webhook bearer token"
+msgstr "Bearer-token voor de webhook"
+
+#: admin/pages-options.php:61
+msgid "Optional. Sent as Authorization header to your own webhook."
+msgstr "Optioneel. Wordt als Authorization-header naar je eigen webhook verzonden."
+
+#: admin/pages-options.php:68
+msgid "Needs your own Twilio account. Phone numbers in international format, for example +491234567890."
+msgstr "Hiervoor heb je een eigen Twilio-account nodig. Telefoonnummers in internationaal formaat, bijvoorbeeld +491234567890."
+
+#: admin/pages-options.php:72
+msgid "Account SID"
+msgstr "Account SID"
+
+#: admin/pages-options.php:73
+msgid "Auth token"
+msgstr "Auth token"
+
+#: admin/pages-options.php:75
+msgid "“Remove” also deletes the account SID and both numbers."
+msgstr "‘Verwijderen’ wist ook de Account SID en beide nummers."
+
+#: admin/pages-options.php:77
+msgid "Sender number"
+msgstr "Afzendernummer"
+
+#: admin/pages-options.php:78
+msgid "Recipient number"
+msgstr "Ontvangernummer"
+
+#: admin/pages-options.php:84
+msgid "Needs your own bot from BotFather. Start a chat with the bot or add it to the group first, otherwise Telegram does not deliver its messages."
+msgstr "Vereist een eigen bot van BotFather. Begin eerst een chat met de bot of voeg hem toe aan de groep, anders bezorgt Telegram zijn berichten niet."
+
+#: admin/pages-options.php:88
+msgid "Bot token"
+msgstr "Bottoken"
+
+#: admin/pages-options.php:90
+msgid "“Remove” also deletes the chat ID."
+msgstr "‘Verwijderen’ wist ook de chat-ID."
+
+#: admin/pages-options.php:92
+msgid "Chat ID"
+msgstr "Chat-ID"
+
+#: admin/pages-options.php:93
+msgid "Number of the chat or group, or the public name of a channel such as @mychannel."
+msgstr "Nummer van de chat of groep, of de openbare naam van een kanaal zoals @mijnkanaal."
+
+#: admin/pages-options.php:98
+msgid "Save alerts"
+msgstr "Waarschuwingen opslaan"
+
+#: admin/pages-options.php:102
+msgid "Active channels"
+msgstr "Actieve kanalen"
+
+#: admin/pages-options.php:104
+msgid "No alert channel is set up yet."
+msgstr "Er is nog geen waarschuwingskanaal ingesteld."
+
+#: admin/pages-options.php:109
+msgid "Channel"
+msgstr "Kanaal"
+
+#: admin/pages-options.php:110
+msgid "Last alert"
+msgstr "Laatste waarschuwing"
+
+#: admin/pages-options.php:111
+msgid "Test"
+msgstr "Test"
+
+#: admin/pages-options.php:123
+msgid "Send test alert"
+msgstr "Testwaarschuwing verzenden"
+
+#: admin/pages-options.php:151
+msgid "Email log and archive"
+msgstr "E-maillogboek en archief"
+
+#: admin/pages-options.php:152
+msgid "The log always keeps time, addresses, subject and status. Content and attachments are only stored if you turn them on, and then encrypted."
+msgstr "Het logboek bewaart altijd tijd, adressen, onderwerp en status. Inhoud en bijlagen worden alleen opgeslagen als je dat inschakelt, en dan versleuteld."
+
+#: admin/pages-options.php:158
+msgid "Keep entries for"
+msgstr "Items bewaren gedurende"
+
+#: admin/pages-options.php:159
+msgid "Older entries are deleted automatically, including archived content, queue entries and measuring data."
+msgstr "Oudere items worden automatisch verwijderd, inclusief gearchiveerde inhoud, wachtrij-items en meetgegevens."
+
+#: admin/pages-options.php:161
+msgid "Archive the message text (up to 256 KB per email)"
+msgstr "Berichttekst archiveren (tot 256 KB per e-mail)"
+
+#: admin/pages-options.php:161
+msgid "Content"
+msgstr "Inhoud"
+
+#: admin/pages-options.php:162
+msgid "Needed to view, send again or export an email. Emails of WordPress with reset links, confirmation links and sign-in data are never archived. Other plugins can mark their own emails in the same way."
+msgstr "Nodig om een e-mail te bekijken, opnieuw te verzenden of te exporteren. E-mails van WordPress met resetlinks, bevestigingslinks en inloggegevens worden nooit gearchiveerd. Andere plugins kunnen hun eigen e-mails op dezelfde manier markeren."
+
+#: admin/pages-options.php:164
+msgid "Archive attachments (up to 1.5 MB per email)"
+msgstr "Bijlagen archiveren (tot 1,5 MB per e-mail)"
+
+#: admin/pages-options.php:165
+msgid "Allow sending an archived email to another address"
+msgstr "Toestaan dat een gearchiveerde e-mail naar een ander adres wordt verzonden"
+
+#: admin/pages-options.php:165
+msgid "Forwarding"
+msgstr "Doorsturen"
+
+#: admin/pages-options.php:173
+msgid "Both need a working WordPress cron. A system cron that runs every minute is recommended."
+msgstr "Beide hebben een werkende cron van WordPress nodig. Een systeemcron die elke minuut draait wordt aanbevolen."
+
+#: admin/pages-options.php:180
+msgid "Send emails in the background instead of during the page request"
+msgstr "E-mails op de achtergrond verzenden in plaats van tijdens het laden van de pagina"
+
+#: admin/pages-options.php:181
+msgid "Emails of WordPress with reset links, confirmation links and sign-in data are always sent immediately."
+msgstr "E-mails van WordPress met resetlinks, bevestigingslinks en inloggegevens worden altijd direct verzonden."
+
+#: admin/pages-options.php:183
+msgid "Send limit"
+msgstr "Verzendlimiet"
+
+#: admin/pages-options.php:185
+msgid "Highest number of emails per period, 0 means no limit. Emails above the limit wait in the queue until the next period begins. Emails of WordPress with reset links, confirmation links and sign-in data are not counted."
+msgstr "Hoogste aantal e-mails per periode, 0 betekent geen limiet. E-mails boven de limiet wachten in de wachtrij tot de volgende periode begint. E-mails van WordPress met resetlinks, bevestigingslinks en inloggegevens tellen niet mee."
+
+#: admin/pages-options.php:187
+msgid "Period"
+msgstr "Periode"
+
+#: admin/pages-options.php:193
+msgid "Weekly report"
+msgstr "Weekrapport"
+
+#: admin/pages-options.php:197
+msgid "Send the report to"
+msgstr "Rapport verzenden naar"
+
+#: admin/pages-options.php:199
+msgid "Every Monday: accepted, failed and bounced emails of the last seven days. Leave empty to turn it off."
+msgstr "Elke maandag: geaccepteerde, mislukte en onbestelbare e-mails van de afgelopen zeven dagen. Laat leeg om het uit te schakelen."
+
+#: admin/pages-options.php:206
+msgid "Turn off emails that WordPress sends on its own."
+msgstr "Schakel e-mails uit die WordPress uit zichzelf verzendt."
+
+#: admin/pages-options.php:206
+msgid "WordPress notifications"
+msgstr "Notificaties van WordPress"
+
+#: admin/pages-options.php:210
+msgid "Comments"
+msgstr "Reacties"
+
+#: admin/pages-options.php:210
+msgid "No email to the author about new comments"
+msgstr "Geen e-mail naar de auteur over nieuwe reacties"
+
+#: admin/pages-options.php:211
+msgid "No email about comments that wait for moderation"
+msgstr "Geen e-mail over reacties die wachten op moderatie"
+
+#: admin/pages-options.php:212
+msgid "No email to the administrator about new user accounts"
+msgstr "Geen e-mail naar de beheerder over nieuwe gebruikersaccounts"
+
+#: admin/pages-options.php:212
+msgid "Users"
+msgstr "Gebruikers"
+
+#: admin/pages-options.php:213
+msgid "No email to the administrator when a user has set a new password"
+msgstr "Geen e-mail aan de beheerder als een gebruiker een nieuw wachtwoord heeft ingesteld"
+
+#: admin/pages-options.php:214
+msgid "Password emails and security notices to the users themselves cannot be turned off."
+msgstr "Wachtwoordmails en beveiligingsmeldingen aan de gebruikers zelf kunnen niet worden uitgeschakeld."
+
+#: admin/pages-options.php:216
+msgid "No email after a successful automatic WordPress update"
+msgstr "Geen e-mail na een geslaagde automatische update van WordPress"
+
+#: admin/pages-options.php:216
+msgid "Updates"
+msgstr "Updates"
+
+#: admin/pages-options.php:217
+msgid "No email after successful automatic plugin updates"
+msgstr "Geen e-mail na geslaagde automatische plugin-updates"
+
+#: admin/pages-options.php:218
+msgid "No email after successful automatic theme updates"
+msgstr "Geen e-mail na geslaagde automatische thema-updates"
+
+#: admin/pages-options.php:219
+msgid "Failed updates are always reported."
+msgstr "Mislukte updates worden altijd gemeld."
+
+#: admin/pages-options.php:228
+msgid "For agencies that manage this website with a MainWP dashboard."
+msgstr "Voor bureaus die deze website met een MainWP-dashboard beheren."
+
+#: admin/pages-options.php:228
+msgid "MainWP"
+msgstr "MainWP"
+
+#: admin/pages-options.php:232
+msgid "Access"
+msgstr "Toegang"
+
+#: admin/pages-options.php:232
+msgid "Allow the connected MainWP dashboard"
+msgstr "Het verbonden MainWP-dashboard toestaan"
+
+#: admin/pages-options.php:233
+msgid "It sees the state and the number of emails, sends a test email to the administrator address, and sets the retention period and the WordPress notifications. It never gets access data, recipients or content."
+msgstr "Het ziet de status en het aantal e-mails, stuurt een testmail naar het adres van de beheerder en stelt de bewaartermijn en de notificaties van WordPress in. Het krijgt nooit toegangsgegevens, ontvangers of inhoud."
+
+#: admin/pages-options.php:243
+msgid "Off by default. Even when turned on, nothing is measured until another plugin marks an email for measuring and confirms the consent of the recipient through the filters s_edv_mail_tracking_consent and s_edv_mail_tracking_link_allowed."
+msgstr "Staat standaard uit. Ook als het is ingeschakeld, wordt er niets gemeten totdat een andere plugin een e-mail voor meting markeert en de toestemming van de ontvanger bevestigt via de filters s_edv_mail_tracking_consent en s_edv_mail_tracking_link_allowed."
+
+#: admin/pages-options.php:249
+msgid "Allow measuring for emails with confirmed consent"
+msgstr "Meting toestaan voor e-mails met bevestigde toestemming"
+
+#: admin/pages-options.php:249
+msgid "Measuring"
+msgstr "Meting"
+
+#: admin/pages-options.php:250
+msgid "Stores one open signal and one click signal per email, without IP address and without browser data."
+msgstr "Slaat per e-mail één opensignaal en één kliksignaal op, zonder IP-adres en zonder browsergegevens."
+
+#: admin/pages-options.php:255
+msgid "Save options"
+msgstr "Opties opslaan"
+
+#: admin/pages-options.php:274
+msgid "Test copy"
+msgstr "Testkopie"
+
+#: admin/pages-options.php:275
+msgid "S-EDV Mail notices when the address of this website changes and asks whether it is a test copy. If this website already is one, mark it here. It then sends only password emails and test emails."
+msgstr "S-EDV Mail merkt het als het adres van deze website verandert en vraagt of het een testkopie is. Is deze website er al een, markeer dat dan hier. De website verstuurt dan alleen nog wachtwoordmails en testmails."
+
+#: admin/pages-options.php:287
+msgid "Export and import"
+msgstr "Exporteren en importeren"
+
+#: admin/pages-options.php:289
+msgid "Moves the settings of all screens to another website. The file contains the passwords, keys and webhook addresses and is encrypted with a passphrase you choose. Passwords and keys from wp-config.php, connected Google or Microsoft accounts and the email log are not part of it."
+msgstr "Zet de instellingen van alle schermen over naar een andere website. Het bestand bevat de wachtwoorden, sleutels en webhookadressen en is versleuteld met een wachtwoordzin die je zelf kiest. Wachtwoorden en sleutels uit wp-config.php, gekoppelde Google- of Microsoft-accounts en het e-maillogboek horen er niet bij."
+
+#: admin/pages-options.php:290
+msgid "Moves the settings of all screens to another website. On this website the file contains no passwords, keys or webhook addresses. It is encrypted with a passphrase you choose."
+msgstr "Zet de instellingen van alle schermen over naar een andere website. Op deze website bevat het bestand geen wachtwoorden, sleutels of webhookadressen. Het is versleuteld met een wachtwoordzin die je zelf kiest."
+
+#. translators: %d: number of characters.
+#: admin/pages-options.php:294
+#, php-format
+msgid "At least %d characters. Without it the file cannot be opened."
+msgstr "Minimaal %d tekens. Zonder de wachtwoordzin kan het bestand niet worden geopend."
+
+#: admin/pages-options.php:298
+msgid "Passphrase for the export"
+msgstr "Wachtwoordzin voor de export"
+
+#: admin/pages-options.php:301
+msgid "Download settings file"
+msgstr "Instellingenbestand downloaden"
+
+#: admin/pages-options.php:309
+msgid "Settings file"
+msgstr "Instellingenbestand"
+
+#: admin/pages-options.php:312
+msgid "The import replaces the settings, connections and alert channels of this website and turns sending off until you have checked it. A shorter storage time from the file deletes older log entries at once."
+msgstr "De import vervangt de instellingen, verbindingen en alarmkanalen van deze website en schakelt het verzenden uit totdat je het hebt gecontroleerd. Een kortere bewaartijd uit het bestand verwijdert oudere logboekregels direct."
+
+#: admin/pages-options.php:316
+msgid "Passphrase of the file"
+msgstr "Wachtwoordzin van het bestand"
+
+#: admin/pages-options.php:320
+msgid "Import settings"
+msgstr "Instellingen importeren"
+
+#: admin/pages-options.php:338
+msgid "For developers: a mail service or mail server can report whether an email was delivered, delayed or bounced. It sends a POST request with message_id, status (delivered, bounced, deferred) and occurred_at to the address below. With a bounce it can also send recipient and reason. The recipient of a bounced email is then blocked."
+msgstr "Voor ontwikkelaars: een maildienst of mailserver kan melden of een e-mail is bezorgd, vertraagd of geweigerd. Die stuurt een POST-verzoek met message_id, status (delivered, bounced, deferred) en occurred_at naar het adres hieronder. Bij een weigering kan ook recipient en reason worden meegestuurd. De ontvanger van een geweigerde e-mail wordt daarna geblokkeerd."
+
+#: admin/pages-options.php:350 admin/pages-setup.php:478
+msgid "Off"
+msgstr "Uit"
+
+#: admin/pages-options.php:351
+msgid "Every report is refused, because this website does not run over HTTPS"
+msgstr "Elke melding wordt geweigerd, omdat deze website niet via HTTPS draait"
+
+#: admin/pages-options.php:352
+msgid "On, access token set"
+msgstr "Aan, toegangstoken ingesteld"
+
+#: admin/pages-options.php:358
+msgid "New access token"
+msgstr "Nieuw toegangstoken"
+
+#: admin/pages-options.php:361
+msgid "Copy the token now. It is shown only this once and sent as “Authorization: Bearer …”."
+msgstr "Kopieer het token nu. Het wordt alleen deze ene keer getoond en wordt verzonden als “Authorization: Bearer …”."
+
+#: admin/pages-options.php:369
+msgid "Create a new token"
+msgstr "Nieuw token aanmaken"
+
+#: admin/pages-options.php:369
+msgid "Create token and turn on"
+msgstr "Token aanmaken en inschakelen"
+
+#: admin/pages-options.php:373
+msgid "Remove token and turn off"
+msgstr "Token verwijderen en uitschakelen"
+
+#: admin/pages-options.php:398
+msgid "S-EDV Mail in the network"
+msgstr "S-EDV Mail in het netwerk"
+
+#: admin/pages-options.php:402
+msgid "Defaults for the websites"
+msgstr "Standaardwaarden voor de websites"
+
+#: admin/pages-options.php:403
+msgid "New websites start with these values. Sending is set up and turned on for each website. S_EDV_MAIL_PASSWORD from wp-config.php is only sent to the SMTP server entered here or to the one named by S_EDV_MAIL_HOST."
+msgstr "Nieuwe websites beginnen met deze waarden. Het verzenden wordt per website ingesteld en ingeschakeld. S_EDV_MAIL_PASSWORD uit wp-config.php wordt alleen verzonden naar de hier ingevulde SMTP-server of naar de server die S_EDV_MAIL_HOST noemt."
+
+#. translators: %s: host name of the mail server.
+#: admin/pages-options.php:408 admin/pages-setup.php:160
+#: admin/pages-setup.php:163 admin/pages-setup.php:259
+#: admin/pages-setup.php:548
+msgid "SMTP server"
+msgstr "SMTP-server"
+
+#: admin/pages-options.php:409 admin/pages-setup.php:165
+#: admin/pages-setup.php:549
+msgid "Port"
+msgstr "Poort"
+
+#: admin/pages-options.php:410 admin/pages-setup.php:168
+#: admin/pages-setup.php:550
+msgid "Encryption"
+msgstr "Versleuteling"
+
+#. translators: %s: user name of the mailbox.
+#: admin/pages-options.php:411 admin/pages-setup.php:178
+#: admin/pages-setup.php:180 admin/pages-setup.php:555
+msgid "User name"
+msgstr "Gebruikersnaam"
+
+#: admin/pages-options.php:412 admin/pages-setup.php:224
+#: admin/pages-setup.php:260 admin/pages-setup.php:557
+#: includes/guidance.php:620 includes/guidance.php:628
+msgid "Sender address"
+msgstr "Afzenderadres"
+
+#: admin/pages-options.php:413
+msgid "Let the administrators of each website manage S-EDV Mail themselves"
+msgstr "Laat de beheerders van elke website S-EDV Mail zelf beheren"
+
+#: admin/pages-options.php:413
+msgid "Who manages it"
+msgstr "Wie het beheert"
+
+#. translators: %s: list of port numbers.
+#: admin/pages-options.php:416
+#, php-format
+msgid "Off: only network administrators see the plugin, its settings and the email log. On: the administrators of a website choose its mail server, read its email log and can send test emails. All emails of that website, also those with reset links, then go through the server they choose. They can only use these ports: %s."
+msgstr "Uit: alleen netwerkbeheerders zien de plugin, de instellingen en het e-maillogboek. Aan: de beheerders van een website kiezen de mailserver, lezen het e-maillogboek en kunnen testmails verzenden. Alle e-mails van die website, ook die met resetlinks, gaan dan via de server die zij kiezen. Zij kunnen alleen deze poorten gebruiken: %s."
+
+#: admin/pages-options.php:422
+msgid "Save network defaults"
+msgstr "Standaardwaarden voor het netwerk opslaan"
+
+#: admin/pages-options.php:424
+msgid "Websites"
+msgstr "Websites"
+
+#: admin/pages-setup.php:32
+msgid "SMTP server (mailbox or mail provider)"
+msgstr "SMTP-server (mailbox of e-mailprovider)"
+
+#. translators: %s: name of a mail service.
+#: admin/pages-setup.php:35
+#, php-format
+msgid "%s (mail service over HTTPS)"
+msgstr "%s (e-maildienst via HTTPS)"
+
+#: admin/pages-setup.php:37
+msgid "Web server without SMTP (PHP mail), with log"
+msgstr "Webserver zonder SMTP (PHP mail), met logboek"
+
+#. translators: %s: name of a saved connection.
+#: admin/pages-setup.php:50
+#, php-format
+msgid "Saved connection: %s"
+msgstr "Opgeslagen verbinding: %s"
+
+#: admin/pages-setup.php:63 admin/pages-setup.php:65 includes/guidance.php:627
+msgid "API key"
+msgstr "API-sleutel"
+
+#: admin/pages-setup.php:63
+msgid "Set in wp-config.php (S_EDV_MAIL_API_KEY)"
+msgstr "Ingesteld in wp-config.php (S_EDV_MAIL_API_KEY)"
+
+#: admin/pages-setup.php:68
+msgid "Stored encrypted in the database."
+msgstr "Versleuteld opgeslagen in de database."
+
+#: admin/pages-setup.php:71
+msgid "Secret key"
+msgstr "Geheime sleutel"
+
+#: admin/pages-setup.php:74
+msgid "Sending domain"
+msgstr "Verzenddomein"
+
+#: admin/pages-setup.php:77
+msgid "The domain you added and confirmed in your account at the mail service."
+msgstr "Het domein dat je in je account bij de e-maildienst hebt toegevoegd en bevestigd."
+
+#: admin/pages-setup.php:79
+msgid "Region"
+msgstr "Regio"
+
+#: admin/pages-setup.php:80
+msgid "Standard"
+msgstr "Standaard"
+
+#: admin/pages-setup.php:81
+msgid "European Union"
+msgstr "Europese Unie"
+
+#: admin/pages-setup.php:84
+msgid "Choose the European Union only if your account or sending domain at the mail service was set up for it."
+msgstr "Kies de Europese Unie alleen als je account of verzenddomein bij de e-maildienst daarvoor is ingesteld."
+
+#: admin/pages-setup.php:86
+msgid "Where to find the key"
+msgstr "Waar je de sleutel vindt"
+
+#: admin/pages-setup.php:96 admin/pages-setup.php:552
+msgid "User name and password"
+msgstr "Gebruikersnaam en wachtwoord"
+
+#: admin/pages-setup.php:97
+msgid "Google account (OAuth 2.0)"
+msgstr "Google-account (OAuth 2.0)"
+
+#: admin/pages-setup.php:98
+msgid "Microsoft account (OAuth 2.0)"
+msgstr "Microsoft-account (OAuth 2.0)"
+
+#: admin/pages-setup.php:99 admin/pages-setup.php:553
+msgid "No sign-in (local relay)"
+msgstr "Zonder inloggen (lokale relay)"
+
+#: admin/pages-setup.php:116
+msgid "Other server"
+msgstr "Andere server"
+
+#: admin/pages-setup.php:125
+msgid "Sending method"
+msgstr "Verzendmethode"
+
+#: admin/pages-setup.php:126
+msgid "Choose how WordPress hands over its emails: to the SMTP server of your mailbox, or to a mail service. A mail service sends over HTTPS and also works when the hosting company blocks mail ports."
+msgstr "Kies hoe WordPress zijn e-mails overdraagt: aan de SMTP-server van je mailbox, of aan een e-maildienst. Een e-maildienst verzendt via HTTPS en werkt ook als het hostingbedrijf mailpoorten blokkeert."
+
+#: admin/pages-setup.php:135
+msgid "Send all WordPress emails with the method below"
+msgstr "Alle e-mails van WordPress verzenden met de onderstaande methode"
+
+#: admin/pages-setup.php:135
+msgid "Sending"
+msgstr "Verzenden"
+
+#: admin/pages-setup.php:136
+msgid "When this is on, every email of WordPress goes out through S-EDV Mail. When it is off, WordPress sends as it does without this plugin."
+msgstr "Als dit aan staat, gaat elke e-mail van WordPress via S-EDV Mail. Staat het uit, dan verstuurt WordPress zoals zonder deze plugin."
+
+#: admin/pages-setup.php:138 admin/pages-setup.php:546
+msgid "Send with"
+msgstr "Verzenden met"
+
+#: admin/pages-setup.php:140 admin/pages-setup.php:145
+msgid "Note"
+msgstr "Opmerking"
+
+#: admin/pages-setup.php:141
+msgid "The main connection takes over the server and access data of this saved connection. The current main connection stays as an additional connection and becomes the backup connection."
+msgstr "De hoofdverbinding neemt de server en toegangsgegevens van deze opgeslagen verbinding over. De huidige hoofdverbinding blijft bewaard als extra verbinding en wordt de reserveverbinding."
+
+#: admin/pages-setup.php:146
+msgid "Emails leave through the mail function of the web server, as they do without this plugin. Log, queue and alerts work, but delivery is less reliable than with an SMTP server or a mail service."
+msgstr "E-mails gaan weg via de mailfunctie van de webserver, net als zonder deze plugin. Logboek, wachtrij en waarschuwingen werken, maar de bezorging is minder betrouwbaar dan met een SMTP-server of een e-maildienst."
+
+#: admin/pages-setup.php:153
+msgid "Mail provider"
+msgstr "E-mailprovider"
+
+#: admin/pages-setup.php:156
+msgid "Fills in server, port and encryption. Check the values against the data of your provider."
+msgstr "Vult server, poort en versleuteling in. Vergelijk de waarden met de gegevens van je provider."
+
+#: admin/pages-setup.php:163
+#, php-format
+msgid "%s, set in wp-config.php (S_EDV_MAIL_HOST)"
+msgstr "%s, ingesteld in wp-config.php (S_EDV_MAIL_HOST)"
+
+#: admin/pages-setup.php:171
+msgid "With STARTTLS and SSL/TLS the certificate of the server is always verified."
+msgstr "Met STARTTLS en SSL/TLS wordt het certificaat van de server altijd gecontroleerd."
+
+#: admin/pages-setup.php:173 admin/pages-setup.php:551
+msgid "Sign-in"
+msgstr "Inloggen"
+
+#: admin/pages-setup.php:174 admin/pages-setup.php:383
+#: includes/settings.php:633
+msgid "Signing in with a Google or Microsoft account needs WordPress 6.9 or newer."
+msgstr "Voor inloggen met een Google- of Microsoft-account is WordPress 6.9 of nieuwer nodig."
+
+#: admin/pages-setup.php:178
+#, php-format
+msgid "%s, set in wp-config.php (S_EDV_MAIL_USERNAME)"
+msgstr "%s, ingesteld in wp-config.php (S_EDV_MAIL_USERNAME)"
+
+#: admin/pages-setup.php:182
+msgid "Usually the full email address of the mailbox."
+msgstr "Meestal het volledige e-mailadres van de mailbox."
+
+#: admin/pages-setup.php:186 admin/pages-setup.php:188
+#: admin/pages-setup.php:261 admin/pages-setup.php:556
+msgid "Password"
+msgstr "Wachtwoord"
+
+#: admin/pages-setup.php:186
+msgid "Set in wp-config.php (S_EDV_MAIL_PASSWORD)"
+msgstr "Ingesteld in wp-config.php (S_EDV_MAIL_PASSWORD)"
+
+#: admin/pages-setup.php:190
+msgid "Stored encrypted in the database. Many providers need an app password here."
+msgstr "Versleuteld opgeslagen in de database. Veel providers vragen hier om een app-wachtwoord."
+
+#: admin/pages-setup.php:193
+msgid "Client ID"
+msgstr "Client-ID"
+
+#: admin/pages-setup.php:194
+msgid "Client secret"
+msgstr "Clientgeheim"
+
+#: admin/pages-setup.php:195
+msgid "Tenant"
+msgstr "Tenant"
+
+#: admin/pages-setup.php:198
+msgid "Directory (tenant) ID of the Microsoft Entra app, or common, organizations, consumers."
+msgstr "Directory-ID (tenant-ID) van de app in Microsoft Entra, of common, organizations, consumers."
+
+#: admin/pages-setup.php:202
+msgid "Redirect address"
+msgstr "Omleidingsadres"
+
+#: admin/pages-setup.php:205
+msgid "Enter this address as an authorised redirect URI in the OAuth client of your Google or Microsoft account."
+msgstr "Vul dit adres in als geautoriseerde omleidings-URI in de OAuth-client van je Google- of Microsoft-account."
+
+#: admin/pages-setup.php:207
+msgid "Microsoft does not accept an address with a question mark for private accounts. First choose a structure other than “Plain” under Settings, Permalinks. The address then changes."
+msgstr "Microsoft accepteert voor privéaccounts geen adres met een vraagteken. Kies eerst onder Instellingen, Permalinks een andere structuur dan ‘Eenvoudig’. Het adres verandert dan."
+
+#: admin/pages-setup.php:216
+msgid "The address must be allowed to send through the mail server or mail service, otherwise the emails are rejected."
+msgstr "Het adres moet via de mailserver of e-maildienst mogen verzenden, anders worden de e-mails geweigerd."
+
+#: admin/pages-setup.php:225
+msgid "Suggested address. Check that your mail server or mail service may send with it."
+msgstr "Voorgesteld adres. Controleer of je mailserver of maildienst met dit adres mag verzenden."
+
+#: admin/pages-setup.php:228
+msgid "Use this address for every email, even if a plugin sets another one"
+msgstr "Dit adres voor elke e-mail gebruiken, ook als een plugin een ander adres instelt"
+
+#: admin/pages-setup.php:229
+msgid "Sender name"
+msgstr "Afzendernaam"
+
+#: admin/pages-setup.php:230
+msgid "Use this name for every email"
+msgstr "Deze naam voor elke e-mail gebruiken"
+
+#: admin/pages-setup.php:234
+msgid "Save settings"
+msgstr "Instellingen opslaan"
+
+#. translators: %s: name of a mail plugin.
+#: admin/pages-setup.php:253
+#, php-format
+msgid "Take over from %s"
+msgstr "Overnemen uit %s"
+
+#: admin/pages-setup.php:254
+msgid "This website already has a connection there. You can take it over with one click and do not have to enter anything again."
+msgstr "Deze website heeft daar al een verbinding. Je kunt die met één klik overnemen en hoeft niets opnieuw in te vullen."
+
+#: admin/pages-setup.php:260
+msgid "missing"
+msgstr "ontbreekt"
+
+#: admin/pages-setup.php:262
+msgid "found, is taken over encrypted"
+msgstr "gevonden, wordt versleuteld overgenomen"
+
+#: admin/pages-setup.php:263
+msgid "cannot be read, you enter it afterwards"
+msgstr "niet leesbaar, vul je daarna in"
+
+#: admin/pages-setup.php:264
+msgid "not needed"
+msgstr "niet nodig"
+
+#: admin/pages-setup.php:270
+msgid "Take over this connection"
+msgstr "Deze verbinding overnemen"
+
+#: admin/pages-setup.php:289
+msgid "No SMTP access?"
+msgstr "Geen SMTP-toegang?"
+
+#: admin/pages-setup.php:290
+msgid "If you have a mailbox for your domain, you already have SMTP access: use its email address and password below. Without a mailbox, a mail service sends for you. These four offer a free plan to start with, check its limits there. You sign the contract with the service, not with us."
+msgstr "Als je een mailbox voor je domein hebt, heb je al SMTP-toegang: gebruik hieronder het e-mailadres en wachtwoord ervan. Zonder mailbox verstuurt een maildienst voor je. Deze vier bieden een gratis pakket om mee te beginnen, bekijk daar de limieten. Je sluit het contract met de dienst, niet met ons."
+
+#. translators: %s: name of a mail service.
+#: admin/pages-setup.php:300
+#, php-format
+msgid "Create an account at %s."
+msgstr "Maak een account aan bij %s."
+
+#: admin/pages-setup.php:301
+msgid "(opens in a new tab)"
+msgstr "(opent in een nieuw tabblad)"
+
+#: admin/pages-setup.php:303
+msgid "Add the domain of your website there. The service shows DNS entries, which you enter where you manage your domain, usually at your hosting company. If you do not find the place, send the entries to its support."
+msgstr "Voeg daar het domein van je website toe. De dienst toont DNS-records die je invoert waar je je domein beheert, meestal bij je hostingbedrijf. Kun je de plek niet vinden, stuur de records dan naar de helpdesk."
+
+#: admin/pages-setup.php:305
+msgid "Choose the service here, paste the key into the form below and save."
+msgstr "Kies hier de dienst, plak de sleutel in het formulier hieronder en sla op."
+
+#. translators: %s: name of a mail service.
+#: admin/pages-setup.php:308
+#, php-format
+msgid "Set up %s"
+msgstr "%s instellen"
+
+#: admin/pages-setup.php:326 includes/dns-check.php:56
+msgid "DNS entries of the sender domain"
+msgstr "DNS-records van het afzenderdomein"
+
+#: admin/pages-setup.php:327
+msgid "These entries at your domain show receivers that your emails are genuine. Without them, emails often end up in the spam folder."
+msgstr "Deze records bij je domein laten ontvangers zien dat je e-mails echt zijn. Zonder deze records belanden e-mails vaak in de spammap."
+
+#: admin/pages-setup.php:331
+msgid "fine"
+msgstr "in orde"
+
+#: admin/pages-setup.php:332
+msgid "needs attention"
+msgstr "actie nodig"
+
+#: admin/pages-setup.php:333
+msgid "please check"
+msgstr "controleren"
+
+#. translators: 1: domain name, 2: date and time.
+#: admin/pages-setup.php:352
+#, php-format
+msgid "Checked: %1$s, %2$s"
+msgstr "Gecontroleerd: %1$s, %2$s"
+
+#: admin/pages-setup.php:357
+msgid "Check DNS entries"
+msgstr "DNS-records controleren"
+
+#: admin/pages-setup.php:357
+msgid "Check again"
+msgstr "Opnieuw controleren"
+
+#: admin/pages-setup.php:381
+msgid "Account connection"
+msgstr "Accountkoppeling"
+
+#: admin/pages-setup.php:390
+msgid "Connected"
+msgstr "Gekoppeld"
+
+#: admin/pages-setup.php:390
+msgid "Not connected"
+msgstr "Niet gekoppeld"
+
+#: admin/pages-setup.php:394
+msgid "This website sends with the connected account."
+msgstr "Deze website verzendt met het gekoppelde account."
+
+#: admin/pages-setup.php:396
+msgid "Client ID and client secret are saved. Now connect the account. You sign in at the provider and return to this page."
+msgstr "Client-ID en clientgeheim zijn opgeslagen. Koppel nu het account. Je meldt je aan bij de aanbieder en keert terug naar deze pagina."
+
+#: admin/pages-setup.php:398
+msgid "Save client ID, client secret and tenant first, then connect the account. You sign in at the provider and return to this page."
+msgstr "Sla eerst de client-ID, het clientgeheim en de tenant op en koppel daarna het account. Je logt in bij de provider en komt terug op deze pagina."
+
+#: admin/pages-setup.php:400
+msgid "Save client ID and client secret first, then connect the account. You sign in at the provider and return to this page."
+msgstr "Sla eerst de client-ID en het clientgeheim op en koppel daarna het account. Je logt in bij de provider en komt terug op deze pagina."
+
+#: admin/pages-setup.php:406
+msgid "Connect account"
+msgstr "Account koppelen"
+
+#: admin/pages-setup.php:406
+msgid "Disconnect account"
+msgstr "Account ontkoppelen"
+
+#: admin/pages-setup.php:417
+msgid "Test email"
+msgstr "Test-e-mail"
+
+#: admin/pages-setup.php:418
+msgid "Sends one email with the saved settings and shows step by step how far it got. The result also appears in the email log."
+msgstr "Verzendt één e-mail met de opgeslagen instellingen en toont stap voor stap hoe ver die is gekomen. Het resultaat staat ook in het e-maillogboek."
+
+#: admin/pages-setup.php:426
+msgid "Sending is off. Turn on “Sending” in step 1 and save, then send a test email here."
+msgstr "Verzenden staat uit. Zet “Verzenden” aan in stap 1 en sla op, verstuur dan hier een test-e-mail."
+
+#: admin/pages-setup.php:427
+msgid "First complete the steps above and save them. Then send a test email here."
+msgstr "Vul eerst de stappen hierboven in en sla ze op. Verstuur dan hier een test-e-mail."
+
+#: admin/pages-setup.php:431
+msgid "You changed settings above. Save them first, the test email uses the saved settings."
+msgstr "Je hebt hierboven instellingen gewijzigd. Sla ze eerst op, de test-e-mail gebruikt de opgeslagen instellingen."
+
+#: admin/pages-setup.php:435
+msgid "Recipient of the test email"
+msgstr "Ontvanger van de test-e-mail"
+
+#: admin/pages-setup.php:437 includes/remote-dashboard.php:213
+msgid "Send test email"
+msgstr "Test-e-mail verzenden"
+
+#: admin/pages-setup.php:452
+msgid "Choose a condition"
+msgstr "Kies een voorwaarde"
+
+#: admin/pages-setup.php:456
+msgid "Additional connections"
+msgstr "Extra verbindingen"
+
+#: admin/pages-setup.php:457
+msgid "More SMTP servers or mail services for the backup connection, for routing rules and for alert emails."
+msgstr "Meer SMTP-servers of e-maildiensten voor de reserveverbinding, voor verzendregels en voor waarschuwings-e-mails."
+
+#: admin/pages-setup.php:468 admin/pages-setup.php:477
+msgid "Backup connection"
+msgstr "Reserveverbinding"
+
+#: admin/pages-setup.php:469
+msgid "If sending fails before the email was handed over, for example because the server cannot be reached, refuses the sign-in or rejects the sender, the email goes out through the backup connection. Once the message was handed over, there is no second attempt, so no email is sent twice."
+msgstr "Als het verzenden mislukt voordat de e-mail is overgedragen, bijvoorbeeld omdat de server niet bereikbaar is, het inloggen weigert of de afzender afwijst, gaat de e-mail weg via de reserveverbinding. Zodra het bericht is overgedragen, volgt er geen tweede poging, zodat geen e-mail dubbel wordt verzonden."
+
+#: admin/pages-setup.php:484 admin/pages-setup.php:529
+msgid "Save connections"
+msgstr "Verbindingen opslaan"
+
+#: admin/pages-setup.php:488
+msgid "Routing rules"
+msgstr "Verzendregels"
+
+#: admin/pages-setup.php:489
+msgid "The first matching rule decides which connection sends an email. Without a match the main connection is used. The email log shows for every email which rule matched."
+msgstr "De eerste passende regel bepaalt via welke verbinding een e-mail gaat. Zonder treffer wordt de hoofdverbinding gebruikt. Het e-maillogboek toont bij elke e-mail welke regel van toepassing was."
+
+#: admin/pages-setup.php:493
+msgid "Choose what the rule checks."
+msgstr "Kies wat de regel controleert."
+
+#: admin/pages-setup.php:502 admin/pages-setup.php:514
+msgid "Condition"
+msgstr "Voorwaarde"
+
+#: admin/pages-setup.php:503 admin/pages-setup.php:516
+msgid "Value"
+msgstr "Waarde"
+
+#: admin/pages-setup.php:527
+msgid "Leave the value empty to remove a rule. Empty rows are ignored."
+msgstr "Laat de waarde leeg om een regel te verwijderen. Lege rijen worden genegeerd."
+
+#: admin/pages-setup.php:542
+msgid "Add a connection"
+msgstr "Verbinding toevoegen"
+
+#: admin/pages-setup.php:545
+msgid "Backup server"
+msgstr "Reserveserver"
+
+#: admin/pages-setup.php:545
+msgid "Name"
+msgstr "Naam"
+
+#: admin/pages-setup.php:559
+msgid "Optional. Use it if this connection only accepts another sender address than the main connection."
+msgstr "Optioneel. Gebruik dit als deze verbinding alleen een ander afzenderadres accepteert dan de hoofdverbinding."
+
+#: admin/pages-setup.php:562
+msgid "Delete this connection when saving"
+msgstr "Deze verbinding verwijderen bij het opslaan"
+
+#: includes/alerts.php:36 includes/dns-check.php:379 includes/health.php:153
+#: includes/overview.php:36
+msgid "Email"
+msgstr "E-mail"
+
+#: includes/alerts.php:41
+msgid "Webhook"
+msgstr "Webhook"
+
+#: includes/alerts.php:42
+msgid "SMS (Twilio)"
+msgstr "Sms (Twilio)"
+
+#: includes/alerts.php:170
+msgid "SMS: account SID, auth token and both phone numbers in the format +491234567 are required."
+msgstr "Sms: account SID, auth token en beide telefoonnummers in het formaat +491234567 zijn verplicht."
+
+#: includes/alerts.php:183
+msgid "Enter only one alert address. For several people, use the address of a group or a distribution list."
+msgstr "Vul maar één waarschuwingsadres in. Gebruik voor meerdere personen het adres van een groep of een distributielijst."
+
+#: includes/alerts.php:184
+msgid "The alert address is not a valid email address."
+msgstr "Het adres voor waarschuwingen is geen geldig e-mailadres."
+
+#. translators: %s: name of the alert channel.
+#: includes/alerts.php:206
+#, php-format
+msgid "%s: the address must start with https://."
+msgstr "%s: het adres moet beginnen met https://."
+
+#: includes/alerts.php:225
+msgid "The address of the webhook has changed. The saved token was removed. Enter it again if the new address needs one."
+msgstr "Het adres van de webhook is gewijzigd. Het opgeslagen token is verwijderd. Vul het opnieuw in als het nieuwe adres er een nodig heeft."
+
+#: includes/alerts.php:228
+msgid "The webhook token contains characters that are not allowed in a bearer token."
+msgstr "Het webhooktoken bevat tekens die niet zijn toegestaan in een bearer-token."
+
+#: includes/alerts.php:249
+msgid "SMS: the account SID begins with AC, followed by 32 letters and digits. The previous value was kept."
+msgstr "Sms: de Account SID begint met AC, gevolgd door 32 letters en cijfers. De vorige waarde is behouden."
+
+#: includes/alerts.php:250
+msgid "SMS: the sender number needs the format +491234567. The previous value was kept."
+msgstr "Sms: het afzendernummer heeft de notatie +491234567 nodig. De vorige waarde is behouden."
+
+#: includes/alerts.php:251
+msgid "SMS: the recipient number needs the format +491234567. The previous value was kept."
+msgstr "Sms: het ontvangernummer heeft de notatie +491234567 nodig. De vorige waarde is behouden."
+
+#: includes/alerts.php:277
+msgid "Telegram: the bot token does not have the format that BotFather issues, for example 123456789:AA…"
+msgstr "Telegram: het bottoken heeft niet het formaat dat BotFather uitgeeft, bijvoorbeeld 123456789:AA…"
+
+#: includes/alerts.php:282
+msgid "Telegram: the chat ID is a number, for groups with a leading minus, or the public name of a channel such as @mychannel."
+msgstr "Telegram: de chat-ID is een getal, bij groepen met een minteken ervoor, of de openbare naam van een kanaal zoals @mijnkanaal."
+
+#: includes/alerts.php:285
+msgid "Telegram: bot token and chat ID are both required."
+msgstr "Telegram: bottoken en chat-ID zijn allebei nodig."
+
+#: includes/alerts.php:421
+msgid "No alert sent yet."
+msgstr "Nog geen waarschuwing verzonden."
+
+#. translators: %s: result of the test alert.
+#: includes/alerts.php:426
+#, php-format
+msgid "Test alert: %s"
+msgstr "Testalarm: %s"
+
+#: includes/alerts.php:435
+msgid "Accepted by the receiving service."
+msgstr "Geaccepteerd door de ontvangende dienst."
+
+#: includes/alerts.php:436
+msgid "The HTTPS request failed."
+msgstr "Het HTTPS-verzoek is mislukt."
+
+#: includes/alerts.php:437
+msgid "The alert email could not be sent."
+msgstr "De waarschuwings-e-mail kon niet worden verzonden."
+
+#: includes/alerts.php:438
+msgid "Accepted, but the confirmation could not be saved locally."
+msgstr "Geaccepteerd, maar de bevestiging kon niet lokaal worden opgeslagen."
+
+#: includes/alerts.php:439
+msgid "The channel is not completely configured."
+msgstr "Het kanaal is niet volledig ingesteld."
+
+#: includes/alerts.php:440
+msgid "Telegram does not deliver to this chat yet. Open the chat with your bot in Telegram and tap “Start” or send it any message. For a group, add the bot to the group first. Then send the test again. If it still fails, check the chat ID."
+msgstr "Telegram levert nog niet af in deze chat. Open in Telegram de chat met je bot en tik op “Starten” of stuur hem een willekeurig bericht. Voeg de bot bij een groep eerst toe aan de groep. Stuur daarna de test opnieuw. Lukt het dan nog niet, controleer de chat-ID."
+
+#: includes/alerts.php:441
+msgid "The bot may not write to this chat. Unblock the bot in Telegram or tap “Start” in the chat with it, then send the test again."
+msgstr "De bot mag niet in deze chat schrijven. Deblokkeer de bot in Telegram of tik in de chat met hem op “Starten” en stuur daarna de test opnieuw."
+
+#: includes/alerts.php:442
+msgid "Telegram does not accept the bot token. Copy the token again from BotFather and save it."
+msgstr "Telegram accepteert het bottoken niet. Kopieer het token opnieuw bij BotFather en sla het op."
+
+#. translators: %d: HTTP status code.
+#: includes/alerts.php:444
+#, php-format
+msgid "The receiving service answered with status %d."
+msgstr "De ontvangende dienst antwoordde met status %d."
+
+#. translators: %s: address of the website.
+#: includes/alerts.php:524
+#, php-format
+msgid "S-EDV Mail test alert from %s. The alert channel works."
+msgstr "Testwaarschuwing van S-EDV Mail op %s. Het waarschuwingskanaal werkt."
+
+#: includes/alerts.php:530
+#, php-format
+msgid "S-EDV Mail alert from %1$s: %2$d email event needs attention (log %3$d to %4$d)."
+msgid_plural "S-EDV Mail alert from %1$s: %2$d email events need attention (log %3$d to %4$d)."
+msgstr[0] "Waarschuwing van S-EDV Mail op %1$s: %2$d e-mailgebeurtenis vraagt om aandacht (logboeknummers %3$d tot en met %4$d)."
+msgstr[1] "Waarschuwing van S-EDV Mail op %1$s: %2$d e-mailgebeurtenissen vragen om aandacht (logboeknummers %3$d tot en met %4$d)."
+
+#: includes/alerts.php:576
+msgid "S-EDV Mail alert"
+msgstr "Waarschuwing van S-EDV Mail"
+
+#: includes/connections.php:84
+msgid "Main connection"
+msgstr "Hoofdverbinding"
+
+#. translators: %s: name of a connection.
+#: includes/connections.php:116
+#, php-format
+msgid "%s (not usable, check the access data)"
+msgstr "%s (niet bruikbaar, controleer de toegangsgegevens)"
+
+#: includes/connections.php:205
+msgid "The maximum number of additional connections is reached."
+msgstr "Het maximale aantal extra verbindingen is bereikt."
+
+#. translators: %d: number of the rule.
+#: includes/connections.php:253
+#, php-format
+msgid "Rule %d was not saved because the value is empty."
+msgstr "Regel %d is niet opgeslagen omdat de waarde leeg is."
+
+#. translators: %d: number of rules.
+#: includes/connections.php:259
+#, php-format
+msgid "At most %d routing rules are possible. Further rules were not saved."
+msgstr "Er zijn hoogstens %d verzendregels mogelijk. Verdere regels zijn niet opgeslagen."
+
+#. translators: %d: number of the rule.
+#: includes/connections.php:264
+#, php-format
+msgid "Rule %d was not saved because no condition is chosen. Choose what the rule checks, for example “Subject contains”."
+msgstr "Regel %d is niet opgeslagen omdat er geen voorwaarde is gekozen. Kies wat de regel controleert, bijvoorbeeld “Onderwerp bevat”."
+
+#. translators: %d: number of characters.
+#: includes/connections.php:269
+#, php-format
+msgid "The text to look for in a routing rule was shortened to %d characters."
+msgstr "De zoektekst van een verzendregel is ingekort tot %d tekens."
+
+#. translators: %d: number of the rule.
+#: includes/connections.php:274
+#, php-format
+msgid "Rule %d was skipped because its condition or connection is not available."
+msgstr "Regel %d is overgeslagen omdat de voorwaarde of verbinding niet beschikbaar is."
+
+#. translators: 1: number of the rule, 2: what is wrong with it.
+#: includes/connections.php:281
+#, php-format
+msgid "Rule %1$d: %2$s"
+msgstr "Regel %1$d: %2$s"
+
+#: includes/connections.php:303
+msgid "New connection"
+msgstr "Nieuwe verbinding"
+
+#: includes/connections.php:306 includes/providers.php:114
+#: includes/settings.php:536
+msgid "Choose a valid sending method."
+msgstr "Kies een geldige verzendmethode."
+
+#. translators: %s: name of the connection.
+#: includes/connections.php:311
+#, php-format
+msgid "Connection “%s”: the sender address is not a valid email address."
+msgstr "Verbinding “%s”: het afzenderadres is geen geldig e-mailadres."
+
+#. translators: 1: name of the connection, 2: problem found.
+#: includes/connections.php:322 includes/connections.php:346
+#: includes/connections.php:351
+#, php-format
+msgid "Connection “%1$s”: %2$s"
+msgstr "Verbinding “%1$s”: %2$s"
+
+#: includes/connections.php:338
+msgid "Enter the SMTP server."
+msgstr "Vul de SMTP-server in."
+
+#: includes/connections.php:339 includes/settings.php:617
+msgid "The SMTP server is not a valid host name."
+msgstr "De SMTP-server is geen geldige hostnaam."
+
+#: includes/connections.php:341 includes/settings.php:625
+msgid "Choose a valid encryption and sign-in method."
+msgstr "Kies een geldige versleuteling en inlogmethode."
+
+#. translators: %s: name of the connection.
+#: includes/connections.php:356
+#, php-format
+msgid "Connection “%s”: user name and password are required."
+msgstr "Verbinding “%s”: gebruikersnaam en wachtwoord zijn verplicht."
+
+#. translators: %s: name of the connection.
+#: includes/connections.php:361
+#, php-format
+msgid "Connection “%s”: a sign-in without encryption is only allowed for a local relay."
+msgstr "Verbinding “%s”: inloggen zonder versleuteling is alleen toegestaan voor een lokale relay."
+
+#: includes/connections.php:401
+msgid "Subject contains"
+msgstr "Onderwerp bevat"
+
+#: includes/connections.php:402
+msgid "The subject contains this text somewhere. Upper and lower case do not matter."
+msgstr "Het onderwerp bevat deze tekst ergens. Hoofdletters en kleine letters maken niet uit."
+
+#: includes/connections.php:403
+msgid "Invoice"
+msgstr "Factuur"
+
+#: includes/connections.php:406
+msgid "Message contains"
+msgstr "Bericht bevat"
+
+#: includes/connections.php:407
+msgid "The text of the email contains this text somewhere. Upper and lower case do not matter."
+msgstr "De tekst van de e-mail bevat deze tekst ergens. Hoofdletters en kleine letters maken niet uit."
+
+#: includes/connections.php:408
+msgid "Order"
+msgstr "Bestelling"
+
+#: includes/connections.php:411
+msgid "Sending plugin or theme folder is"
+msgstr "Map van de verzendende plugin of het verzendende thema is"
+
+#: includes/connections.php:412
+msgid "The email comes from this plugin or theme. Choose it from the list. “WordPress” stands for the emails of WordPress itself."
+msgstr "De e-mail komt van deze plugin of dit thema. Kies het uit de lijst. “WordPress” staat voor de e-mails van WordPress zelf."
+
+#: includes/connections.php:416
+msgid "All recipients at the domain"
+msgstr "Alle ontvangers op het domein"
+
+#: includes/connections.php:417
+msgid "Every recipient address ends in this domain. Upper and lower case do not matter."
+msgstr "Elk ontvangeradres eindigt op dit domein. Hoofdletters en kleine letters maken niet uit."
+
+#: includes/connections.php:421
+msgid "Single recipient is"
+msgstr "Afzonderlijke ontvanger is"
+
+#: includes/connections.php:422
+msgid "The email goes to exactly one recipient with this address. Upper and lower case do not matter."
+msgstr "De e-mail gaat naar precies één ontvanger met dit adres. Hoofdletters en kleine letters maken niet uit."
+
+#: includes/connections.php:426
+msgid "Sender address is"
+msgstr "Afzenderadres is"
+
+#: includes/connections.php:427
+msgid "The sender address of the email is exactly this address. Upper and lower case do not matter."
+msgstr "Het afzenderadres van de e-mail is precies dit adres. Hoofdletters en kleine letters maken niet uit."
+
+#: includes/connections.php:484
+msgid "Enter a domain name here, for example customer.com. To look for a word in the subject, choose “Subject contains”."
+msgstr "Vul hier een domeinnaam in, bijvoorbeeld klant.nl. Om een woord in het onderwerp te zoeken, kies “Onderwerp bevat”."
+
+#: includes/connections.php:488
+msgid "Enter a complete email address here, for example info@customer.com."
+msgstr "Vul hier een volledig e-mailadres in, bijvoorbeeld info@klant.nl."
+
+#: includes/connections.php:492
+msgid "Every email gets the main sender address at the moment, so this rule does not match. Turn off “Use this address for every email” in the Setup tab if other senders should stay."
+msgstr "Elke e-mail krijgt op dit moment het hoofdafzenderadres, dus deze regel is niet van toepassing. Schakel ‘Dit adres voor elke e-mail gebruiken, ook als een plugin een ander adres instelt’ op het tabblad Configuratie uit als andere afzenders behouden moeten blijven."
+
+#: includes/connections.php:496
+msgid "Enter the folder name of a plugin or theme here, for example woocommerce."
+msgstr "Vul hier de mapnaam van een plugin of thema in, bijvoorbeeld woocommerce."
+
+#: includes/connections.php:500
+msgid "No installed plugin or theme uses this folder. The rule applies once it is installed."
+msgstr "Geen geïnstalleerde plugin of thema gebruikt deze map. De regel geldt zodra die geïnstalleerd is."
+
+#. translators: 1: number of the rule, 2: condition, 3: value the rule looks for.
+#: includes/connections.php:512
+#, php-format
+msgid "rule %1$d: %2$s “%3$s”"
+msgstr "regel %1$d: %2$s “%3$s”"
+
+#: includes/connections.php:537
+msgid "Web server (PHP mail)"
+msgstr "Webserver (PHP mail)"
+
+#: includes/connections.php:553
+msgid "This saved connection does not exist any more. Choose another sending method."
+msgstr "Deze opgeslagen verbinding bestaat niet meer. Kies een andere verzendmethode."
+
+#. translators: %s: name of a constant in wp-config.php.
+#: includes/connections.php:559
+#, php-format
+msgid "%s in wp-config.php sets data of the main connection and takes precedence over this saved connection. Nothing was changed. The operator of the website has to change or remove the constant first."
+msgstr "%s in wp-config.php legt gegevens van de hoofdverbinding vast en heeft voorrang op deze opgeslagen verbinding. Er is niets gewijzigd. De beheerder van de website moet de constante eerst wijzigen of verwijderen."
+
+#: includes/delivery.php:91
+msgid "Delivered according to the mail service"
+msgstr "Bezorgd volgens de e-maildienst"
+
+#: includes/delivery.php:93
+msgid "Delayed according to the mail service"
+msgstr "Vertraagd volgens de e-maildienst"
+
+#: includes/delivery.php:94
+msgid "No feedback received"
+msgstr "Geen feedback ontvangen"
+
+#: includes/delivery.php:163
+msgid "The time is outside the accepted range."
+msgstr "De tijd valt buiten het toegestane bereik."
+
+#: includes/delivery.php:178
+msgid "The delivery status could not be saved."
+msgstr "De bezorgstatus kon niet worden opgeslagen."
+
+#: includes/dns-check.php:155
+msgid "The name server did not answer. Try again later."
+msgstr "De nameserver gaf geen antwoord. Probeer het later opnieuw."
+
+#: includes/dns-check.php:302
+msgid "There is more than one SPF entry. Receivers then ignore all of them. Merge them into one."
+msgstr "Er is meer dan één SPF-record. Ontvangers negeren ze dan allemaal. Voeg ze samen tot één."
+
+#: includes/dns-check.php:303
+msgid "The SPF entry allows every server in the world to send with your domain. It should end with ~all or -all."
+msgstr "Het SPF-record staat elke server ter wereld toe om met je domein te verzenden. Het moet eindigen op ~all of -all."
+
+#: includes/dns-check.php:304
+msgid "There is an SPF entry. Check once that it contains what your mail provider asks for."
+msgstr "Er is een SPF-record. Controleer één keer of het bevat wat je mailprovider vraagt."
+
+#. translators: %s: host name of the mail server.
+#: includes/dns-check.php:306
+#, php-format
+msgid "The SPF entry allows your mail server %s to send for your domain."
+msgstr "Het SPF-record staat toe dat je mailserver %s namens je domein verzendt."
+
+#. translators: %s: host name of the mail server.
+#: includes/dns-check.php:308
+#, php-format
+msgid "There is an SPF entry. Whether it allows your mail server %s could not be confirmed, many providers send through other servers. Compare it with what your mail provider asks for."
+msgstr "Er is een SPF-record. Of het je mailserver %s toestaat, kon niet worden bevestigd, omdat veel providers via andere servers verzenden. Vergelijk het met wat je mailprovider vraagt."
+
+#: includes/dns-check.php:310
+msgid "There is no SPF entry for your domain. Many mail services do not need one there. Check in your account at the service whether the domain is shown as confirmed."
+msgstr "Er is geen SPF-record voor je domein. Veel maildiensten hebben het daar niet nodig. Controleer in je account bij de dienst of het domein als bevestigd wordt getoond."
+
+#: includes/dns-check.php:311
+msgid "There is no SPF entry. Receivers cannot see which server may send for your domain, and sort emails out as spam. Your mail provider tells you the right entry."
+msgstr "Er is geen SPF-record. Ontvangers kunnen niet zien welke server voor je domein mag verzenden en behandelen e-mails als spam. Je mailprovider geeft je het juiste record."
+
+#: includes/dns-check.php:326
+msgid "The DKIM key of your mail provider is there. Receivers can check that the emails are genuine."
+msgstr "De DKIM-sleutel van je mailprovider is aanwezig. Ontvangers kunnen controleren of de e-mails echt zijn."
+
+#: includes/dns-check.php:329
+msgid "No DKIM key was found under the usual name of your mail provider. Check there whether DKIM is turned on for your domain."
+msgstr "Er is geen DKIM-sleutel gevonden onder de gebruikelijke naam van je mailprovider. Controleer daar of DKIM voor je domein is ingeschakeld."
+
+#: includes/dns-check.php:346
+msgid "There is more than one DMARC entry. Receivers then ignore all of them. Keep only one."
+msgstr "Er is meer dan één DMARC-record. Ontvangers negeren ze dan allemaal. Bewaar er maar één."
+
+#: includes/dns-check.php:350
+msgid "The DMARC entry is incomplete, it does not say what happens to forged emails."
+msgstr "Het DMARC-record is onvolledig, het zegt niet wat er met vervalste e-mails gebeurt."
+
+#: includes/dns-check.php:352
+msgid "There is a DMARC entry. It only observes and does not stop forged emails yet, which is fine for the start."
+msgstr "Er is een DMARC-record. Het observeert alleen en houdt vervalste e-mails nog niet tegen, wat prima is om te beginnen."
+
+#: includes/dns-check.php:353
+msgid "There is a DMARC entry, and it protects your domain against forged emails."
+msgstr "Er is een DMARC-record en het beschermt je domein tegen vervalste e-mails."
+
+#: includes/dns-check.php:356
+msgid "There is no DMARC entry. Large providers such as Google and Yahoo ask for one. For the start, a text entry with the name _dmarc and the value v=DMARC1; p=none is enough."
+msgstr "Er is geen DMARC-record. Grote providers zoals Google en Yahoo vragen erom. Om te beginnen is een tekstrecord met de naam _dmarc en de waarde v=DMARC1; p=none genoeg."
+
+#: includes/dns-check.php:373
+msgid "The sender domain has no public DNS entries to check"
+msgstr "Het afzenderdomein heeft geen openbare DNS-records om te controleren"
+
+#: includes/dns-check.php:374
+msgid "DNS entries of the sender domain are missing or wrong"
+msgstr "DNS-records van het afzenderdomein ontbreken of zijn onjuist"
+
+#: includes/dns-check.php:375
+msgid "The DNS entries of the sender domain could not be checked"
+msgstr "De DNS-records van het afzenderdomein konden niet worden gecontroleerd"
+
+#: includes/dns-check.php:376
+msgid "No problem was found in the DNS entries of the sender domain"
+msgstr "Geen probleem gevonden in de DNS-records van het afzenderdomein"
+
+#: includes/dns-check.php:381
+msgid "Open the setup of S-EDV Mail"
+msgstr "De instellingen van S-EDV Mail openen"
+
+#: includes/guidance.php:61
+msgid "Turn on “Authenticated SMTP” for the mailbox. An administrator finds it in the Microsoft 365 admin center under Users, Active users, the name of the user, Mail, Manage email apps."
+msgstr "Schakel ‘Geverifieerde SMTP’ in voor het postvak. Een beheerder vindt dit in het Microsoft 365-beheercentrum onder Gebruikers, Actieve gebruikers, de naam van de gebruiker, E-mail, E-mail-apps beheren."
+
+#: includes/guidance.php:108
+msgid "The setup is not complete"
+msgstr "De configuratie is niet volledig"
+
+#: includes/guidance.php:109
+msgid "Sending is turned on, but the sending method, the sender address or the sign-in data are missing."
+msgstr "Verzenden is ingeschakeld, maar de verzendmethode, het afzenderadres of de inloggegevens ontbreken."
+
+#: includes/guidance.php:111
+msgid "Open the Setup tab and fill in all fields of the sending method."
+msgstr "Open het tabblad Configuratie en vul alle velden van de verzendmethode in."
+
+#: includes/guidance.php:112 includes/guidance.php:276
+msgid "Save the settings and send a test email."
+msgstr "Sla de instellingen op en verzend een test-e-mail."
+
+#: includes/guidance.php:117
+msgid "This website is or may be a test copy"
+msgstr "Deze website is of lijkt een testkopie"
+
+#: includes/guidance.php:118
+msgid "A copy of a website knows the real customers. So that nobody gets an email from it by mistake, S-EDV Mail sends nothing from a test copy except password emails and test emails."
+msgstr "Een kopie van een website kent de echte klanten. Zodat niemand per ongeluk een e-mail krijgt, verstuurt S-EDV Mail vanaf een testkopie niets behalve wachtwoordmails en testmails."
+
+#: includes/guidance.php:120
+msgid "On a test copy there is nothing to do."
+msgstr "Op een testkopie hoef je niets te doen."
+
+#: includes/guidance.php:121
+msgid "If this is the live website, say so with the button at the top of this page. New emails then go out again."
+msgstr "Is dit de echte website, geef dat dan aan met de knop boven aan deze pagina. Nieuwe e-mails gaan dan weer uit."
+
+#: includes/guidance.php:126
+msgid "The recipient is blocked"
+msgstr "De ontvanger is geblokkeerd"
+
+#: includes/guidance.php:127
+msgid "A mail service has reported this address as undeliverable. Further emails to it would harm the reputation of your sender address, so S-EDV Mail no longer sends to it. Password emails still go out."
+msgstr "Een maildienst heeft dit adres als onbestelbaar gemeld. Meer e-mails zouden de reputatie van je afzenderadres schaden, daarom verstuurt S-EDV Mail er niets meer naartoe. Wachtwoordmails gaan nog wel uit."
+
+#: includes/guidance.php:129
+msgid "Check the spelling of the address, or ask the person for the right one."
+msgstr "Controleer de spelling van het adres of vraag de persoon om het juiste."
+
+#: includes/guidance.php:130
+msgid "If the address works again, release it under “Blocked addresses” in the Email log tab."
+msgstr "Werkt het adres weer, geef het dan vrij onder ‘Geblokkeerde adressen’ op het tabblad met het e-maillogboek."
+
+#: includes/guidance.php:135
+msgid "The queue could not store or read the email"
+msgstr "De wachtrij kon de e-mail niet opslaan of lezen"
+
+#: includes/guidance.php:136
+msgid "The email waited in the queue, but its saved copy could not be written or opened again."
+msgstr "De e-mail wachtte in de wachtrij, maar de opgeslagen kopie kon niet worden geschreven of opnieuw geopend."
+
+#: includes/guidance.php:138
+msgid "Look at the notices at the top of this page. They name problems with the database or the encryption key."
+msgstr "Bekijk de meldingen bovenaan deze pagina. Die noemen problemen met de database of de encryptiesleutel."
+
+#: includes/guidance.php:139 includes/guidance.php:150
+#: includes/guidance.php:159 includes/guidance.php:466
+msgid "Send the email again if it is still needed."
+msgstr "Verzend de e-mail opnieuw als die nog nodig is."
+
+#: includes/guidance.php:144
+msgid "Too many emails from one plugin wait in the queue"
+msgstr "Te veel e-mails van één plugin wachten in de wachtrij"
+
+#. translators: %d: number of emails.
+#: includes/guidance.php:146
+#, php-format
+msgid "One plugin or theme can have at most %d emails waiting at the same time. This email came on top and was not sent. “Sent by” names the plugin or theme."
+msgstr "Een plugin of thema kan maximaal %d wachtende e-mails tegelijk hebben. Deze e-mail kwam erbovenop en is niet verzonden. “Verzonden door” noemt de plugin of het thema."
+
+#: includes/guidance.php:148
+msgid "Check the plugin that sends, for example a form that receives spam."
+msgstr "Controleer de plugin die verzendt, bijvoorbeeld een formulier dat spam ontvangt."
+
+#: includes/guidance.php:149
+msgid "Wait until the waiting emails are sent, or raise the send limit in the Options tab."
+msgstr "Wacht tot de wachtende e-mails zijn verzonden, of verhoog de verzendlimiet op het tabblad Opties."
+
+#: includes/guidance.php:155
+msgid "The email was too large to wait for the send limit"
+msgstr "De e-mail was te groot om op de verzendlimiet te wachten"
+
+#: includes/guidance.php:156
+msgid "The send limit of the current period was used up. Other emails wait in the queue then. This one has a long text or large attachments and cannot be stored there, so it was not sent."
+msgstr "De verzendlimiet van de lopende periode was bereikt. Andere e-mails wachten dan in de wachtrij. Deze heeft een lange tekst of grote bijlagen en kan daar niet worden opgeslagen, daarom is hij niet verzonden."
+
+#: includes/guidance.php:158
+msgid "Raise the send limit in the Options tab, or wait until the next period begins."
+msgstr "Verhoog de verzendlimiet op het tabblad Opties, of wacht tot de volgende periode begint."
+
+#: includes/guidance.php:164 includes/guidance.php:419
+msgid "It is unclear whether the email was sent"
+msgstr "Het is onduidelijk of de e-mail is verzonden"
+
+#: includes/guidance.php:165
+msgid "The website was interrupted while it sent the email, for example by a time limit of the server. To avoid sending an email twice, it is not repeated automatically."
+msgstr "De website werd onderbroken tijdens het verzenden van de e-mail, bijvoorbeeld door een tijdslimiet van de server. Om te voorkomen dat een e-mail dubbel wordt verzonden, wordt het verzenden niet automatisch herhaald."
+
+#: includes/guidance.php:167 includes/guidance.php:422
+msgid "Ask the recipient, or look into the sent folder of the mailbox."
+msgstr "Vraag het de ontvanger, of kijk in de map met verzonden items van de mailbox."
+
+#: includes/guidance.php:168
+msgid "If the email did not arrive, send it again where it was created, for example in the shop or in the form plugin. The log keeps no copy of it."
+msgstr "Is de e-mail niet aangekomen, verstuur die dan opnieuw waar die is gemaakt, bijvoorbeeld in de winkel of in de formulierplugin. Het logboek bewaart er geen kopie van."
+
+#: includes/guidance.php:173
+msgid "The email waited too long and was not sent"
+msgstr "De e-mail heeft te lang gewacht en is niet verzonden"
+
+#: includes/guidance.php:174
+msgid "The email waited in the queue for more than three days, for example because sending was turned off, the maintenance task stood still or the send limit was too low. Emails that old are not sent late."
+msgstr "De e-mail heeft meer dan drie dagen in de wachtrij gewacht, bijvoorbeeld omdat het verzenden was uitgeschakeld, de onderhoudstaak stilstond of de verzendlimiet te laag was. Zulke oude e-mails worden niet alsnog verzonden."
+
+#: includes/guidance.php:176
+msgid "Look at the notices at the top of this page. They show whether the maintenance task runs."
+msgstr "Bekijk de meldingen bovenaan deze pagina. Ze laten zien of de onderhoudstaak draait."
+
+#: includes/guidance.php:177
+msgid "Check whether the send limit in the options fits the number of emails of this website."
+msgstr "Controleer of de verzendlimiet in de opties past bij het aantal e-mails van deze website."
+
+#: includes/guidance.php:178
+msgid "If the email is still needed, send it again where it was created. The log keeps no copy of it."
+msgstr "Is de e-mail nog nodig, verstuur die dan opnieuw waar die is gemaakt. Het logboek bewaart er geen kopie van."
+
+#: includes/guidance.php:183
+msgid "The send limit of the mail service is reached"
+msgstr "De verzendlimiet van de e-maildienst is bereikt"
+
+#: includes/guidance.php:184
+msgid "The provider only allows a certain number of emails per hour or day, or the credit of the account is used up."
+msgstr "De provider staat maar een bepaald aantal e-mails per uur of dag toe, of het tegoed van het account is op."
+
+#: includes/guidance.php:186
+msgid "Wait until the limit starts again and send the email again from the log."
+msgstr "Wacht tot de limiet opnieuw begint en verzend de e-mail opnieuw vanuit het logboek."
+
+#: includes/guidance.php:187
+msgid "Set a send limit in the Options tab. Further emails then wait in the queue instead of failing."
+msgstr "Stel een verzendlimiet in op het tabblad Opties. Volgende e-mails wachten dan in de wachtrij in plaats van te mislukken."
+
+#: includes/guidance.php:188
+msgid "If you regularly need more, ask the provider for a higher limit."
+msgstr "Heb je regelmatig meer nodig, vraag de provider dan om een hogere limiet."
+
+#: includes/guidance.php:193
+msgid "The account at the mail service may not send yet"
+msgstr "Het account bij de e-maildienst mag nog niet verzenden"
+
+#: includes/guidance.php:194
+msgid "The service knows the key, but the account is still being checked, is not activated or was blocked."
+msgstr "De dienst kent de sleutel, maar het account wordt nog gecontroleerd, is niet geactiveerd of is geblokkeerd."
+
+#: includes/guidance.php:196
+msgid "Sign in at the mail service and look for a notice about activation or a review of the account."
+msgstr "Log in bij de e-maildienst en zoek naar een melding over activering of een controle van het account."
+
+#: includes/guidance.php:197
+msgid "Complete the missing details there, or answer the questions of the service."
+msgstr "Vul daar de ontbrekende gegevens aan, of beantwoord de vragen van de dienst."
+
+#: includes/guidance.php:198
+msgid "Until the account is cleared, some services only deliver to your own address."
+msgstr "Totdat het account is vrijgegeven, bezorgen sommige diensten alleen op je eigen adres."
+
+#: includes/guidance.php:214
+msgid "The mail service did not accept the API key"
+msgstr "De e-maildienst heeft de API-sleutel niet geaccepteerd"
+
+#: includes/guidance.php:215
+msgid "The key is wrong, was deleted or is not allowed to send emails."
+msgstr "De sleutel is onjuist, is verwijderd of mag geen e-mails verzenden."
+
+#: includes/guidance.php:217
+msgid "Create a new API key in your account at the mail service and enter it in the Setup tab."
+msgstr "Maak een nieuwe API-sleutel aan in je account bij de e-maildienst en vul die in op het tabblad Configuratie."
+
+#: includes/guidance.php:218
+msgid "Make sure the key has the permission to send emails."
+msgstr "Zorg dat de sleutel het recht heeft om e-mails te verzenden."
+
+#: includes/guidance.php:219
+msgid "If the service offers regions, choose the region in which your account was created."
+msgstr "Als de dienst regio's aanbiedt, kies dan de regio waarin je account is aangemaakt."
+
+#: includes/guidance.php:226
+msgid "Microsoft 365 does not allow sending through SMTP for this mailbox"
+msgstr "Microsoft 365 staat verzenden via SMTP voor dit postvak niet toe"
+
+#: includes/guidance.php:227
+msgid "The sign-in with the Microsoft account works, but “Authenticated SMTP” is switched off for the mailbox."
+msgstr "Het aanmelden met het Microsoft-account werkt, maar ‘Geverifieerde SMTP’ is voor het postvak uitgeschakeld."
+
+#: includes/guidance.php:230
+msgid "Wait a few minutes until Microsoft has applied the change, then send another test email."
+msgstr "Wacht een paar minuten tot Microsoft de wijziging heeft doorgevoerd en verstuur dan nog een testmail."
+
+#: includes/guidance.php:237
+msgid "Microsoft 365 does not allow the sign-in with a password for this mailbox"
+msgstr "Microsoft 365 staat inloggen met een wachtwoord niet toe voor deze mailbox"
+
+#: includes/guidance.php:238
+msgid "The mailbox exists, but sending with user name and password is switched off in Microsoft 365."
+msgstr "De mailbox bestaat, maar verzenden met gebruikersnaam en wachtwoord is uitgeschakeld in Microsoft 365."
+
+#: includes/guidance.php:240
+msgid "Choose the sign-in with a Microsoft account in the Setup tab."
+msgstr "Kies op het tabblad Configuratie het aanmelden met een Microsoft-account."
+
+#: includes/guidance.php:248
+msgid "The mail server did not accept the connected account"
+msgstr "De mailserver heeft het gekoppelde account niet geaccepteerd"
+
+#: includes/guidance.php:249
+msgid "The provider issued an access token, but the mail server refused the sign-in with it. Most often the user name belongs to another mailbox than the connected account."
+msgstr "De provider heeft een toegangstoken afgegeven, maar de mailserver weigerde de aanmelding ermee. Meestal hoort de gebruikersnaam bij een andere mailbox dan het gekoppelde account."
+
+#: includes/guidance.php:251
+msgid "Enter the email address of the connected account as user name in the Setup tab."
+msgstr "Vul op het tabblad Configuratie het e-mailadres van het gekoppelde account in als gebruikersnaam."
+
+#: includes/guidance.php:252 includes/guidance.php:262
+msgid "Open the Setup tab, disconnect the account and connect it again."
+msgstr "Open het tabblad Configuratie, ontkoppel het account en koppel het opnieuw."
+
+#: includes/guidance.php:259
+msgid "The connected account did not grant access"
+msgstr "Het gekoppelde account heeft geen toegang verleend"
+
+#: includes/guidance.php:260
+msgid "The provider did not issue a new access token. The connection may have been withdrawn, the client secret may have expired, or the provider could not be reached."
+msgstr "De provider heeft geen nieuw toegangstoken afgegeven. Mogelijk is de koppeling ingetrokken, is het clientgeheim verlopen of was de provider niet bereikbaar."
+
+#: includes/guidance.php:263
+msgid "Check in the console of the provider whether the client secret is still valid."
+msgstr "Controleer in de console van de provider of het clientgeheim nog geldig is."
+
+#: includes/guidance.php:271
+msgid "The mail provider expects an app password"
+msgstr "De e-mailprovider verwacht een app-wachtwoord"
+
+#: includes/guidance.php:272
+msgid "Providers such as Google, Yahoo or Apple do not accept the normal account password when a website sends emails."
+msgstr "Providers zoals Google, Yahoo of Apple accepteren het gewone accountwachtwoord niet als een website e-mails verzendt."
+
+#: includes/guidance.php:274
+msgid "Turn on two-step verification in the account of the mailbox."
+msgstr "Schakel verificatie in twee stappen in bij het account van de mailbox."
+
+#: includes/guidance.php:275
+msgid "Create an app password there and enter it in the Setup tab as password."
+msgstr "Maak daar een app-wachtwoord aan en vul dat als wachtwoord in op het tabblad Configuratie."
+
+#: includes/guidance.php:282
+msgid "The mail server did not accept user name or password"
+msgstr "De mailserver heeft de gebruikersnaam of het wachtwoord niet geaccepteerd"
+
+#: includes/guidance.php:283
+msgid "The server was reached, but it refused the sign-in."
+msgstr "De server is bereikt, maar weigerde het inloggen."
+
+#: includes/guidance.php:285
+msgid "Check the user name. It is usually the full email address of the mailbox."
+msgstr "Controleer de gebruikersnaam. Meestal is dat het volledige e-mailadres van de mailbox."
+
+#: includes/guidance.php:286
+msgid "Enter the password again and make sure there is no space before or after it."
+msgstr "Vul het wachtwoord opnieuw in en zorg dat er geen spatie voor of achter staat."
+
+#: includes/guidance.php:287
+msgid "Some providers only allow sending after it was turned on in the settings of the mailbox, or they expect an app password instead of the normal password."
+msgstr "Sommige providers staan verzenden pas toe nadat het is ingeschakeld in de instellingen van de mailbox, of ze verwachten een app-wachtwoord in plaats van het gewone wachtwoord."
+
+#: includes/guidance.php:288
+msgid "After several failed attempts a provider may block the sign-in for a few minutes. Wait a moment before the next test."
+msgstr "Na meerdere mislukte pogingen kan een provider het inloggen een paar minuten blokkeren. Wacht even voor de volgende test."
+
+#: includes/guidance.php:303
+msgid "The web server could not reach the mail service"
+msgstr "De webserver kon de e-maildienst niet bereiken"
+
+#: includes/guidance.php:305
+msgid "The request to the mail service took too long. It is not certain whether the email was sent, so it is not repeated automatically."
+msgstr "Het verzoek aan de e-maildienst duurde te lang. Het is niet zeker of de e-mail is verzonden, dus wordt het verzenden niet automatisch herhaald."
+
+#: includes/guidance.php:306
+msgid "The request to the mail service did not get through."
+msgstr "Het verzoek aan de e-maildienst is niet aangekomen."
+
+#: includes/guidance.php:308 includes/guidance.php:344
+msgid "Try again in a few minutes."
+msgstr "Probeer het over een paar minuten opnieuw."
+
+#: includes/guidance.php:309
+msgid "If it keeps failing, ask your hosting company whether the website may open outgoing HTTPS connections."
+msgstr "Blijft het mislukken, vraag dan je hostingbedrijf of de website uitgaande HTTPS-verbindingen mag openen."
+
+#: includes/guidance.php:316
+msgid "The mail server is not on the internet"
+msgstr "De mailserver staat niet op het internet"
+
+#: includes/guidance.php:317
+msgid "The name of the mail server leads to this server or to a private network. This website may only connect to mail servers on the internet."
+msgstr "De naam van de mailserver leidt naar deze server of naar een privénetwerk. Deze website mag alleen verbinding maken met mailservers op het internet."
+
+#: includes/guidance.php:319 includes/guidance.php:330
+#: includes/guidance.php:356
+msgid "Compare the server name letter by letter with the data from your mail provider."
+msgstr "Vergelijk de servernaam letter voor letter met de gegevens van je e-mailprovider."
+
+#: includes/guidance.php:320 includes/guidance.php:332
+msgid "If the server is meant to be used, ask the operator of the website to allow it with S_EDV_MAIL_HOST in wp-config.php."
+msgstr "Moet deze server worden gebruikt, vraag dan de beheerder van de website om die toe te staan met S_EDV_MAIL_HOST in wp-config.php."
+
+#: includes/guidance.php:327 includes/guidance.php:353
+msgid "The mail server was not found"
+msgstr "De mailserver is niet gevonden"
+
+#: includes/guidance.php:328
+msgid "The name of the SMTP server does not exist, contains a typing error or leads to a private network. This website may only connect to mail servers on the internet."
+msgstr "De naam van de SMTP-server bestaat niet, bevat een typefout of leidt naar een privénetwerk. Deze website mag alleen verbinding maken met mailservers op internet."
+
+#: includes/guidance.php:331 includes/guidance.php:357
+msgid "Enter only the name, for example smtp.example.com, without “https://” and without a slash."
+msgstr "Vul alleen de naam in, bijvoorbeeld smtp.example.com, zonder “https://” en zonder schuine streep."
+
+#: includes/guidance.php:339
+msgid "The mail server refused the connection"
+msgstr "De mailserver heeft de verbinding geweigerd"
+
+#: includes/guidance.php:341
+msgid "The server answered, but takes no further connection at the moment."
+msgstr "De server antwoordde, maar neemt op dit moment geen verdere verbinding aan."
+
+#: includes/guidance.php:342
+msgid "The server answered, but does not accept emails from this web server. Its address may be on a block list."
+msgstr "De server antwoordde, maar neemt geen e-mails van deze webserver aan. Het adres staat mogelijk op een blokkeerlijst."
+
+#: includes/guidance.php:345 includes/guidance.php:540
+msgid "If it happens again, pass the technical answer on to your mail provider."
+msgstr "Gebeurt het opnieuw, geef dan het technische antwoord door aan je mailprovider."
+
+#: includes/guidance.php:346
+msgid "If the address of the web server is blocked, ask your hosting company, or choose a mail service as sending method."
+msgstr "Is het adres van de webserver geblokkeerd, vraag het dan aan je hostingbedrijf of kies een maildienst als verzendmethode."
+
+#: includes/guidance.php:354
+msgid "The name of the SMTP server does not exist or contains a typing error."
+msgstr "De naam van de SMTP-server bestaat niet of bevat een typfout."
+
+#: includes/guidance.php:364
+msgid "The secure connection could not be set up"
+msgstr "De beveiligde verbinding kon niet worden opgezet"
+
+#: includes/guidance.php:365
+msgid "The mail server was reached, but its security certificate or the kind of encryption did not match."
+msgstr "De mailserver is bereikt, maar het beveiligingscertificaat of het soort versleuteling klopte niet."
+
+#: includes/guidance.php:367
+msgid "Use exactly the server name your provider gives you. A name of your own domain often does not match the certificate."
+msgstr "Gebruik precies de servernaam die je provider opgeeft. Een naam van je eigen domein past vaak niet bij het certificaat."
+
+#: includes/guidance.php:368
+msgid "Port 587 belongs to STARTTLS, port 465 to SSL/TLS. Try the other pair."
+msgstr "Poort 587 hoort bij STARTTLS, poort 465 bij SSL/TLS. Probeer de andere combinatie."
+
+#: includes/guidance.php:369
+msgid "If it still fails, ask the provider which server name and port to use."
+msgstr "Mislukt het nog steeds, vraag de provider dan welke servernaam en poort je moet gebruiken."
+
+#: includes/guidance.php:375
+msgid "The web server could not reach the mail server"
+msgstr "De webserver kon de mailserver niet bereiken"
+
+#: includes/guidance.php:376
+msgid "No connection came about. Most often the hosting company blocks outgoing mail ports, or server name and port do not fit together."
+msgstr "Er kwam geen verbinding tot stand. Meestal blokkeert het hostingbedrijf uitgaande mailpoorten, of servernaam en poort passen niet bij elkaar."
+
+#: includes/guidance.php:378
+msgid "Check the server name and the port."
+msgstr "Controleer de servernaam en de poort."
+
+#: includes/guidance.php:379
+msgid "Try the other usual combination: port 587 with STARTTLS or port 465 with SSL/TLS."
+msgstr "Probeer de andere gebruikelijke combinatie: poort 587 met STARTTLS of poort 465 met SSL/TLS."
+
+#: includes/guidance.php:380
+msgid "Ask your hosting company whether outgoing connections on this port are allowed."
+msgstr "Vraag je hostingbedrijf of uitgaande verbindingen op deze poort zijn toegestaan."
+
+#: includes/guidance.php:381
+msgid "If the ports stay blocked, choose a mail service as sending method. It works over the normal web port 443."
+msgstr "Blijven de poorten geblokkeerd, kies dan een e-maildienst als verzendmethode. Die werkt via de gewone webpoort 443."
+
+#: includes/guidance.php:403
+msgid "The mail server accepted the email for the other recipients. Send a new email only to the address that was refused."
+msgstr "De mailserver heeft de e-mail voor de andere ontvangers aangenomen. Stuur een nieuwe e-mail alleen naar het geweigerde adres."
+
+#: includes/guidance.php:408
+msgid "The mail service does not accept the sender address"
+msgstr "De e-maildienst accepteert het afzenderadres niet"
+
+#: includes/guidance.php:409
+msgid "Mail services only send from addresses or domains that were confirmed in the account."
+msgstr "E-maildiensten verzenden alleen vanaf adressen of domeinen die in het account zijn bevestigd."
+
+#: includes/guidance.php:411
+msgid "Confirm the sender address or its domain in your account at the mail service."
+msgstr "Bevestig het afzenderadres of het domein ervan in je account bij de e-maildienst."
+
+#: includes/guidance.php:412
+msgid "Enter exactly this confirmed address as sender address in the Setup tab."
+msgstr "Vul precies dit bevestigde adres in als afzenderadres op het tabblad Configuratie."
+
+#: includes/guidance.php:420
+msgid "The mail server received the whole email, but the connection ended before it confirmed that. To avoid sending an email twice, it is not repeated automatically."
+msgstr "De mailserver heeft de hele e-mail ontvangen, maar de verbinding eindigde voordat die dat bevestigde. Om te voorkomen dat een e-mail twee keer wordt verzonden, wordt die niet automatisch herhaald."
+
+#: includes/guidance.php:423
+msgid "If the email did not arrive, send it again."
+msgstr "Is de e-mail niet aangekomen, verstuur die dan opnieuw."
+
+#: includes/guidance.php:430
+msgid "The mail server is busy at the moment"
+msgstr "De mailserver is op dit moment druk bezet"
+
+#: includes/guidance.php:431
+msgid "The server asked to try again later. This is usually temporary."
+msgstr "De server vroeg om het later opnieuw te proberen. Dit is meestal tijdelijk."
+
+#: includes/guidance.php:433
+msgid "Send the email again in a few minutes."
+msgstr "Verstuur de e-mail over een paar minuten opnieuw."
+
+#: includes/guidance.php:434
+msgid "If this happens often, set a send limit in the Options tab."
+msgstr "Gebeurt dit vaak, stel dan een verzendlimiet in op het tabblad Opties."
+
+#: includes/guidance.php:441
+msgid "The mail server rejected the sender address"
+msgstr "De mailserver heeft het afzenderadres geweigerd"
+
+#: includes/guidance.php:442
+msgid "Most servers only send emails whose sender address belongs to the mailbox that signed in."
+msgstr "De meeste servers verzenden alleen e-mails waarvan het afzenderadres hoort bij de mailbox waarmee is ingelogd."
+
+#: includes/guidance.php:444
+msgid "Enter the address of the mailbox as sender address in the Setup tab, or an alias your provider has approved."
+msgstr "Vul op het tabblad Configuratie het adres van de mailbox in als afzenderadres, of een alias die je provider heeft goedgekeurd."
+
+#: includes/guidance.php:445
+msgid "Turn on “Use this address for every email”, so that other plugins cannot set a different sender."
+msgstr "Schakel “Dit adres voor elke e-mail gebruiken” in, zodat andere plugins geen andere afzender kunnen instellen."
+
+#: includes/guidance.php:452
+msgid "The email has no main recipient"
+msgstr "De e-mail heeft geen hoofdontvanger"
+
+#: includes/guidance.php:453
+msgid "The email only has recipients in Cc or Bcc. The mail service needs at least one address in the “To” field, so the email was not handed over."
+msgstr "De e-mail heeft alleen ontvangers in Cc of Bcc. De maildienst heeft minstens één adres in het veld ‘Aan’ nodig, dus de e-mail is niet overgedragen."
+
+#: includes/guidance.php:455
+msgid "Enter a recipient in the “To” field of the plugin that sends, for example your own address."
+msgstr "Vul een ontvanger in het veld ‘Aan’ van de verzendende plugin in, bijvoorbeeld je eigen adres."
+
+#: includes/guidance.php:462
+msgid "An attachment could not be read"
+msgstr "Een bijlage kon niet worden gelezen"
+
+#: includes/guidance.php:463
+msgid "The file was deleted or is not readable for the web server, so the email was not handed over."
+msgstr "Het bestand is verwijderd of niet leesbaar voor de webserver, dus de e-mail is niet overgedragen."
+
+#: includes/guidance.php:465
+msgid "Check in the plugin that sends whether the file still exists."
+msgstr "Controleer in de verzendende plugin of het bestand nog bestaat."
+
+#: includes/guidance.php:485
+msgid "The mail server refuses to pass the email on"
+msgstr "De mailserver weigert de e-mail door te geven"
+
+#: includes/guidance.php:486
+msgid "The server treats the website as a stranger, usually because it did not sign in."
+msgstr "De server behandelt de website als een onbekende, meestal omdat die niet heeft ingelogd."
+
+#: includes/guidance.php:489
+msgid "Choose the sign-in with user name and password in the Setup tab."
+msgstr "Kies op het tabblad Configuratie voor inloggen met gebruikersnaam en wachtwoord."
+
+#: includes/guidance.php:490
+msgid "Use port 587 or 465 instead of port 25."
+msgstr "Gebruik poort 587 of 465 in plaats van poort 25."
+
+#: includes/guidance.php:496
+msgid "A recipient address was rejected"
+msgstr "Een ontvangeradres is geweigerd"
+
+#: includes/guidance.php:497
+msgid "The address does not exist, contains a typing error or its mailbox does not accept emails. Your settings are fine."
+msgstr "Het adres bestaat niet, bevat een typfout of de mailbox ervan accepteert geen e-mails. Je instellingen zijn in orde."
+
+#: includes/guidance.php:500
+msgid "Check the recipient address for typing errors."
+msgstr "Controleer het ontvangeradres op typfouten."
+
+#: includes/guidance.php:501
+msgid "If the address is correct, the recipient has to clarify it with their mail provider."
+msgstr "Als het adres klopt, moet de ontvanger dit navragen bij de eigen e-mailprovider."
+
+#: includes/guidance.php:515
+msgid "The email is too large"
+msgstr "De e-mail is te groot"
+
+#: includes/guidance.php:516
+msgid "The mail server or mail service only accepts emails up to a certain size."
+msgstr "De mailserver of e-maildienst accepteert alleen e-mails tot een bepaalde grootte."
+
+#: includes/guidance.php:518
+msgid "Send smaller attachments, or a download link instead of the file."
+msgstr "Verzend kleinere bijlagen, of een downloadlink in plaats van het bestand."
+
+#: includes/guidance.php:525
+msgid "The content of the email was rejected"
+msgstr "De inhoud van de e-mail is geweigerd"
+
+#: includes/guidance.php:526
+msgid "The server judged the email as unwanted or as a breach of its rules."
+msgstr "De server beoordeelde de e-mail als ongewenst of als in strijd met zijn regels."
+
+#: includes/guidance.php:528
+msgid "Use a sender address of your own domain and ask the provider of the domain to set up SPF and DKIM."
+msgstr "Gebruik een afzenderadres van je eigen domein en vraag de provider van het domein om SPF en DKIM in te stellen."
+
+#: includes/guidance.php:529
+msgid "Avoid shortened links and wording that is typical for advertising."
+msgstr "Vermijd verkorte links en formuleringen die typisch zijn voor reclame."
+
+#: includes/guidance.php:530
+msgid "Ask the mail provider for the reason and pass on the technical answer."
+msgstr "Vraag de mailprovider naar de reden en geef het technische antwoord door."
+
+#: includes/guidance.php:536
+msgid "The email itself was not accepted"
+msgstr "De e-mail zelf is niet geaccepteerd"
+
+#: includes/guidance.php:537
+msgid "Connection and sign-in worked, but the server refused the message."
+msgstr "Verbinden en inloggen zijn gelukt, maar de server weigerde het bericht."
+
+#: includes/guidance.php:539
+msgid "Send the email again later."
+msgstr "Verzend de e-mail later opnieuw."
+
+#: includes/guidance.php:553
+msgid "The web server could not send the email itself"
+msgstr "De webserver kon de e-mail niet zelf verzenden"
+
+#: includes/guidance.php:554
+msgid "The mail function of the web server is switched off or not set up. Many hosting companies restrict it."
+msgstr "De mailfunctie van de webserver is uitgeschakeld of niet ingesteld. Veel hostingbedrijven beperken die."
+
+#: includes/guidance.php:556
+msgid "Choose an SMTP server or a mail service as sending method in the Setup tab."
+msgstr "Kies op het tabblad Configuratie een SMTP-server of een e-maildienst als verzendmethode."
+
+#: includes/guidance.php:563
+msgid "The mail service has a problem at the moment"
+msgstr "De e-maildienst heeft op dit moment een probleem"
+
+#: includes/guidance.php:564
+msgid "The service answered with an internal error. It is not certain whether the email was sent, so it is not repeated automatically."
+msgstr "De dienst antwoordde met een interne fout. Het is niet zeker of de e-mail is verzonden, dus wordt het verzenden niet automatisch herhaald."
+
+#: includes/guidance.php:566
+msgid "Look at the status page of the mail service."
+msgstr "Bekijk de statuspagina van de e-maildienst."
+
+#: includes/guidance.php:567
+msgid "If the email did not arrive, send it again from the log later."
+msgstr "Als de e-mail niet is aangekomen, verzend hem dan later opnieuw vanuit het logboek."
+
+#: includes/guidance.php:573
+msgid "The email could not be sent"
+msgstr "De e-mail kon niet worden verzonden"
+
+#: includes/guidance.php:574
+msgid "The reason could not be narrowed down automatically."
+msgstr "De oorzaak kon niet automatisch worden vastgesteld."
+
+#: includes/guidance.php:577
+msgid "If it fails as well, pass the technical answer on to your mail provider or hosting company."
+msgstr "Mislukt dat ook, geef het technische antwoord dan door aan je mailprovider of hostingbedrijf."
+
+#: includes/guidance.php:596
+msgid "worked"
+msgstr "gelukt"
+
+#: includes/guidance.php:597
+msgid "failed"
+msgstr "mislukt"
+
+#: includes/guidance.php:598
+msgid "not reached"
+msgstr "niet bereikt"
+
+#: includes/guidance.php:613
+msgid "Hand over to the web server"
+msgstr "Overdragen aan de webserver"
+
+#: includes/guidance.php:616
+msgid "Find the mail server"
+msgstr "Mailserver zoeken"
+
+#: includes/guidance.php:617
+msgid "Connect"
+msgstr "Verbinden"
+
+#: includes/guidance.php:618
+msgid "Encrypt the connection"
+msgstr "Verbinding versleutelen"
+
+#: includes/guidance.php:619
+msgid "Sign in"
+msgstr "Inloggen"
+
+#: includes/guidance.php:621 includes/guidance.php:629
+msgid "Recipient address"
+msgstr "Ontvangeradres"
+
+#: includes/guidance.php:622 includes/guidance.php:630
+msgid "Hand over the email"
+msgstr "E-mail overdragen"
+
+#: includes/guidance.php:626
+msgid "Reach the mail service"
+msgstr "E-maildienst bereiken"
+
+#. translators: %s: list of plugin names.
+#: includes/health.php:83
+#, php-format
+msgid "Another mail plugin is active: %s. Only one plugin should send the emails, deactivate the other one."
+msgstr "Er is nog een e-mailplugin actief: %s. Slechts één plugin hoort de e-mails te verzenden, deactiveer de andere."
+
+#: includes/health.php:86
+msgid "Sending is turned on, but the connection is incomplete. Emails fail until server, sender address and sign-in data are complete."
+msgstr "Verzenden is ingeschakeld, maar de verbinding is onvolledig. E-mails mislukken totdat server, afzenderadres en inloggegevens volledig zijn."
+
+#: includes/health.php:89
+msgid "S_EDV_MAIL_KEY in wp-config.php is not a valid key. It must be 32 random bytes in base64 notation. Until it is corrected, passwords and email content cannot be stored or read."
+msgstr "S_EDV_MAIL_KEY in wp-config.php is geen geldige sleutel. Hij moet uit 32 willekeurige bytes in base64-notatie bestaan. Tot dit is gecorrigeerd, kunnen wachtwoorden en e-mailinhoud niet worden opgeslagen of gelezen."
+
+#: includes/health.php:91
+msgid "The keys of this website are stored in the database and not in wp-config.php. A copy of the database is then enough to read saved passwords and archived emails. Set the WordPress keys and salts, or S_EDV_MAIL_KEY, in wp-config.php."
+msgstr "De sleutels van deze website staan in de database en niet in wp-config.php. Een kopie van de database is dan genoeg om opgeslagen wachtwoorden en gearchiveerde e-mails te lezen. Stel de WordPress-sleutels en -salts, of S_EDV_MAIL_KEY, in wp-config.php in."
+
+#: includes/health.php:94
+msgid "S_EDV_MAIL_PASSWORD in wp-config.php is not used. It is only sent to the server named by S_EDV_MAIL_HOST in wp-config.php or by the network defaults. Emails fail until the server matches or a password is saved."
+msgstr "S_EDV_MAIL_PASSWORD in wp-config.php wordt niet gebruikt. Het wordt alleen verzonden naar de server die S_EDV_MAIL_HOST in wp-config.php of de netwerkstandaarden noemen. E-mails mislukken tot de server overeenkomt of een wachtwoord is opgeslagen."
+
+#: includes/health.php:97
+msgid "S_EDV_MAIL_API_KEY in wp-config.php is not used. On this website it is only sent to the mail service named by S_EDV_MAIL_API_SERVICE in wp-config.php. Without a matching service the saved key counts, and if no key is saved, emails fail."
+msgstr "S_EDV_MAIL_API_KEY in wp-config.php wordt niet gebruikt. Op deze website gaat de sleutel alleen naar de maildienst die S_EDV_MAIL_API_SERVICE in wp-config.php noemt. Zonder passende dienst geldt de opgeslagen sleutel, en als er geen sleutel is opgeslagen, mislukken e-mails."
+
+#: includes/health.php:100
+msgid "Another plugin has replaced the mailer of WordPress. Its emails are not sent or logged by S-EDV Mail. Deactivate the other mail plugin."
+msgstr "Een andere plugin heeft de mailer van WordPress vervangen. De e-mails daarvan worden niet door S-EDV Mail verzonden of gelogd. Deactiveer de andere mailplugin."
+
+#: includes/health.php:104
+msgid "Emails travel to the SMTP server without encryption. Use this only for a mail relay inside your own network."
+msgstr "E-mails gaan zonder versleuteling naar de SMTP-server. Gebruik dit alleen voor een mailrelay binnen je eigen netwerk."
+
+#. translators: %s: names of the tabs with affected passwords.
+#: includes/health.php:110
+#, php-format
+msgid "The encryption key of this website has changed. Saved passwords and archived content can no longer be read. Enter the passwords and keys again in these tabs: %s."
+msgstr "De versleutelingssleutel van deze website is gewijzigd. Opgeslagen wachtwoorden en gearchiveerde inhoud zijn niet meer leesbaar. Vul de wachtwoorden en sleutels opnieuw in op deze tabbladen: %s."
+
+#. translators: %s: names of constants in wp-config.php.
+#: includes/health.php:114
+#, php-format
+msgid "The value of these constants in wp-config.php cannot be used: %s. Check the spelling. S_EDV_MAIL_HOST takes only the name of the server, S_EDV_MAIL_API_SERVICE the short name of a mail service such as brevo."
+msgstr "De waarde van deze constanten in wp-config.php is niet bruikbaar: %s. Controleer de spelling. S_EDV_MAIL_HOST accepteert alleen de naam van de server, S_EDV_MAIL_API_SERVICE de korte naam van een maildienst zoals brevo."
+
+#: includes/health.php:117
+msgid "The database tables could not be created. Check the permissions of the database user."
+msgstr "De databasetabellen konden niet worden aangemaakt. Controleer de rechten van de databasegebruiker."
+
+#: includes/health.php:120
+msgid "The email log reported a database error. Entries can be missing or deleted late."
+msgstr "Het e-maillogboek meldde een databasefout. Items kunnen ontbreken of te laat worden verwijderd."
+
+#: includes/health.php:123
+msgid "The queue could not store an email. Emails are sent at once as long as the send limit allows it. Check the database."
+msgstr "De wachtrij kon een e-mail niet opslaan. E-mails worden direct verzonden zolang de verzendlimiet dat toelaat. Controleer de database."
+
+#. translators: %s: number of emails.
+#: includes/health.php:128
+#, php-format
+msgid "Sending is off, but %s email still waits in the queue. It is only sent when sending is turned on again, and it is dropped when it has waited too long."
+msgid_plural "Sending is off, but %s emails still wait in the queue. They are only sent when sending is turned on again, and they are dropped when they have waited too long."
+msgstr[0] "Het verzenden is uitgeschakeld, maar er wacht nog %s e-mail in de wachtrij. Die wordt pas verzonden als het verzenden weer wordt ingeschakeld en vervalt als die te lang heeft gewacht."
+msgstr[1] "Het verzenden is uitgeschakeld, maar er wachten nog %s e-mails in de wachtrij. Ze worden pas verzonden als het verzenden weer wordt ingeschakeld en vervallen als ze te lang hebben gewacht."
+
+#. translators: %s: number of emails.
+#: includes/health.php:133
+#, php-format
+msgid "The mail server could not be reached. %s email waits in the queue for another attempt."
+msgid_plural "The mail server could not be reached. %s emails wait in the queue for another attempt."
+msgstr[0] "De mailserver was niet bereikbaar. %s e-mail wacht in de wachtrij op een nieuwe poging."
+msgstr[1] "De mailserver was niet bereikbaar. %s e-mails wachten in de wachtrij op een nieuwe poging."
+
+#: includes/health.php:136
+msgid "The maintenance task is not scheduled. Deactivate and activate the plugin to restore it."
+msgstr "De onderhoudstaak is niet ingepland. Deactiveer en activeer de plugin om dit te herstellen."
+
+#: includes/health.php:138
+msgid "The maintenance task has not run for more than an hour. Check the system cron of this website."
+msgstr "De onderhoudstaak heeft al meer dan een uur niet gedraaid. Controleer de systeemcron van deze website."
+
+#: includes/health.php:151
+msgid "Emails are sent with S-EDV Mail"
+msgstr "E-mails worden verzonden met S-EDV Mail"
+
+#: includes/health.php:154
+msgid "S-EDV Mail hands the emails of this website to your mail server or mail service and keeps a log."
+msgstr "S-EDV Mail draagt de e-mails van deze website over aan je mailserver of e-maildienst en houdt een logboek bij."
+
+#: includes/health.php:158
+msgid "Open S-EDV Mail"
+msgstr "S-EDV Mail openen"
+
+#: includes/health.php:164
+msgid "S-EDV Mail is installed but sending is turned off"
+msgstr "S-EDV Mail is geïnstalleerd, maar verzenden is uitgeschakeld"
+
+#: includes/health.php:165
+msgid "This plugin does not send or log any emails at the moment. Set up a sending method and turn on sending."
+msgstr "Deze plugin verzendt en logt op dit moment geen e-mails. Stel een verzendmethode in en schakel het verzenden in."
+
+#: includes/health.php:168
+msgid "S-EDV Mail needs attention"
+msgstr "S-EDV Mail vraagt om aandacht"
+
+#: includes/health.php:172
+msgid "Emails failed in the last 24 hours"
+msgstr "In de afgelopen 24 uur zijn e-mails mislukt"
+
+#: includes/health.php:182
+msgid "Open the failed email in the log"
+msgstr "De mislukte e-mail in het logboek openen"
+
+#. translators: %s: host name of the mail server.
+#: includes/host.php:93
+#, php-format
+msgid "No mail server on the internet was found under “%s”. Check the spelling of the server name. If it leads to a private network, the operator of the server can allow it with S_EDV_MAIL_HOST in wp-config.php."
+msgstr "Onder “%s” is geen mailserver op internet gevonden. Controleer de spelling van de servernaam. Leidt de naam naar een privénetwerk, dan kan de beheerder van de server het toestaan met S_EDV_MAIL_HOST in wp-config.php."
+
+#. translators: %s: host name of the mail server.
+#: includes/host.php:96
+#, php-format
+msgid "This website only connects to mail servers on the internet. “%s” leads to this server or to a private network. The operator of the server can allow it with S_EDV_MAIL_HOST in wp-config.php."
+msgstr "Deze website maakt alleen verbinding met mailservers op internet. “%s” leidt naar deze server of naar een privénetwerk. De beheerder van de server kan het toestaan met S_EDV_MAIL_HOST in wp-config.php."
+
+#: includes/log.php:350
+msgid "The email was sent again."
+msgstr "De e-mail is opnieuw verzonden."
+
+#: includes/log.php:351
+msgid "The email waits in the queue. The background task sends it within the next minutes or when the send limit allows it."
+msgstr "De e-mail wacht in de wachtrij. De achtergrondtaak verzendt hem in de komende minuten of zodra de verzendlimiet het toelaat."
+
+#: includes/log.php:352
+msgid "The email could not be sent again."
+msgstr "De e-mail kon niet opnieuw worden verzonden."
+
+#: includes/log.php:428
+msgid "Setup incomplete"
+msgstr "Configuratie onvolledig"
+
+#: includes/log.php:429
+msgid "Sign-in failed"
+msgstr "Inloggen mislukt"
+
+#: includes/log.php:430
+msgid "Connection failed"
+msgstr "Verbinding mislukt"
+
+#: includes/log.php:431
+msgid "Recipient rejected"
+msgstr "Ontvanger geweigerd"
+
+#: includes/log.php:432
+msgid "Sender rejected"
+msgstr "Afzender geweigerd"
+
+#: includes/log.php:433
+msgid "Message rejected"
+msgstr "Bericht geweigerd"
+
+#: includes/log.php:434
+msgid "Send limit reached"
+msgstr "Verzendlimiet bereikt"
+
+#: includes/log.php:435
+msgid "Account not cleared for sending"
+msgstr "Account niet vrijgegeven voor verzenden"
+
+#: includes/log.php:436
+msgid "Queue could not process the message"
+msgstr "Wachtrij kon het bericht niet verwerken"
+
+#: includes/log.php:437
+msgid "Result unclear after an interruption"
+msgstr "Resultaat onduidelijk na een onderbreking"
+
+#: includes/log.php:438
+msgid "Too many waiting emails from this sender"
+msgstr "Te veel wachtende e-mails van deze afzender"
+
+#: includes/log.php:439
+msgid "Too large to wait for the send limit"
+msgstr "Te groot om op de verzendlimiet te wachten"
+
+#: includes/log.php:440
+msgid "Waited too long in the queue"
+msgstr "Te lang in de wachtrij gestaan"
+
+#: includes/log.php:441
+msgid "Not sent from a test copy"
+msgstr "Niet verzonden vanaf een testkopie"
+
+#: includes/log.php:442
+msgid "Recipient blocked"
+msgstr "Ontvanger geblokkeerd"
+
+#: includes/log.php:443
+msgid "Sending failed"
+msgstr "Verzenden mislukt"
+
+#: includes/oauth-flow.php:65
+msgid "This sign-in link is no longer valid. Start the connection again from the settings."
+msgstr "Deze inloglink is niet meer geldig. Start het koppelen opnieuw vanuit de instellingen."
+
+#: includes/oauth-flow.php:222
+msgid "The account is connected. Turn on sending and send a test email."
+msgstr "Het account is gekoppeld. Schakel verzenden in en verzend een test-e-mail."
+
+#: includes/oauth-flow.php:223
+msgid "The sign-in was cancelled, or the account may not allow this app. Start it again and agree to the access. In a company account an administrator may have to allow the app first."
+msgstr "De aanmelding is geannuleerd, of het account mag deze app niet toestaan. Begin opnieuw en ga akkoord met de toegang. Bij een bedrijfsaccount moet een beheerder de app mogelijk eerst toestaan."
+
+#: includes/oauth-flow.php:224
+msgid "The provider did not confirm the connection. Check client ID, client secret and the redirect address."
+msgstr "De provider heeft de koppeling niet bevestigd. Controleer client-ID, clientgeheim en het omleidingsadres."
+
+#: includes/overview.php:50 includes/remote-dashboard.php:154
+msgid "Emails are held back, possible test copy"
+msgstr "E-mails worden vastgehouden, mogelijk een testkopie"
+
+#. translators: 1: number of sent emails, 2: number of failed emails.
+#: includes/overview.php:54
+#, php-format
+msgid "last 7 days: %1$s sent, %2$s failed"
+msgstr "laatste 7 dagen: %1$s verzonden, %2$s mislukt"
+
+#: includes/overview.php:69
+msgid "Emails of the last 7 days"
+msgstr "E-mails van de laatste 7 dagen"
+
+#. translators: %s: number of emails.
+#: includes/overview.php:71
+#, php-format
+msgid "Sent: %s"
+msgstr "Verzonden: %s"
+
+#. translators: %s: number of emails.
+#: includes/overview.php:72
+#, php-format
+msgid "Failed: %s"
+msgstr "Mislukt: %s"
+
+#: includes/overview.php:75
+msgid "Open the email log"
+msgstr "Het e-maillogboek openen"
+
+#: includes/overview.php:77
+msgid "Show failed emails"
+msgstr "Mislukte e-mails tonen"
+
+#. translators: %d: number of days.
+#: includes/privacy.php:39
+#, php-format
+msgid "This website keeps a log of the emails it sends for up to %d days to find and fix delivery problems. Depending on the settings the log contains sender, recipients, subject, delivery status, message content and attachments. Name the purpose, legal basis, service providers and storage period in your privacy policy. Measuring opens and clicks is off by default and needs a separate, revocable consent."
+msgstr "Deze website houdt maximaal %d dagen een logboek bij van verzonden e-mails, om bezorgproblemen te vinden en op te lossen. Afhankelijk van de instellingen bevat het logboek afzender, ontvangers, onderwerp, bezorgstatus, berichtinhoud en bijlagen. Noem het doel, de rechtsgrond, de dienstverleners en de bewaartermijn in je privacybeleid. Het meten van opens en klikken staat standaard uit en vereist een aparte, herroepbare toestemming."
+
+#: includes/privacy.php:41
+msgid "The tools of WordPress for exporting and erasing personal data find a person by the sender and recipient addresses in this log. Addresses inside the stored message content are not searched. A request for the sender address of the website covers every logged email."
+msgstr "De hulpmiddelen van WordPress voor het exporteren en wissen van persoonsgegevens vinden een persoon via de afzender- en ontvangeradressen in dit logboek. Adressen in de opgeslagen berichtinhoud worden niet doorzocht. Een verzoek voor het afzenderadres van de website omvat elke gelogde e-mail."
+
+#: includes/privacy.php:42
+msgid "An address that a mail service reports as undeliverable is stored with the reason and date until somebody releases it."
+msgstr "Een adres dat een maildienst als onbestelbaar meldt, wordt met reden en datum bewaard totdat iemand het vrijgeeft."
+
+#: includes/privacy.php:130 includes/privacy.php:152
+msgid "Email address"
+msgstr "E-mailadres"
+
+#: includes/privacy.php:140 includes/privacy.php:141
+msgid "Not recorded"
+msgstr "Niet vastgelegd"
+
+#: includes/privacy.php:140
+msgid "Open signal"
+msgstr "Opensignaal"
+
+#: includes/privacy.php:140 includes/privacy.php:141
+msgid "Recorded"
+msgstr "Vastgelegd"
+
+#: includes/privacy.php:141
+msgid "Click signal"
+msgstr "Kliksignaal"
+
+#: includes/privacy.php:161
+msgid "Blocked address"
+msgstr "Geblokkeerd adres"
+
+#: includes/privacy.php:225
+msgid "Some queue or log entries could not be removed. Check emails that are being sent right now, the encryption key and the database."
+msgstr "Sommige wachtrij- of logboekitems konden niet worden verwijderd. Controleer e-mails die op dit moment worden verzonden, de encryptiesleutel en de database."
+
+#: includes/providers.php:58
+msgid "In your Brevo account, open “SMTP & API” and create a key on the tab “API keys”. The sender address must be a confirmed sender in Brevo."
+msgstr "Open in je Brevo-account “SMTP & API” en maak een sleutel aan op het tabblad “API keys”. Het afzenderadres moet een bevestigde afzender zijn in Brevo."
+
+#: includes/providers.php:63
+msgid "In your Mailgun account, open the settings of the sending domain and add a sending key under “Sending API keys”. Choose the region in which the domain was created."
+msgstr "Open in je Mailgun-account de instellingen van het verzenddomein en voeg onder “Sending API keys” een verzendsleutel toe. Kies de regio waarin het domein is aangemaakt."
+
+#: includes/providers.php:68
+msgid "In your SendGrid account, open “Settings”, “API Keys” and create a key with the permission “Mail Send”. Choose the European Union only for an EU subuser."
+msgstr "Open in je SendGrid-account “Settings”, “API Keys” en maak een sleutel aan met het recht “Mail Send”. Kies de Europese Unie alleen voor een EU-subgebruiker."
+
+#: includes/providers.php:73
+msgid "In your Postmark account, open the server and copy the Server API token from the tab “API Tokens”. The sender address must be a confirmed sender signature."
+msgstr "Open in je Postmark-account de server en kopieer het Server API token van het tabblad “API Tokens”. Het afzenderadres moet een bevestigde afzenderhandtekening (Sender Signature) zijn."
+
+#: includes/providers.php:78
+msgid "In your Mailjet account, open “Account settings”, “API keys”. Enter the API key and the secret key. The sender address must be a confirmed sender in Mailjet."
+msgstr "Open in je Mailjet-account “Account settings”, “API keys”. Vul de API-sleutel en de geheime sleutel in. Het afzenderadres moet een bevestigde afzender zijn in Mailjet."
+
+#: includes/providers.php:83
+msgid "In your SMTP2GO account, open “Sending”, “API Keys” and add a key. The sender address or its domain must be confirmed there. Choose the European Union to keep the data on servers in the EU."
+msgstr "Open in je SMTP2GO-account “Sending”, “API Keys” en voeg een sleutel toe. Het afzenderadres of het domein ervan moet daar zijn bevestigd. Kies de Europese Unie om de gegevens op servers in de EU te houden."
+
+#: includes/providers.php:88
+msgid "In your Resend account, open “API Keys” and create a key with sending access. The domain of the sender address must be confirmed in Resend."
+msgstr "Open in je Resend-account “API Keys” en maak een sleutel aan met verzendtoegang. Het domein van het afzenderadres moet in Resend zijn bevestigd."
+
+#: includes/providers.php:128
+msgid "The sending domain is not a valid domain name."
+msgstr "Het verzenddomein is geen geldige domeinnaam."
+
+#: includes/providers.php:130
+msgid "Enter the sending domain of the mail service."
+msgstr "Vul het verzenddomein van de e-maildienst in."
+
+#: includes/providers.php:133
+msgid "Enter the API key of the mail service."
+msgstr "Vul de API-sleutel van de e-maildienst in."
+
+#: includes/providers.php:136
+msgid "Enter the secret key of the mail service."
+msgstr "Vul de geheime sleutel van de e-maildienst in."
+
+#: includes/providers.php:149
+msgid "The access data of the mail service is not complete."
+msgstr "De toegangsgegevens van de e-maildienst zijn niet volledig."
+
+#: includes/providers.php:154
+msgid "An attachment could not be read."
+msgstr "Een bijlage kon niet worden gelezen."
+
+#: includes/providers.php:157
+msgid "The attachments are larger than 25 MB. Mail services do not take emails of that size."
+msgstr "De bijlagen zijn groter dan 25 MB. Maildiensten nemen e-mails van die grootte niet aan."
+
+#: includes/providers.php:160
+msgid "This mail service needs at least one recipient in the “To” field."
+msgstr "Deze e-maildienst heeft ten minste één ontvanger nodig in het veld “Aan”."
+
+#: includes/providers.php:172
+msgid "The email contains characters that could not be prepared for the mail service."
+msgstr "De e-mail bevat tekens die niet konden worden voorbereid voor de e-maildienst."
+
+#. translators: 1: name of a mail service, 2: answer of the service.
+#: includes/providers.php:211
+#, php-format
+msgid "%1$s did not accept the email: %2$s"
+msgstr "%1$s heeft de e-mail niet geaccepteerd: %2$s"
+
+#: includes/queue.php:85
+msgid "minute"
+msgstr "minuut"
+
+#: includes/queue.php:86
+msgid "hour"
+msgstr "uur"
+
+#: includes/queue.php:87
+msgid "day"
+msgstr "dag"
+
+#: includes/queue.php:88
+msgid "week"
+msgstr "week"
+
+#: includes/queue.php:89
+msgid "month"
+msgstr "maand"
+
+#: includes/queue.php:99
+msgid "Waiting"
+msgstr "Wachtend"
+
+#: includes/queue.php:100
+msgid "In progress"
+msgstr "Bezig"
+
+#: includes/queue.php:101
+msgid "Processed"
+msgstr "Verwerkt"
+
+#: includes/queue.php:103
+msgid "Result unclear"
+msgstr "Resultaat onduidelijk"
+
+#: includes/queue.php:104
+msgid "Waited too long"
+msgstr "Te lang gewacht"
+
+#: includes/queue.php:182
+msgid "The email is too large to wait in the queue, and the send limit is used up. It was not sent."
+msgstr "De e-mail is te groot om in de wachtrij te wachten en de verzendlimiet is bereikt. Hij is niet verzonden."
+
+#: includes/queue.php:183
+msgid "The message could not be added to the queue."
+msgstr "Het bericht kon niet aan de wachtrij worden toegevoegd."
+
+#. translators: 1: name of the plugin or theme, 2: number of emails.
+#: includes/queue.php:238
+#, php-format
+msgid "The queue already holds %2$d waiting emails from “%1$s”. More emails from there are refused until some are sent."
+msgstr "De wachtrij bevat al %2$d wachtende e-mails van “%1$s”. Meer e-mails daarvandaan worden geweigerd tot er een aantal is verzonden."
+
+#. translators: %d: number of emails.
+#: includes/queue.php:432
+#, php-format
+msgid "Queue: %d email waited too long and was not sent"
+msgid_plural "Queue: %d emails waited too long and were not sent"
+msgstr[0] "Wachtrij: %d e-mail heeft te lang gewacht en is niet verzonden"
+msgstr[1] "Wachtrij: %d e-mails hebben te lang gewacht en zijn niet verzonden"
+
+#: includes/queue.php:498
+msgid "Queue: result unclear after an interruption"
+msgstr "Wachtrij: resultaat onduidelijk na een onderbreking"
+
+#: includes/queue.php:565
+msgid "Queue: message could not be read"
+msgstr "Wachtrij: bericht kon niet worden gelezen"
+
+#: includes/remote-dashboard.php:146
+msgid "not checked yet"
+msgstr "nog niet gecontroleerd"
+
+#: includes/remote-dashboard.php:149
+msgid "Website not reachable"
+msgstr "Website niet bereikbaar"
+
+#: includes/remote-dashboard.php:150
+msgid "S-EDV Mail is not active there"
+msgstr "S-EDV Mail is daar niet actief"
+
+#: includes/remote-dashboard.php:151
+msgid "Not allowed there. Turn on “MainWP” in the options of S-EDV Mail on that website."
+msgstr "Daar niet toegestaan. Schakel ‘MainWP’ in bij de opties van S-EDV Mail op die website."
+
+#: includes/remote-dashboard.php:152
+msgid "The website refused the command"
+msgstr "De website heeft de opdracht geweigerd"
+
+#. translators: %s: number of notices.
+#: includes/remote-dashboard.php:156
+#, php-format
+msgid "Sending is on, %s notice"
+msgid_plural "Sending is on, %s notices"
+msgstr[0] "Verzenden staat aan, %s melding"
+msgstr[1] "Verzenden staat aan, %s meldingen"
+
+#: includes/remote-dashboard.php:159
+msgid "Test email accepted"
+msgstr "Testmail geaccepteerd"
+
+#: includes/remote-dashboard.php:159
+msgid "Test email failed"
+msgstr "Testmail mislukt"
+
+#. translators: 1: number of sent emails, 2: number of failed emails, 3: number of waiting emails.
+#: includes/remote-dashboard.php:164
+#, php-format
+msgid "%1$s sent, %2$s failed, %3$s waiting"
+msgstr "%1$s verzonden, %2$s mislukt, %3$s wachtend"
+
+#: includes/remote-dashboard.php:184
+msgid "working …"
+msgstr "bezig …"
+
+#: includes/remote-dashboard.php:185
+msgid "The request failed. Reload the page and try again."
+msgstr "Het verzoek is mislukt. Laad de pagina opnieuw en probeer het nog eens."
+
+#: includes/remote-dashboard.php:212
+msgid "Check state"
+msgstr "Status controleren"
+
+#: includes/remote-dashboard.php:213
+msgid "Send a test email to the administrator address of every selected website?"
+msgstr "Een testmail sturen naar het adres van de beheerder van elke geselecteerde website?"
+
+#: includes/remote-dashboard.php:214
+msgid "Replace the retention period and the WordPress notifications on every selected website with those of this website? With a shorter period, older log entries there are deleted at once."
+msgstr "De bewaartermijn en de notificaties van WordPress op elke geselecteerde website vervangen door die van deze website? Bij een kortere termijn worden oudere logitems daar meteen verwijderd."
+
+#: includes/remote-dashboard.php:214
+msgid "Transfer options"
+msgstr "Opties overdragen"
+
+#: includes/remote-dashboard.php:218
+msgid "State of the emails on your websites. Each website must allow this in its S-EDV Mail options. “Transfer options” hands out the retention period and the WordPress notifications set in the S-EDV Mail options of this website. Access data, recipients and email content are never transferred."
+msgstr "Status van de e-mails op je websites. Elke website moet dit toestaan in de S-EDV Mail-opties. ‘Opties overdragen’ verdeelt de bewaartermijn en de notificaties van WordPress uit de S-EDV Mail-opties van deze website. Toegangsgegevens, ontvangers en inhoud van e-mails worden nooit overgedragen."
+
+#: includes/remote-dashboard.php:227
+msgid "Select all websites"
+msgstr "Alle websites selecteren"
+
+#: includes/remote-dashboard.php:228
+msgid "Website"
+msgstr "Website"
+
+#: includes/remote-dashboard.php:229
+msgid "State"
+msgstr "Status"
+
+#: includes/remote-dashboard.php:230
+msgid "Last 7 days"
+msgstr "Laatste 7 dagen"
+
+#: includes/remote-dashboard.php:231
+msgid "Last accepted email"
+msgstr "Laatste geaccepteerde e-mail"
+
+#: includes/remote-dashboard.php:232
+msgid "Checked"
+msgstr "Gecontroleerd"
+
+#. translators: %s: address of the website.
+#: includes/reports.php:123
+#, php-format
+msgid "Website: %s"
+msgstr "Website: %s"
+
+#: includes/reports.php:125
+msgid "Emails of the last seven days"
+msgstr "E-mails van de afgelopen zeven dagen"
+
+#. translators: %d: number of emails.
+#: includes/reports.php:127
+#, php-format
+msgid "Accepted: %d"
+msgstr "Geaccepteerd: %d"
+
+#. translators: %d: number of emails.
+#: includes/reports.php:129
+#, php-format
+msgid "Failed: %d"
+msgstr "Mislukt: %d"
+
+#. translators: %d: number of emails.
+#: includes/reports.php:131
+#, php-format
+msgid "Delivery confirmed: %d"
+msgstr "Bezorging bevestigd: %d"
+
+#. translators: %d: number of emails.
+#: includes/reports.php:133
+#, php-format
+msgid "Undeliverable: %d"
+msgstr "Onbestelbaar: %d"
+
+#. translators: 1: measured emails, 2: emails with an open signal, 3: emails with a click signal.
+#: includes/reports.php:137
+#, php-format
+msgid "Measured: %1$d, opened: %2$d, clicked: %3$d"
+msgstr "Gemeten: %1$d, geopend: %2$d, geklikt: %3$d"
+
+#: includes/reports.php:139
+msgid "S-EDV Mail weekly report"
+msgstr "Weekrapport van S-EDV Mail"
+
+#: includes/settings.php:454
+msgid "The port must be a number between 1 and 65535."
+msgstr "De poort moet een getal tussen 1 en 65535 zijn."
+
+#. translators: %s: list of port numbers.
+#: includes/settings.php:456
+#, php-format
+msgid "This website accepts only these ports for mail servers: %s."
+msgstr "Deze website accepteert alleen deze poorten voor mailservers: %s."
+
+#: includes/settings.php:467
+msgid "S_EDV_MAIL_KEY in wp-config.php is not a valid key, so passwords and keys cannot be encrypted. Nothing was changed. Correct the key and try again."
+msgstr "S_EDV_MAIL_KEY in wp-config.php is geen geldige sleutel, waardoor wachtwoorden en sleutels niet kunnen worden versleuteld. Er is niets gewijzigd. Corrigeer de sleutel en probeer het opnieuw."
+
+#: includes/settings.php:539
+msgid "The sender address is not a valid email address."
+msgstr "Het afzenderadres is geen geldig e-mailadres."
+
+#. translators: %d: number of characters.
+#: includes/settings.php:548
+#, php-format
+msgid "The sender name can have at most %d characters."
+msgstr "De afzendernaam mag maximaal %d tekens hebben."
+
+#: includes/settings.php:590
+msgid "The settings are saved. Sending stays off until the account is connected."
+msgstr "De instellingen zijn opgeslagen. Verzenden blijft uit totdat het account is gekoppeld."
+
+#: includes/settings.php:592
+msgid "The settings are saved. Sending stays off until server, sender address and sign-in data are complete."
+msgstr "De instellingen zijn opgeslagen. Verzenden blijft uit totdat server, afzenderadres en inloggegevens volledig zijn."
+
+#: includes/settings.php:594
+msgid "The settings are saved. Sending stays off until the sender address and the access data of the mail service are complete."
+msgstr "De instellingen zijn opgeslagen. Verzenden blijft uit totdat het afzenderadres en de toegangsgegevens van de e-maildienst volledig zijn."
+
+#. translators: %s: address of the mail server.
+#: includes/settings.php:616
+#, php-format
+msgid "“%s” is a reserved address and cannot be a mail server."
+msgstr "“%s” is een gereserveerd adres en kan geen mailserver zijn."
+
+#: includes/settings.php:631
+msgid "Without encryption the sign-in data would travel in plain text. Choose STARTTLS or SSL/TLS, or turn off the sign-in for a local relay."
+msgstr "Zonder versleuteling zouden de inloggegevens als leesbare tekst worden verzonden. Kies STARTTLS of SSL/TLS, of schakel inloggen uit voor een lokale relay."
+
+#. translators: %s: list of host names.
+#: includes/settings.php:637
+#, php-format
+msgid "This sign-in method only works with the server %s."
+msgstr "Deze inlogmethode werkt alleen met de server %s."
+
+#: includes/settings.php:641
+msgid "The tenant must be a directory ID or one of common, organizations, consumers."
+msgstr "De tenant moet een directory-ID zijn of een van common, organizations, consumers."
+
+#: includes/settings.php:643
+msgid "Enter the tenant for the Microsoft account: the directory ID of the app, organizations for work accounts or consumers for Outlook.com accounts."
+msgstr "Vul de tenant voor het Microsoft-account in: de directory-ID van de app, organizations voor werkaccounts of consumers voor Outlook.com-accounts."
+
+#: includes/settings.php:666
+msgid "The SMTP server has changed. Enter the password again, so it is only sent to the server you entered it for."
+msgstr "De SMTP-server is gewijzigd. Vul het wachtwoord opnieuw in, zodat het alleen wordt verzonden naar de server waarvoor je het hebt ingevuld."
+
+#: includes/settings.php:705
+msgid "The address for the weekly report is not a valid email address."
+msgstr "Het adres voor het weekrapport is geen geldig e-mailadres."
+
+#. translators: %d: highest number.
+#: includes/settings.php:711
+#, php-format
+msgid "The send limit must be a whole number between 0 and %d. The previous value was kept."
+msgstr "De verzendlimiet moet een geheel getal tussen 0 en %d zijn. De vorige waarde is behouden."
+
+#: includes/settings.php:752
+msgid "Check server, port, encryption and sender address."
+msgstr "Controleer server, poort, versleuteling en afzenderadres."
+
+#: includes/settings.php:755
+msgid "Without encryption the sign-in data would travel in plain text. Choose STARTTLS or SSL/TLS, or leave the user name empty for a local relay."
+msgstr "Zonder versleuteling zouden de aanmeldgegevens als leesbare tekst worden verzonden. Kies STARTTLS of SSL/TLS, of laat de gebruikersnaam leeg voor een lokale relay."
+
+#: includes/shop.php:75
+msgid "Emails of this order"
+msgstr "E-mails van deze bestelling"
+
+#: includes/shop.php:95
+msgid "The email log has no entry for this order. Emails that still wait in the queue are not listed."
+msgstr "Het e-maillogboek heeft niets over deze bestelling. E-mails die nog in de wachtrij staan, staan er niet bij."
+
+#: includes/shop.php:102
+msgid "Recipient"
+msgstr "Ontvanger"
+
+#: includes/shop.php:120
+msgid "The order has no email address of the customer."
+msgstr "De bestelling heeft geen e-mailadres van de klant."
+
+#: includes/shop.php:124
+msgid "Send the order email to the customer again"
+msgstr "De bestelmail opnieuw naar de klant sturen"
+
+#: includes/shop.php:138
+msgid "You are not allowed to send this email."
+msgstr "Je mag deze e-mail niet verzenden."
+
+#: includes/site-copy.php:137
+msgid "This website is marked as a test copy. S-EDV Mail sends no emails from here, except password emails and test emails."
+msgstr "Deze website is gemarkeerd als testkopie. S-EDV Mail verstuurt hiervandaan geen e-mails, behalve wachtwoordmails en testmails."
+
+#. translators: 1: former address of the website, 2: current address.
+#: includes/site-copy.php:140
+#, php-format
+msgid "The address of this website has changed from %1$s to %2$s. Is this a test copy, or has the website moved? Until you answer, S-EDV Mail holds back all emails, except password emails and test emails. An email that waits longer than three days is not sent."
+msgstr "Het adres van deze website is veranderd van %1$s naar %2$s. Is dit een testkopie of is de website verhuisd? Totdat je antwoordt, houdt S-EDV Mail alle e-mails vast, behalve wachtwoordmails en testmails. Een e-mail die langer dan drie dagen wacht, wordt niet verzonden."
+
+#: includes/site-copy.php:171
+msgid "This is a test copy"
+msgstr "Dit is een testkopie"
+
+#: includes/site-copy.php:172
+msgid "The website has moved"
+msgstr "De website is verhuisd"
+
+#: includes/site-copy.php:172
+msgid "This is the live website"
+msgstr "Dit is de echte website"
+
+#: includes/takeover.php:52
+msgid "The data of the other mail plugin can no longer be read."
+msgstr "De gegevens van de andere mailplugin zijn niet meer leesbaar."
+
+#. translators: %s: name of a constant in wp-config.php.
+#: includes/takeover.php:58
+#, php-format
+msgid "%s in wp-config.php would replace data of this connection. Nothing was changed. Remove the constant first, then take over the connection."
+msgstr "%s in wp-config.php zou gegevens van deze verbinding vervangen. Er is niets gewijzigd. Verwijder eerst de constante en neem daarna de verbinding over."
+
+#: includes/testmail.php:23
+msgid "Enter the address that should receive the test email."
+msgstr "Vul het adres in dat de test-e-mail moet ontvangen."
+
+#: includes/testmail.php:24
+msgid "Enter only one address for the test email."
+msgstr "Vul maar één adres in voor de test-e-mail."
+
+#: includes/testmail.php:25
+msgid "Enter a valid recipient address for the test."
+msgstr "Vul een geldig ontvangeradres in voor de test."
+
+#: includes/testmail.php:29
+msgid "Save a complete connection and turn on sending before you send a test email."
+msgstr "Sla een volledige verbinding op en schakel verzenden in voordat je een test-e-mail verzendt."
+
+#: includes/testmail.php:61
+msgid "S-EDV Mail test email"
+msgstr "Test-e-mail van S-EDV Mail"
+
+#. translators: %s: address of the website.
+#: includes/testmail.php:63
+#, php-format
+msgid "This test email was sent by %s with S-EDV Mail. Sending works."
+msgstr "Deze test-e-mail is door %s verzonden met S-EDV Mail. Verzenden werkt."
+
+#: includes/testmail.php:71
+msgid "Another plugin took over or stopped the test email, so the main connection was not tested. Turn off that plugin and send the test again."
+msgstr "Een andere plugin heeft de test-e-mail overgenomen of tegengehouden, dus de hoofdverbinding is niet getest. Schakel die plugin uit en verstuur de test opnieuw."
+
+#. translators: %s: email address.
+#: includes/testmail.php:80
+#, php-format
+msgid "The test email for %s was accepted. Look into the inbox, and into the spam folder if it is missing."
+msgstr "De test-e-mail voor %s is geaccepteerd. Kijk in de inbox, en in de spammap als hij daar niet staat."
+
+#: includes/testmail.php:88
+msgid "The test email could not be sent through the main connection. The test does not switch to the backup connection, so that it shows whether the main connection works."
+msgstr "De testmail kon niet via de hoofdverbinding worden verzonden. De test schakelt niet over op de reserveverbinding, zodat hij laat zien of de hoofdverbinding werkt."
+
+#: includes/testmail.php:89
+msgid "The test email could not be sent."
+msgstr "De test-e-mail kon niet worden verzonden."
+
+#: includes/transfer.php:55
+msgid "The passphrase for the settings file is too long. Choose a shorter one."
+msgstr "De wachtwoordzin voor het instellingenbestand is te lang. Kies een kortere."
+
+#. translators: %d: number of characters.
+#: includes/transfer.php:60
+#, php-format
+msgid "The passphrase for the settings file needs at least %d characters."
+msgstr "De wachtwoordzin voor het instellingenbestand heeft minimaal %d tekens nodig."
+
+#: includes/transfer.php:135
+msgid "The saved passwords and keys cannot be read with the current key. No settings file was created."
+msgstr "De opgeslagen wachtwoorden en sleutels kunnen met de huidige sleutel niet worden gelezen. Er is geen instellingenbestand gemaakt."
+
+#: includes/transfer.php:239
+msgid "The settings file does not contain the password of the main connection. Enter it in the Setup tab."
+msgstr "Het instellingenbestand bevat het wachtwoord van de hoofdverbinding niet. Vul het in op het tabblad Configuratie."
+
+#: includes/transfer.php:283
+msgid "The connection for alert emails was not taken over, because it is missing on this website. Alerts use the main connection."
+msgstr "De verbinding voor waarschuwingsmails is niet overgenomen, omdat die op deze website ontbreekt. Waarschuwingen gebruiken de hoofdverbinding."
+
+#: includes/transfer.php:286
+msgid "The backup connection was not taken over, because it is missing on this website. Choose one in the Connections tab."
+msgstr "De reserveverbinding is niet overgenomen, omdat die op deze website ontbreekt. Kies er een op het tabblad Verbindingen."
+
+#: includes/transport.php:172
+msgid "The sending method is not completely set up."
+msgstr "De verzendmethode is niet volledig ingesteld."
+
+#: includes/transport.php:176
+msgid "The recipient is blocked, because a mail service has reported the address as undeliverable. The email was not sent."
+msgstr "De ontvanger is geblokkeerd, omdat een maildienst het adres als onbestelbaar heeft gemeld. De e-mail is niet verzonden."
+
+#. Description of the plugin in the plugin list.
+msgid "Professional SMTP, email logging and delivery monitoring for WordPress, with mail services, backup connection, queue, alerts and plain help when something fails. Free, no Pro version."
+msgstr "Professionele SMTP, e-maillogboek en bewaking van de aflevering voor WordPress, met e-maildiensten, reserveverbinding, wachtrij, waarschuwingen en duidelijke hulp als er iets misgaat. Gratis, zonder Pro-versie."
