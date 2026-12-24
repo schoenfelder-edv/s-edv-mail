@@ -31,6 +31,12 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/Y6G7WC_lVZU"><img src=".github/assets/video-en.png" alt="Watch the introduction video of Mail by Schönfelder EDV on YouTube, 1:20 minutes" width="80%"></a>
+  <br>
+  <sub>Introduction on YouTube · <a href="https://youtu.be/Y6G7WC_lVZU">English</a> · <a href="https://youtu.be/qjhsiepb2rM">Deutsch</a></sub>
+</p>
+
 ## A look inside
 
 <table>
@@ -139,7 +145,7 @@ English, German (also formal), French, Spanish, Italian and Dutch are included.
 
 ## Installation
 
-1. Download `s-edv-mail.zip` from the [latest release](https://github.com/schoenfelder-edv/s-edv-mail/releases/latest).
+1. Download [`s-edv-mail.zip`](https://github.com/schoenfelder-edv/s-edv-mail/releases/latest/download/s-edv-mail.zip). The link always leads to the latest version.
 2. In WordPress, open Plugins, Add New Plugin, Upload Plugin, choose the zip and activate the plugin.
 3. Open S-EDV Mail in the menu and follow the numbered steps: sending method, sender, test email.
 
@@ -249,7 +255,7 @@ The code is free software under GPL-2.0-or-later, see [LICENSE](LICENSE). You ma
 
 ### Graphics outside the plugin
 
-The graphics in `.github/assets/` and `.wordpress-org/` (banners, icons, feature tiles, screenshots and showcase images) are not part of the plugin and not covered by the GPL. © Schönfelder EDV, all rights reserved.
+The graphics in `.github/assets/` and `.wordpress-org/` (banners, icons, feature tiles, screenshots, showcase images and video previews) are not part of the plugin and not covered by the GPL. © Schönfelder EDV, all rights reserved.
 
 Brevo, Mailgun, SendGrid, Postmark, Mailjet, SMTP2GO, Resend, Google, Microsoft, Slack, Discord, Telegram, Twilio, WP Mail SMTP, FluentSMTP, Post SMTP, Easy WP SMTP, WooCommerce and MainWP are names of their owners. This project is not affiliated with them.
 

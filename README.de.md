@@ -32,6 +32,12 @@ Die englische [README.md](README.md) ist die maßgebliche Fassung. Diese Seite f
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/qjhsiepb2rM"><img src=".github/assets/video-de.png" alt="Vorstellungsvideo von Mail by Schönfelder EDV auf YouTube ansehen, 1:20 Minuten" width="80%"></a>
+  <br>
+  <sub>Vorstellung auf YouTube · <a href="https://youtu.be/Y6G7WC_lVZU">English</a> · <a href="https://youtu.be/qjhsiepb2rM">Deutsch</a></sub>
+</p>
+
 ## Ein Blick hinein
 
 <table>
@@ -125,7 +131,7 @@ Englisch, Deutsch (auch in der Sie-Form), Französisch, Spanisch, Italienisch un
 
 ## Installation
 
-1. `s-edv-mail.zip` aus dem [aktuellen Release](https://github.com/schoenfelder-edv/s-edv-mail/releases/latest) laden.
+1. [`s-edv-mail.zip`](https://github.com/schoenfelder-edv/s-edv-mail/releases/latest/download/s-edv-mail.zip) laden. Der Link führt immer zur neuesten Version.
 2. In WordPress unter Plugins, Plugin hinzufügen, Plugin hochladen die Zip-Datei wählen und das Plugin aktivieren.
 3. S-EDV Mail im Menü öffnen und den nummerierten Schritten folgen: Versandart, Absender, Test-E-Mail.
 
@@ -170,7 +176,7 @@ Jede Version wird vor der Veröffentlichung geprüft: mit Testläufen in unserem
 - Fehlerberichte, Übersetzungen und Pull Requests sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) und den [Verhaltenskodex](CODE_OF_CONDUCT.md). Änderungen stehen im [CHANGELOG.md](CHANGELOG.md).
 - Lizenz: Der Code ist freie Software unter GPL-2.0-or-later, siehe [LICENSE](LICENSE).
 - Name und Logo: „Mail by Schönfelder EDV“, „S-EDV Mail“ und das Logo sind Kennzeichen von Schönfelder EDV. Die GPL gilt für den Code und gibt kein Recht, sie zu nutzen. Eine Abspaltung oder geänderte Fassung braucht einen eigenen Namen und ein eigenes Logo und darf nicht so wirken, als käme sie von diesem Projekt.
-- Grafiken außerhalb des Plugins: Die Grafiken in `.github/assets/` und `.wordpress-org/` (Banner, Symbole, Funktionskacheln, Screenshots und Schaufensterbilder) gehören nicht zum Plugin und stehen nicht unter der GPL. © Schönfelder EDV, alle Rechte vorbehalten.
+- Grafiken außerhalb des Plugins: Die Grafiken in `.github/assets/` und `.wordpress-org/` (Banner, Symbole, Funktionskacheln, Screenshots, Schaufensterbilder und Videovorschauen) gehören nicht zum Plugin und stehen nicht unter der GPL. © Schönfelder EDV, alle Rechte vorbehalten.
 
 Brevo, Mailgun, SendGrid, Postmark, Mailjet, SMTP2GO, Resend, Google, Microsoft, Slack, Discord, Telegram, Twilio, WP Mail SMTP, FluentSMTP, Post SMTP, Easy WP SMTP, WooCommerce und MainWP sind Namen ihrer Inhaber. Dieses Projekt ist nicht mit ihnen verbunden.
 
