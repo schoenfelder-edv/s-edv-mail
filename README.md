@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
-    <img src=".github/assets/hero.png" alt="Mail by Schönfelder EDV. Reliable delivery. Complete control. Professional SMTP, email logging and delivery monitoring for WordPress. Free, no Pro version." width="100%">
-  </picture>
+  <img src=".github/assets/hero.svg" alt="Mail by Schönfelder EDV. Reliable delivery. Complete control. Professional SMTP, email logging and delivery monitoring for WordPress. Free, no Pro version." width="100%">
 </p>
 
 <p align="center">
