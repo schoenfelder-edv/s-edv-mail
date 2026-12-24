@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://schoenfelder-edv.de/"><strong>Website</strong></a> ·
+  <a href="https://schoenfelder-edv.de/s-edv-mail/"><strong>Website</strong></a> ·
   <a href="#funktionen"><strong>Funktionen</strong></a> ·
   <a href="#ein-blick-hinein"><strong>Ein Blick hinein</strong></a> ·
   <a href="#installation"><strong>Installation</strong></a> ·
