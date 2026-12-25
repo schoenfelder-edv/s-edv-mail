@@ -4,7 +4,7 @@ Tags: smtp, email, email log, email delivery, mail queue
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,7 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
 * Take over the connection of WP Mail SMTP, FluentSMTP, Post SMTP or Easy WP SMTP with one click, including the password where it can be read
 * Check of the DNS entries SPF and DMARC of your sender domain, and of DKIM for known providers, explained in plain words
 * No SMTP access yet? A guide leads you to a mail service step by step
+* A help panel next to the settings explains every topic and links to a short video tutorial, in German or in English
 
 = Sending =
 
@@ -48,27 +49,27 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
 
 * Additional connections and a backup connection that takes over when sending fails before the email was handed over, for example when the server cannot be reached, refuses the sign-in or rejects the sender. SMTP servers and mail services can be combined
 * Routing rules: send by subject, content, sending plugin, sender, recipient or recipient domain through a chosen connection
-* Queue that sends in the background, and a send limit per minute, hour, day, week or month. Emails above the limit wait for the next period. Emails of WordPress go first, then those of shops, and all other senders take turns, so one busy form cannot hold back the rest. Comment notices and notices about new registrations wait with the other senders
+* Queue that sends in the background, and a send limit per minute, hour, day, week or month. Emails above the limit wait encrypted for a later period, also when the queue is off. Periods are fixed and follow UTC. Emails of WordPress go first, then those of shops, and all other senders take turns, so one busy form cannot hold back the rest. Comment notices and notices about new registrations wait with the other senders
 * Alerts for failed emails by email, Slack, Microsoft Teams, Discord, Telegram, webhook or SMS (Twilio)
 * Site Health check and a weekly report by email
-* Test copies stay quiet: when the address of the website changes, emails are held back until you say whether it is a test copy or a move. Password emails still go out
-* Addresses that a mail service reports as undeliverable get no more emails until you release them, except password emails and test emails (needs the delivery feedback)
+* Test copies stay quiet: when the address of the website changes, emails are held back until you say whether it is a test copy or a move. Password emails still go out. On a website marked as a test copy only test emails and password resets for administrators do
+* Addresses that do not exist according to a mail service get no more emails until you release them, except password emails and test emails (needs the delivery feedback)
 * Export and import of all settings as one file that is encrypted with your own passphrase
 
 = Email log =
 
-* Log with time, recipients, subject and result for every email
+* Log with time, addresses including Cc, Bcc and reply addresses, subject, result, sending plugin, connection and, with WooCommerce, the order number for every email. These details are not encrypted. Of attachments only the number is kept there
 * Optional archive of content and attachments, stored encrypted
 * View, print, send again, forward, download as EML file, export as CSV
 * Automatic deletion after 7 to 365 days. The deletion runs with the maintenance task of WordPress and again when you shorten the period
-* Delivery feedback (delivered, delayed, bounced) from your mail service through a REST endpoint
+* Delivery feedback (delivered, delayed, undeliverable) from your mail service through a REST endpoint
 * Reports with emails per day, failures and delivery feedback
 * Dashboard box with the emails of the last seven days
 
 = WooCommerce and MainWP =
 
-* WooCommerce: every order shows its emails with their state, and a button sends the order email to the customer again
-* MainWP: see the state of all websites, send test emails and hand out the retention period and the WordPress notifications. Off by default, every website has to allow it. Access data, recipients and content are never transferred
+* WooCommerce: every order shows its emails with their state, and a button names the matching email and sends it to the customer again. Emails that still wait are shown too
+* MainWP: see the state of all websites, send test emails and hand out the retention period and the WordPress notifications. Off by default, every website has to allow it. If a shorter period would delete waiting emails, their number has to be confirmed for each website. Access data, recipients and content are never transferred
 
 = Privacy and security =
 
@@ -76,7 +77,7 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
 * The password and the API key can also be set in wp-config.php
 * A saved password is only sent to the server it was entered for. If you change the server, you enter it again
 * Emails of WordPress with reset links, confirmation links or sign-in data are never archived and never queued. They are recognised by the WordPress function that sends them. Other plugins can mark their own emails with the filter `s_edv_mail_sensitive_mail`. An email of another plugin that only carries such a link in its text is not archived either, but it waits in the queue like any other email, so text from a visitor cannot get around the send limit
-* Connected to the personal data export and erasure tools of WordPress
+* Connected to the personal data export and erasure tools of WordPress. An erasure clears the log details of every email to this person for all of its recipients, and a waiting email is then not sent to anyone. Addresses inside the subject or the text are not searched
 * Measuring opens and clicks is off by default and only works for emails that another plugin has marked after the recipient gave consent
 * The plugin does not contact any server of the developer and does not collect usage data
 
@@ -110,6 +111,10 @@ The source code is on GitHub: https://github.com/schoenfelder-edv/s-edv-mail
 The plugin connects to the services below. Each connection only exists if you set it up yourself in the settings.
 
 The guide for people without SMTP access links to the websites of Brevo, Mailjet, SMTP2GO and Resend. Nothing is loaded from there until you open a link.
+
+The help panels link to video tutorials on YouTube, a service of Google. Nothing is loaded from there until you open a link. All tutorials: https://www.youtube.com/playlist?list=PLdgkwAfJHDe8 (English), https://www.youtube.com/playlist?list=PLG3Moi9g_bB8 (German)
+Terms of service: https://www.youtube.com/t/terms
+Privacy policy: https://policies.google.com/privacy
 
 The check of the DNS entries asks the name server that your web server uses anyway for the public entries of your sender domain, of your mail server and of the names in the SPF entry. No other service is involved.
 
@@ -165,7 +170,7 @@ Privacy policy: https://privacy.microsoft.com/privacystatement
 
 = Slack, Microsoft Teams and Discord (optional) =
 
-If you enter the webhook address of a channel, the plugin sends a short alert text to this address when emails fail, when the backup connection was used or when a mail service reports a bounce. The text contains the address of your website, the number of events and the numbers of the log entries. It contains no recipients, no subjects and no email content.
+If you enter the webhook address of a channel, the plugin sends a short alert text to this address when emails fail, when the backup connection was used or when a mail service reports a bounce. The text contains the address of your website, the number of events by category, the numbers of the log entries and a link to the log. It contains no recipients, no subjects and no email content.
 Slack: https://slack.com/terms-of-service and https://slack.com/privacy-policy
 Microsoft Teams: https://www.microsoft.com/servicesagreement and https://privacy.microsoft.com/privacystatement
 Discord: https://discord.com/terms and https://discord.com/privacy
@@ -178,7 +183,7 @@ Privacy policy: https://telegram.org/privacy
 
 = Twilio (optional) =
 
-If you enter a Twilio account, the plugin sends the same short alert text as an SMS through `api.twilio.com`, together with your account SID, auth token and both phone numbers.
+If you enter a Twilio account, the plugin sends the same short alert text without the link as an SMS through `api.twilio.com`, together with your account SID, auth token and both phone numbers.
 Terms of service: https://www.twilio.com/legal/tos
 Privacy policy: https://www.twilio.com/legal/privacy
 
@@ -228,15 +233,15 @@ Saved passwords, API keys and archived content can no longer be read. The plugin
 
 = How do I move the settings to another website? =
 
-Under Options you can download a settings file and import it on another website. The file is encrypted with a passphrase you choose and contains the settings of all screens, including passwords, keys and webhook addresses. Passwords and keys from `wp-config.php`, a connected Google or Microsoft account and the email log are not part of it. A shorter storage time from the file deletes older log entries at once. The import replaces the settings of the website and leaves sending off, so you can send a test email first. On websites where administrators do not control the code (a network with site administrators, or locked file changes) the file contains no passwords, keys or webhook addresses.
+Under Options you can download a settings file and import it on another website. The file is encrypted with a passphrase you choose and contains the setup, connections, routing, alert channels and options, including the passwords, keys and webhook addresses saved in the plugin. Not part of it: passwords and keys from `wp-config.php`, a connected Google or Microsoft account, whether sending is on, the MainWP permission, the token for delivery feedback, blocked addresses, the test copy mark, the queue and the email log. A file with an invalid part is refused as a whole. A shorter storage time from the file deletes older log entries at once, waiting emails only after you have confirmed their number. The import replaces the settings of the website and leaves sending through the plugin off. Until you turn it on, WordPress sends its emails on its own. On websites where administrators do not control the code (a network with site administrators, or locked file changes) the file contains no passwords, keys or webhook addresses.
 
 = Does the queue need anything special? =
 
-The queue, the send limit and the alerts run with the WordPress cron. On websites with few visitors a system cron that calls `wp-cron.php` every minute is recommended.
+The queue, the send limit and the alerts run with the WordPress cron. On websites with few visitors a system cron that calls `wp-cron.php` every minute is recommended. The emails go out in groups, so with many waiting emails, a busy server or a used up send limit it takes longer than a minute.
 
 = How long does an email wait in the queue? =
 
-Three days at most. One plugin or theme can have up to 500 emails waiting at the same time, more are refused and reported in the log. Behind a send limit it may wait until the next period has begun, so with a limit per month up to 34 days. After that it is not sent late: the log reports that it waited too long. When the mail server cannot be reached, an email from the queue is tried again after 1, 5, 15, 30 and 60 minutes. If the last attempt fails too, it counts as failed. An email also stops waiting when it reaches the deletion date of the log. Emails with reset links, confirmation links and sign-in data never wait and are not counted against the send limit.
+Three days at most. One plugin or theme can have up to 500 emails of the same priority waiting at the same time, more are refused and reported in the log. Behind a send limit it may wait until the next period has begun, so with a limit per month up to 34 days. After that it is not sent late: the log reports that it waited too long. When the mail server cannot be reached, or refuses only for now and has certainly not taken the email for anybody, or when the sign-in service of Google or Microsoft does not answer, an email from the queue is tried again after 1, 5, 15, 30 and 60 minutes, or later if a mail service asks for a longer pause. When it is unclear whether the email was taken, it is not repeated, so nobody gets it twice. If the last attempt fails too, it counts as failed. An email also stops waiting when it reaches the deletion date of the log. The plugin warns if the storage time is shorter than the longest wait. Emails with reset links, confirmation links and sign-in data never wait and are not counted against the send limit.
 
 = Why are only some ports accepted? =
 
@@ -248,17 +253,17 @@ Only one plugin should send the emails. Mail by Schönfelder EDV shows a notice 
 
 = Does the plugin measure opens and clicks? =
 
-Only if you turn it on and only for emails that another plugin has marked for measuring after the recipient gave consent. Without such an integration nothing is measured.
+Only if you turn it on and only for emails that another plugin has marked for measuring after the recipient gave consent. Without such an integration nothing is measured. An open signal does not prove that somebody read the email: mail programs can load images on their own or block them.
 
 The other plugin adds the header `X-S-EDV-Mail-Analytics: yes` to its email and confirms the consent through the filter `s_edv_mail_tracking_consent`. The header is removed before the email leaves. Only an HTML email with exactly one recipient, Cc and Bcc included, on a website with HTTPS is measured. Clicks are only counted for links the filter `s_edv_mail_tracking_link_allowed` clears: HTTPS addresses of your own website without parameters.
 
 = I come from another SMTP plugin. Do I have to enter everything again? =
 
-No. If WP Mail SMTP, FluentSMTP, Post SMTP or Easy WP SMTP has an SMTP connection on this website, the setup offers to take it over. You see server, port and sender first. After that, send a test email and deactivate the other plugin. A sign-in with a Google or Microsoft account and the keys of mail services are not taken over.
+No. If WP Mail SMTP, FluentSMTP, Post SMTP or Easy WP SMTP has an SMTP connection on this website, the setup offers to take it over. You see server, port and sender first. After that, deactivate the other plugin and send a test email. A sign-in with a Google or Microsoft account and the keys of mail services are not taken over.
 
 = Why does my copied website send no emails? =
 
-A copy knows your real customers. When the address of the website has changed, Mail by Schönfelder EDV holds emails back and asks whether this is a test copy or whether the website has moved. Answer soon: an email waits for three days, longer with a send limit. After a move the waiting emails go out, on a test copy nothing is sent except password emails and test emails.
+A copy knows your real customers. When the address of the website has changed, Mail by Schönfelder EDV holds emails back and asks whether this is a test copy or whether the website has moved. Answer soon: an email waits for three days, or one period longer if a send limit is set. After a move the waiting emails go out. If you mark the website as a test copy, they are deleted without being sent. The plugin then stops all emails sent through `wp_mail()`, also while sending is off, except test emails and password resets for administrators. Plugins that send on a way of their own are not covered. Set a fixed address if your wp-config.php takes WP_HOME from the name a visitor asks for. Otherwise calls under a foreign name can delay the queue.
 
 = What happens to my data when I delete the plugin? =
 
@@ -270,7 +275,7 @@ Google only allows sending through SMTP with a permission that covers the whole 
 
 = In which order are routing rules applied? =
 
-From top to bottom, the first rule that fits wins. Rules by subject or content also fit text that visitors type into a form, so put rules by sending plugin, recipient or domain above them. An email that a rule sends through the backup connection has no further fallback.
+From top to bottom, the first rule that fits wins. Rules by subject or content also fit text that visitors type into a form, so put rules by sending plugin, recipient or domain above them. An email that a rule sends through the backup connection has no further fallback. If the connection of this rule cannot be used, only the chosen backup connection takes over.
 
 = Is there a size limit for the queue and the archive? =
 
@@ -289,10 +294,30 @@ Yes. An email can wait in the queue or be archived with up to 256 KB of text and
 
 == Changelog ==
 
+= 1.0.1 =
+* New: every help panel links to a short video tutorial, in German or in English.
+* Improved: port and encryption are chosen together, another port stays possible.
+* Improved: the check of the DNS entries only judges what it can read for certain.
+* Improved: a shorter storage time asks before it deletes waiting emails, also through MainWP and with an import.
+* Improved: a settings file is imported completely or not at all.
+* Improved: the order screen of WooCommerce shows waiting emails, names the email and asks before a second one goes out.
+* Improved: alerts link to the entry, name the categories and are not repeated when their result is unclear.
+* Improved: a marked test copy also stops emails while sending is off.
+* Improved: a waiting email is tried again when the mail server refuses it only for now and has not taken it.
+* Improved: attachment names, one-time codes and secret links no longer stand in the log unencrypted.
+* Fixed: an email that never left the website no longer counts against the send limit.
+* Fixed: an unclear handover is shown as unclear and never sent through the backup connection.
+* Fixed: late delivery feedback no longer blocks an address again after its release.
+* Fixed: the order screen of WooCommerce shows direct recipients only, no Cc and Bcc.
+* Fixed: in a network an email no longer ends up in the queue of a website on which the plugin is not active.
+
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Clearer results in the log, the queue and the reports, safer backup connection and DNS check, and a video tutorial in every help panel.
 
 = 1.0.0 =
 First release.

@@ -19,11 +19,17 @@ final class OAuthFlow
     private const STATE = 's_edv_mail_oauth_';
     private const CACHE = 's_edv_mail_token';
     private const REFUSED = 's_edv_mail_token_refused';
+    private const OUTAGE = 'outage ';
     private const LIFETIME = 10 * MINUTE_IN_SECONDS;
     private const SCOPES = [
         'google' => 'https://mail.google.com/',
         'microsoft' => 'offline_access https://outlook.office.com/SMTP.Send',
     ];
+
+    /**
+     * True if the provider could not be reached or was busy when it was last asked.
+     */
+    private static bool $outage = false;
 
     /**
      * Registers the address to which Google or Microsoft returns after the sign-in.
@@ -241,16 +247,20 @@ final class OAuthFlow
      */
     public static function forget(): void
     {
+        if (Transfer::rehearsing()) {
+            return;
+        }
         delete_transient(self::CACHE);
         delete_transient(self::REFUSED);
     }
 
     /**
      * Returns a valid access token or an empty string. Without a cached one the provider is asked, and the new token and a
-     * renewed refresh token are stored. After a refusal the provider is not asked again for a minute.
+     * renewed refresh token are stored. After a refusal or an outage the provider is not asked again for a minute.
      */
     public static function access_token(array $config): string
     {
+        self::$outage = false;
         $account = self::fingerprint($config);
         $cache = get_transient(self::CACHE);
         $cached = is_array($cache) && hash_equals($account, (string) ($cache['account'] ?? '')) ? Vault::unlock((string) ($cache['token'] ?? '')) : '';
@@ -258,7 +268,9 @@ final class OAuthFlow
             return $cached;
         }
         // After a refusal the provider is not asked again for every single email.
-        if (get_transient(self::REFUSED) === $account) {
+        $refused = get_transient(self::REFUSED);
+        if ($refused === $account || $refused === self::OUTAGE . $account) {
+            self::$outage = $refused !== $account;
             return '';
         }
         $params = ['grant_type' => 'refresh_token', 'refresh_token' => $config['refresh_token']];
@@ -268,13 +280,24 @@ final class OAuthFlow
         $data = self::request($config, $params);
         $token = self::remember($config, $data);
         if ($token === '') {
-            set_transient(self::REFUSED, $account, MINUTE_IN_SECONDS);
+            set_transient(self::REFUSED, (self::$outage ? self::OUTAGE : '') . $account, MINUTE_IN_SECONDS);
         }
         $renewed = $data['refresh_token'] ?? '';
         if ($token !== '' && is_string($renewed) && $renewed !== '' && $renewed !== $config['refresh_token']) {
             self::renew($config, $renewed);
         }
         return $token;
+    }
+
+    /**
+     * True if the last sign-in failed only because the provider could not be reached or was busy. Asking clears the answer, so
+     * it counts for one attempt.
+     */
+    public static function outage(): bool
+    {
+        $outage = self::$outage;
+        self::$outage = false;
+        return $outage;
     }
 
     /**
@@ -328,7 +351,9 @@ final class OAuthFlow
             'redirection' => 0,
             'limit_response_size' => 32768,
         ]);
-        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
+        $status = is_wp_error($response) ? 0 : (int) wp_remote_retrieve_response_code($response);
+        self::$outage = $status === 0 || $status === 429 || $status >= 500;
+        if ($status !== 200) {
             return [];
         }
         $data = json_decode(wp_remote_retrieve_body($response), true);

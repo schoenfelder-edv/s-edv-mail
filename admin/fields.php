@@ -146,7 +146,8 @@ final class Fields
     }
 
     /**
-     * Prints a table row with a selection list. $options holds the labels by value.
+     * Prints a table row with a selection list. $options holds the labels by value, $args may set the CSS classes, help
+     * topic and description.
      */
     public static function select(string $name, string $label, array $options, $selected, array $args = []): void
     {
@@ -155,7 +156,7 @@ final class Fields
         <tr class="<?php echo esc_attr($args['row'] ?? ''); ?>">
             <th scope="row"><label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label><?php self::help($args); ?></th>
             <td>
-                <?php self::options($name, $options, $selected, $id, '', '', $args); ?>
+                <?php self::options($name, $options, $selected, $id, '', $args['class'] ?? '', $args); ?>
                 <?php self::description($args['description'] ?? '', $id); ?>
             </td>
         </tr>
@@ -186,7 +187,7 @@ final class Fields
         <tr class="<?php echo esc_attr($args['row'] ?? ''); ?>">
             <th scope="row"><?php echo esc_html($label); ?></th>
             <td>
-                <label><input type="checkbox" name="<?php echo esc_attr($name); ?>" value="1" <?php checked($checked); ?><?php self::described($id, $args); ?>> <?php echo esc_html($text); ?></label>
+                <label><input type="checkbox" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($args['value'] ?? '1'); ?>" <?php checked($checked); ?><?php self::described($id, $args); ?>> <?php echo esc_html($text); ?></label>
                 <?php self::description($args['description'] ?? '', $id); ?>
             </td>
         </tr>
@@ -223,6 +224,29 @@ final class Fields
             <td><p class="<?php echo esc_attr($class !== '' ? $class : 's-edv-mail-note'); ?>"><?php echo esc_html($text); ?></p></td>
         </tr>
         <?php
+    }
+
+    /**
+     * Prints the choice between the two usual pairs of port and encryption and another port. The script shows the fields
+     * for port and encryption only for another port and fills them in for a pair. Only these two fields are saved.
+     * $name is the common beginning of the field names, $description stands below the port.
+     */
+    public static function port(string $name, $port, string $encryption, string $row = '', string $description = ''): void
+    {
+        $pairs = [
+            '587-tls' => __('587 with STARTTLS (most providers)', 's-edv-mail'),
+            '465-ssl' => __('465 with SSL/TLS', 's-edv-mail'),
+        ];
+        $pair = $port . '-' . $encryption;
+        self::select($name . '[pair]', __('Port and encryption', 's-edv-mail'), $pairs + ['' => __('Other port', 's-edv-mail')], isset($pairs[$pair]) ? $pair : '', [
+            'row' => $row . ' hide-if-no-js',
+            'class' => 's-edv-mail-pair',
+            'help' => 'encryption',
+            'description' => __('With STARTTLS and SSL/TLS the certificate of the server is always verified.', 's-edv-mail'),
+        ]);
+        $row .= ' s-edv-mail-other-port';
+        self::text($name . '[port]', __('Port', 's-edv-mail'), $port, ['row' => $row, 'type' => 'number', 'class' => 'small-text', 'min' => 1, 'max' => 65535, 'description' => $description]);
+        self::select($name . '[encryption]', __('Encryption', 's-edv-mail'), self::encryption_options(), $encryption, ['row' => $row]);
     }
 
     /**

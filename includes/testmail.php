@@ -84,9 +84,11 @@ final class TestMail
         $help = Guidance::explain($failure, $problem);
         return [
             'sent' => false,
-            'message' => Settings::get()['backup'] !== ''
-                ? __('The test email could not be sent through the main connection. The test does not switch to the backup connection, so that it shows whether the main connection works.', 's-edv-mail')
-                : __('The test email could not be sent.', 's-edv-mail'),
+            'message' => match (true) {
+                $failure === 'uncertain' => __('It is unclear whether the test email was sent. Look into the inbox and the spam folder before you send another test.', 's-edv-mail'),
+                Settings::get()['backup'] !== '' => __('The test email could not be sent through the main connection. The test does not switch to the backup connection, so that it shows whether the main connection works.', 's-edv-mail'),
+                default => __('The test email could not be sent.', 's-edv-mail'),
+            },
             'help' => $help + [
                 'trail' => $help['stage'] !== '' ? Guidance::trail(($problem['mailer'] ?? '') !== '' ? $problem['mailer'] : $used, $help['stage']) : [],
                 'technical' => Guidance::technical($problem),

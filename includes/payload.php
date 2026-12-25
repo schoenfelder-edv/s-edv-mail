@@ -65,6 +65,7 @@ final class Payload
         $entry = self::$in_flight[self::transfer($mail)] ?? [];
         return [
             'source' => (string) ($entry['source'] ?? ''), 'former' => (array) ($entry['former'] ?? []),
+            'raised' => (array) ($entry['raised'] ?? []),
             'direct' => !empty($entry['direct']), 'test' => !empty($entry['test']),
         ];
     }
@@ -72,16 +73,17 @@ final class Payload
     /**
      * Builds a storable copy of the wp_mail() arguments including the attachment files.
      * The origin is stored with it, because the later send starts inside this plugin. Files that are missing or
-     * not readable are left out. Returns null if the text is too large or the files are too many or too large.
+     * not readable are left out and noted in missing. Returns null if the text is too large or the files are too many or too large.
      */
-    public static function capture(array $mail, string $source = '', array $former = []): ?array
+    public static function capture(array $mail, array $message = []): ?array
     {
-        $message = (string) ($mail['message'] ?? '');
-        if (strlen($message) > self::MAX_BODY) {
+        $text = (string) ($mail['message'] ?? '');
+        if (strlen($text) > self::MAX_BODY) {
             return null;
         }
         $files = array_intersect_key(self::$in_flight[self::transfer($mail)] ?? [], ['attachments' => [], 'embeds' => []])
             + ['attachments' => [], 'embeds' => []];
+        $missing = false;
         $remaining = self::MAX_FILES;
         foreach (array_keys($files) as $group) {
             foreach (self::paths($mail[$group] ?? []) as $label => $path) {
@@ -96,6 +98,7 @@ final class Payload
                 $path = (string) $file['path'];
                 // WordPress also sends an email without a file that does not exist.
                 if (!self::readable_file($path)) {
+                    $missing = true;
                     continue;
                 }
                 if (count($files[$group]) >= self::MAX_FILE_COUNT) {
@@ -119,7 +122,7 @@ final class Payload
         $copy = [
             'to' => $mail['to'] ?? [],
             'subject' => (string) ($mail['subject'] ?? ''),
-            'message' => $message,
+            'message' => $text,
             'headers' => self::resolve($mail)['headers'],
         ];
         // Text in another character set is kept byte by byte, the stored copy itself only takes UTF-8.
@@ -130,7 +133,7 @@ final class Payload
         if (!$readable) {
             $copy = ['encoded' => true] + map_deep($copy, static fn($value) => is_string($value) ? base64_encode($value) : $value);
         }
-        return $copy + ['source' => $source, 'former' => $former] + $files;
+        return $copy + ['source' => (string) ($message['source'] ?? ''), 'former' => $message['former'] ?? [], 'raised' => $message['raised'] ?? [], 'missing' => $missing] + $files;
     }
 
     /**
@@ -170,7 +173,8 @@ final class Payload
     /**
      * Reads sender and content type the way wp_mail() does, while the filters of the sending plugin are still active.
      * A plugin often sets them only for its own call, so they have to be written into the headers of a stored email.
-     * Returns the headers, whether the email is HTML, and its sender as one line if it is not the standard one.
+     * Returns the headers, whether the email is HTML, its sender as one line if it is not the standard one, its character set
+     * and whether it is a finished text of several parts.
      */
     public static function resolve(array $mail): array
     {
@@ -205,6 +209,7 @@ final class Payload
         }
 
         $html = false;
+        $final = ['', $charset];
         // A finished multipart text names its boundary in the header and stays as it is.
         if (!$boundary) {
             $given = [$type !== '' ? $type : 'text/plain', $charset !== '' ? $charset : (string) get_bloginfo('charset')];
@@ -223,7 +228,7 @@ final class Payload
                 $headers = self::replace_line($headers, 'Content-Type', $final[0] . '; charset=' . Settings::clean_line($final[1]));
             }
         }
-        return ['headers' => $headers, 'html' => $html, 'from' => $sender !== '' ? $sender : $from];
+        return ['headers' => $headers, 'html' => $html, 'from' => $sender !== '' ? $sender : $from, 'charset' => $final[1], 'boundary' => $boundary];
     }
 
     /**
@@ -431,6 +436,8 @@ final class Payload
             'embeds' => $mail['embeds'] ?? [],
             'source' => (string) ($mail['source'] ?? ''),
             'former' => (array) ($mail['former'] ?? []),
+            'raised' => (array) ($mail['raised'] ?? []),
+            'missing' => !empty($mail['missing']),
             'direct' => $direct,
             'test' => $test,
         ];
@@ -507,6 +514,9 @@ final class Payload
                 continue;
             }
             self::add_files($mailer, $files);
+            if ($mailer instanceof Mailer) {
+                $mailer->s_edv_mail_incomplete = $files['missing'];
+            }
         }
     }
 

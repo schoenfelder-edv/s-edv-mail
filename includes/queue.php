@@ -34,7 +34,8 @@ final class Queue
     ];
 
     /**
-     * Minutes until the next attempt when the mail server could not be reached. After the last one the email counts as failed.
+     * Minutes until the next attempt when the mail server could not be reached or refused only for now. After the last one
+     * the email counts as failed.
      */
     private const PAUSES = [1, 5, 15, 30, 60];
 
@@ -45,6 +46,17 @@ final class Queue
      */
     private static bool $repeatable = false;
     private static bool $postponed = false;
+
+    /**
+     * The connections that email waits for, the pause until its next attempt in seconds, the time until which it may wait,
+     * whether a server that could be reached put it off, whether nobody has taken it, and whether its result is unclear.
+     */
+    private static string $waits_for = '';
+    private static int $pause = 0;
+    private static int $latest = 0;
+    private static bool $put_off = false;
+    private static bool $unsent = false;
+    private static bool $unclear = false;
 
     /**
      * State of the current run: connections that could not be reached, its end and the time kept free for a slow server.
@@ -125,11 +137,14 @@ final class Queue
             priority tinyint(3) unsigned NOT NULL DEFAULT 0,
             attempts tinyint(3) unsigned NOT NULL DEFAULT 0,
             next_try datetime DEFAULT NULL,
+            connection varchar(255) NOT NULL DEFAULT '',
+            order_id bigint(20) unsigned NOT NULL DEFAULT 0,
             payload longtext NOT NULL,
             PRIMARY KEY  (id),
             KEY state_id (state,id),
             KEY state_priority (state,priority,id),
             KEY state_source (state,source),
+            KEY order_id (order_id),
             KEY created_at (created_at)
         ) $charset;");
         dbDelta("CREATE TABLE $rate (
@@ -144,6 +159,7 @@ final class Queue
      */
     public static function intercept(array $mail, array $message, bool $direct)
     {
+        self::$bucket = 0;
         if ($direct) {
             return null;
         }
@@ -207,7 +223,7 @@ final class Queue
      */
     private static function store(array $mail, array $message, string $source, int $priority): string
     {
-        $snapshot = Payload::capture($mail, (string) $message['source'], (array) ($message['former'] ?? []));
+        $snapshot = Payload::capture($mail, $message);
         if (!$snapshot) {
             return 's_edv_mail_limit';
         }
@@ -218,7 +234,7 @@ final class Queue
         if (self::waiting_from($source, $priority) >= self::source_limit()) {
             return 's_edv_mail_queue_full';
         }
-        if (!self::insert($payload, $source, $priority)) {
+        if (!self::insert($payload, $source, $priority, Shop::order($mail))) {
             update_option(self::STORAGE_ERROR, true, false);
             return 's_edv_mail_queue';
         }
@@ -295,7 +311,7 @@ final class Queue
     /**
      * Adds an encrypted email to the queue. Returns false if the database refuses it.
      */
-    private static function insert(string $payload, string $source, int $priority): bool
+    private static function insert(string $payload, string $source, int $priority, int $order): bool
     {
         global $wpdb;
         $previous = $wpdb->suppress_errors(true);
@@ -304,8 +320,8 @@ final class Queue
             // queued_at is the moment the waiting began.
             return $wpdb->insert(self::table(), [
                 'created_at' => Log::origin(), 'queued_at' => gmdate('Y-m-d H:i:s'), 'state' => 'queued',
-                'source' => $source, 'priority' => $priority, 'payload' => $payload,
-            ], ['%s', '%s', '%s', '%s', '%d', '%s']) !== false;
+                'source' => $source, 'priority' => $priority, 'order_id' => $order, 'payload' => $payload,
+            ], ['%s', '%s', '%s', '%s', '%d', '%d', '%s']) !== false;
         } finally {
             $wpdb->suppress_errors($previous);
         }
@@ -343,9 +359,75 @@ final class Queue
     }
 
     /**
-     * Called when sending failed. True if the email came from the queue and the mail server could not be reached.
-     * Nothing was handed over then, so the email waits for another attempt instead of being reported as failed.
-     * With a backup connection it is enough that one of the two servers could not be reached.
+     * Time window in which the email that intercept() just let through was counted, 0 if it was not counted.
+     */
+    public static function bucket(): int
+    {
+        return self::$bucket;
+    }
+
+    /**
+     * Gives the place of a failed email back to the send limit, unless the server may have received it.
+     */
+    public static function settle(Mailer $mailer, string $failure): void
+    {
+        $unsent = self::untaken(self::attempts($mailer, $failure));
+        if ($mailer->s_edv_mail_queued) {
+            // For an email of the queue send_batch() knows the time window and gives the place back itself.
+            self::$unsent = $unsent;
+            self::$unclear = $failure === 'uncertain';
+        } elseif ($unsent) {
+            self::give_back($mailer->s_edv_mail_bucket);
+        }
+        $mailer->s_edv_mail_bucket = 0;
+    }
+
+    /**
+     * Notes that an email of the queue was refused by this plugin before it reached the mailer.
+     */
+    public static function refused_unsent(): void
+    {
+        self::$unsent = true;
+    }
+
+    /**
+     * Takes one send out of a time window. The count never falls below zero.
+     */
+    private static function give_back(int $bucket): void
+    {
+        global $wpdb;
+        if ($bucket > 0) {
+            $wpdb->query($wpdb->prepare('UPDATE %i SET hits = hits - 1 WHERE bucket = %d AND hits > 0', self::rate_table(), $bucket));
+        }
+    }
+
+    /**
+     * What went wrong on each way the email has taken, the last one first.
+     */
+    private static function attempts(Mailer $mailer, string $failure): array
+    {
+        $last = ['failure' => $failure] + $mailer->s_edv_mail_problem;
+        return $mailer->s_edv_mail_fallback_used ? [$last, $mailer->s_edv_mail_first_problem] : [$last];
+    }
+
+    /**
+     * True if it is certain for every attempt that no recipient gets the email. The mail function of the web server does not
+     * tell whether it took the email.
+     */
+    private static function untaken(array $attempts): bool
+    {
+        foreach ($attempts as $problem) {
+            if (!empty($problem['uncertain']) || !empty($problem['partial']) || ($problem['mailer'] ?? '') === Settings::WEBSERVER) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Called when sending failed. True if the email came from the queue, no server has taken it for anybody and at least one
+     * could not be reached or refused it only for now. The email then waits for another attempt instead of being reported as
+     * failed. In all other cases it is not repeated, so nobody gets it twice. An email that would wait too long is reported now.
      */
     public static function postpone(Mailer $mailer, string $failure): bool
     {
@@ -353,9 +435,18 @@ final class Queue
         if (!self::$repeatable || !$mailer->s_edv_mail_queued) {
             return false;
         }
-        $last = ['failure' => $failure] + $mailer->s_edv_mail_problem;
-        $attempts = $mailer->s_edv_mail_fallback_used ? [$last, $mailer->s_edv_mail_first_problem] : [$last];
-        self::$postponed = array_filter($attempts, [self::class, 'unreached']) !== [] && empty($last['uncertain']) && empty($last['partial']);
+        $attempts = self::attempts($mailer, $failure);
+        $away = array_filter($attempts, [self::class, 'unreached']);
+        $put_off = array_filter(array_diff_key($attempts, $away), static fn(array $problem): bool => !empty($problem['temporary']));
+        if ($away === [] && $put_off === []) {
+            return false;
+        }
+        self::$put_off = $put_off !== [];
+        // No way is asked again before the time a mail service has named, so its pause also holds for the other way.
+        self::$pause = max([self::$pause, ...array_column($attempts, 'retry_after')]);
+        self::$postponed = self::untaken($attempts) && time() + self::$pause < self::$latest
+            && (count($mailer->s_edv_mail_recipients()) > 1 || !self::unknown_address($attempts[0]));
+        self::$waits_for = implode(',', array_unique(array_filter([$mailer->s_edv_mail_connection, $mailer->s_edv_mail_first_problem['connection'] ?? ''])));
         return self::$postponed;
     }
 
@@ -366,6 +457,23 @@ final class Queue
     {
         return ($problem['failure'] ?? '') === 'connection' && (int) ($problem['code'] ?? 0) < 500
             && ($problem['reason'] ?? '') !== 'private' && empty($problem['uncertain']) && empty($problem['partial']);
+    }
+
+    /**
+     * True if a server said clearly and for good that the recipient address does not exist. No other server can deliver to it
+     * either. A 550 alone is not enough, it can also mean a block or a refused relay. A mail service says it in its own words.
+     */
+    public static function unknown_address(array $problem): bool
+    {
+        $code = (int) ($problem['code'] ?? 0);
+        $status = (int) ($problem['status'] ?? 0);
+        if (($problem['failure'] ?? '') !== 'recipient' || (($code < 500 || $code > 599) && ($status < 400 || $status > 499))) {
+            return false;
+        }
+        $extended = (string) ($problem['extended'] ?? '');
+        return $extended !== ''
+            ? in_array($extended, ['5.1.1', '5.1.2', '5.1.3', '5.1.10'], true)
+            : preg_match('/user unknown|unknown user|no such (?:user|mailbox|recipient)|(?:user|mailbox) not found|does not exist/i', (string) (($problem['detail'] ?? '') ?: ($problem['message'] ?? ''))) === 1;
     }
 
     /**
@@ -389,32 +497,100 @@ final class Queue
     }
 
     /**
-     * Lets emails that wait for another attempt go out with the next run. Called when the connection was changed.
+     * Lets emails that wait for one of these connections go out with the next run. Called when its access data was changed.
      */
-    public static function retry_now(): void
+    public static function retry_now(array $connections): void
     {
         global $wpdb;
-        $wpdb->query($wpdb->prepare("UPDATE %i SET attempts = 0, next_try = NULL WHERE state = 'queued' AND attempts > 0", self::table()));
+        foreach (Transfer::rehearsing() ? [] : $connections as $connection) {
+            $wpdb->query($wpdb->prepare(
+                "UPDATE %i SET attempts = 0, next_try = NULL WHERE state = 'queued' AND attempts > 0 AND FIND_IN_SET(%s, connection) > 0",
+                self::table(), $connection
+            ));
+        }
     }
 
     /**
      * Longest time an email may wait. An email is not sent days late, for example after the maintenance
      * task stood still. Behind a send limit it may wait until the next time window has begun.
      */
-    private static function longest_wait(): int
+    private static function longest_wait(array $settings): int
     {
-        $settings = Settings::get();
         return self::MAX_AGE + ((int) $settings['rate'] > 0 ? self::WINDOWS[$settings['rate_period']] ?? HOUR_IN_SECONDS : 0);
     }
 
     /**
-     * Lets the waiting time of all waiting emails begin again. Called when the send limit changes, so an
-     * email that waited for the old time window is judged by the new setting from now on.
+     * Stores settings with another send limit and keeps the end of the waiting time of all waiting emails where it was. So a
+     * change neither revives an email that waited too long nor lets the others wait longer.
      */
-    public static function restart_wait(): void
+    public static function keep_deadline(array $before, array $after, callable $store): void
+    {
+        $shift = self::longest_wait($before) - self::longest_wait($after);
+        // The maintenance task may run in between. In this order it never sees an email as expired too early.
+        if ($shift > 0) {
+            self::shift_wait($shift);
+        }
+        $store();
+        if ($shift < 0) {
+            self::shift_wait($shift);
+        }
+    }
+
+    /**
+     * Moves the start of the waiting time of all unfinished emails by this many seconds.
+     */
+    private static function shift_wait(int $seconds): void
+    {
+        if (Transfer::rehearsing()) {
+            return;
+        }
+        global $wpdb;
+        $wpdb->query($wpdb->prepare("UPDATE %i SET queued_at = DATE_ADD(queued_at, INTERVAL %d SECOND) WHERE state IN ('queued', 'sending')", self::table(), $seconds));
+    }
+
+    /**
+     * Number of emails that may still be sent now but would be deleted unsent with a retention period of $days. -1 if the
+     * database gives no answer.
+     */
+    public static function lost_with(int $days): int
     {
         global $wpdb;
-        $wpdb->query($wpdb->prepare("UPDATE %i SET queued_at = %s WHERE state = 'queued'", self::table(), gmdate('Y-m-d H:i:s')));
+        if ($days >= Settings::retention()) {
+            return 0;
+        }
+        $count = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE state = 'queued' AND created_at <= %s AND created_at > %s AND queued_at > %s",
+            self::table(), gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS), Log::cutoff(), self::overdue()
+        ));
+        return $count === null ? -1 : (int) $count;
+    }
+
+    /**
+     * Names the number of waiting emails a shorter retention period would delete.
+     */
+    public static function lost_text(int $lost): string
+    {
+        /* translators: %s: number of emails. */
+        $text = _n('With the shorter storage time %s waiting email is deleted without being sent.', 'With the shorter storage time %s waiting emails are deleted without being sent.', $lost, 's-edv-mail');
+        return sprintf($text, number_format_i18n($lost));
+    }
+
+    /**
+     * Warning that waiting emails can reach their deletion date before the send limit lets them out, or an empty string.
+     */
+    public static function retention_warning(): string
+    {
+        $settings = Settings::get();
+        $days = Settings::retention();
+        $longest = self::longest_wait($settings);
+        if ((int) $settings['rate'] <= 0 || $longest <= $days * DAY_IN_SECONDS) {
+            return '';
+        }
+        return sprintf(
+            /* translators: 1: number of days an email can wait, 2: number of days until deletion. */
+            __('With this send limit an email can wait up to %1$d days, but it is deleted after %2$d days. An email that has not been sent by then is dropped and reported in the email log. Choose a longer storage time or a shorter period for the send limit.', 's-edv-mail'),
+            (int) ceil($longest / DAY_IN_SECONDS), $days
+        );
     }
 
     /**
@@ -425,6 +601,7 @@ final class Queue
     {
         global $wpdb;
         $table = self::table();
+        self::close_interrupted();
         // An email past the retention period gets no entry of its own any more. The log then only names the number.
         $expired = self::close('queued', 'expired', self::overdue(), Log::cutoff(), 'queue_expired');
         if ($expired > 0) {
@@ -432,7 +609,7 @@ final class Queue
             $subject = _n('Queue: %d email waited too long and was not sent', 'Queue: %d emails waited too long and were not sent', $expired, 's-edv-mail');
             Log::record(['subject' => sprintf($subject, $expired)], 'queue_expired');
         }
-        $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE created_at <= %s', $table, Log::cutoff()));
+        $wpdb->query($wpdb->prepare("DELETE FROM %i WHERE created_at <= %s AND state <> 'sending'", $table, Log::cutoff()));
         $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE bucket < %d', self::rate_table(), (time() - 32 * DAY_IN_SECONDS) * 10));
     }
 
@@ -441,7 +618,18 @@ final class Queue
      */
     public static function drop(): void
     {
-        self::close('queued', 'expired', gmdate('Y-m-d H:i:s'), Log::cutoff(), 'copy');
+        // The start of the waiting time can lie in the future after a change of the send limit.
+        self::close('queued', 'expired', '9999-12-31 23:59:59', Log::cutoff(), 'copy');
+    }
+
+    /**
+     * Reports emails whose sending was interrupted. They may have arrived, so they are not sent again.
+     */
+    private static function close_interrupted(): void
+    {
+        if (self::close('sending', 'uncertain', gmdate('Y-m-d H:i:s', time() - 15 * MINUTE_IN_SECONDS), '1970-01-01 00:00:00', 'queue_uncertain') > 0) {
+            Log::record(['subject' => __('Queue: result unclear after an interruption', 's-edv-mail')], 'queue_uncertain');
+        }
     }
 
     /**
@@ -449,7 +637,7 @@ final class Queue
      */
     private static function overdue(): string
     {
-        return gmdate('Y-m-d H:i:s', time() - self::longest_wait());
+        return gmdate('Y-m-d H:i:s', time() - self::longest_wait(Settings::get()));
     }
 
     /**
@@ -471,7 +659,7 @@ final class Queue
                 // Read one at a time, because an email with attachments can take several megabytes.
                 $payload = (string) $wpdb->get_var($wpdb->prepare('SELECT payload FROM %i WHERE id = %d', self::table(), $last));
                 // Two runs at the same time must not report an email twice.
-                if ($wpdb->update(self::table(), ['state' => $end, 'payload' => ''], ['id' => $last, 'state' => $state]) !== 1) {
+                if ($wpdb->update(self::table(), ['state' => $end, 'payload' => '', 'order_id' => 0], ['id' => $last, 'state' => $state]) !== 1) {
                     continue;
                 }
                 $mail = Vault::open($payload);
@@ -480,7 +668,7 @@ final class Queue
                     Log::record([
                         'to' => $mail['to'] ?? [], 'subject' => $mail['subject'] ?? '', 'headers' => $mail['headers'] ?? [],
                         'attachments' => array_column(array_merge($mail['attachments'] ?? [], $mail['embeds'] ?? []), 'name'),
-                    ], $failure, null, ['sensitive' => true, 'source' => $row['source'], 'former' => $mail['former'] ?? []]);
+                    ], $failure, null, ['sensitive' => true, 'source' => $row['source'], 'former' => $mail['former'] ?? [], 'raised' => $mail['raised'] ?? []]);
                     return true;
                 });
                 $unreported += $reported ? 0 : 1;
@@ -494,9 +682,7 @@ final class Queue
      */
     public static function run(): void
     {
-        if (self::close('sending', 'uncertain', gmdate('Y-m-d H:i:s', time() - 15 * MINUTE_IN_SECONDS), '1970-01-01 00:00:00', 'queue_uncertain') > 0) {
-            Log::record(['subject' => __('Queue: result unclear after an interruption', 's-edv-mail')], 'queue_uncertain');
-        }
+        self::close_interrupted();
         if (!Transport::active() || SiteCopy::held()) {
             return;
         }
@@ -512,7 +698,8 @@ final class Queue
     }
 
     /**
-     * Sends the given waiting emails. Returns false when nothing was left to send or the time or the send limit is used up.
+     * Sends the given waiting emails. Returns false when nothing was left to send, when the time or the send limit is used up
+     * or when a server refused an email. So a wrong password does not run through the whole queue at once.
      */
     private static function send_batch(array $ids): bool
     {
@@ -520,13 +707,16 @@ final class Queue
         $table = self::table();
         $settings = Settings::get();
         $worked = false;
+        $refused = false;
         foreach ($ids as $id) {
             if (microtime(true) >= self::$deadline) {
                 return false;
             }
+            $now = gmdate('Y-m-d H:i:s');
+            // Another run may have tried the email since this batch was picked. Its new pause counts here as well.
             if ($wpdb->query($wpdb->prepare(
-                "UPDATE %i SET state = 'sending', claimed_at = %s WHERE id = %d AND state = 'queued'",
-                $table, gmdate('Y-m-d H:i:s'), $id
+                "UPDATE %i SET state = 'sending', claimed_at = %s WHERE id = %d AND state = 'queued' AND (next_try IS NULL OR next_try <= %s)",
+                $table, $now, $id, $now
             )) !== 1) {
                 continue;
             }
@@ -535,38 +725,49 @@ final class Queue
                 $wpdb->update($table, ['state' => 'queued', 'claimed_at' => null], ['id' => $id, 'state' => 'sending']);
                 return false;
             }
+            $bucket = self::$bucket;
             $worked = true;
             $row = $wpdb->get_row($wpdb->prepare(
-                "SELECT payload, created_at, attempts FROM %i WHERE id = %d AND state = 'sending'",
+                "SELECT payload, created_at, queued_at, attempts FROM %i WHERE id = %d AND state = 'sending'",
                 $table, $id
             ), ARRAY_A);
             $payload = $row ? Vault::open($row['payload']) : null;
             if ($payload) {
                 $attempts = (int) $row['attempts'];
                 self::$repeatable = isset(self::PAUSES[$attempts]);
+                self::$pause = (self::PAUSES[$attempts] ?? 0) * MINUTE_IN_SECONDS;
+                self::$latest = min(strtotime($row['queued_at'] . ' UTC') + self::longest_wait($settings), strtotime($row['created_at'] . ' UTC') + Settings::retention() * DAY_IN_SECONDS);
                 self::$postponed = false;
-                $bucket = self::$bucket;
+                self::$unsent = false;
+                self::$unclear = false;
+                self::$put_off = false;
                 try {
                     $sent = Log::with_origin($row['created_at'], static fn(): bool => Payload::send($payload, true));
                 } finally {
                     self::$repeatable = false;
                 }
+                if (!$sent && (self::$postponed || self::$unsent)) {
+                    self::give_back($bucket);
+                }
                 if (!$sent && self::$postponed) {
                     $wpdb->update($table, [
                         'state' => 'queued', 'attempts' => $attempts + 1,
-                        'next_try' => gmdate('Y-m-d H:i:s', time() + self::PAUSES[$attempts] * MINUTE_IN_SECONDS),
+                        'next_try' => gmdate('Y-m-d H:i:s', time() + self::$pause),
+                        'connection' => self::$waits_for,
                     ], ['id' => $id, 'state' => 'sending']);
-                    // The provider has not received anything, so the attempt does not count against the send limit.
-                    $wpdb->query($wpdb->prepare('UPDATE %i SET hits = hits - 1 WHERE bucket = %d AND hits > 0', self::rate_table(), $bucket));
+                    $refused = $refused || self::$put_off;
                     continue;
                 }
+                $refused = $refused || (!$sent && self::$unsent);
+                $state = $sent ? 'sent' : (self::$unclear ? 'uncertain' : 'failed');
             } else {
-                $sent = false;
+                $state = 'failed';
+                self::give_back($bucket);
                 Log::record(['subject' => __('Queue: message could not be read', 's-edv-mail')], 'queue_error');
             }
-            $wpdb->update($table, ['state' => $sent ? 'sent' : 'failed', 'payload' => ''], ['id' => $id, 'state' => 'sending']);
+            $wpdb->update($table, ['state' => $state, 'payload' => '', 'order_id' => 0], ['id' => $id, 'state' => 'sending']);
         }
-        return $worked;
+        return $worked && !$refused;
     }
 
     /**
@@ -646,7 +847,7 @@ final class Queue
     }
 
     /**
-     * Number of emails within the retention period that wait for another attempt because the mail server could not be reached.
+     * Number of emails within the retention period that wait for another attempt.
      */
     public static function postponed(): int
     {
@@ -655,6 +856,26 @@ final class Queue
             "SELECT COUNT(*) FROM %i WHERE state = 'queued' AND attempts > 0 AND created_at > %s",
             self::table(), Log::cutoff()
         ));
+    }
+
+    /**
+     * Emails about an order that are not sent yet, with id, time, state, masked subject and recipients. The two texts
+     * are empty where the content cannot be read.
+     */
+    public static function of_order(int $order): array
+    {
+        global $wpdb;
+        $rows = (array) $wpdb->get_results($wpdb->prepare(
+            "SELECT id, created_at, state FROM %i WHERE order_id = %d AND state IN ('queued', 'sending') AND created_at > %s ORDER BY id DESC",
+            self::table(), $order, Log::cutoff()
+        ), ARRAY_A);
+        foreach ($rows as $index => $row) {
+            // Read one at a time, because an email with attachments can take several megabytes.
+            $mail = Vault::open((string) $wpdb->get_var($wpdb->prepare('SELECT payload FROM %i WHERE id = %d', self::table(), $row['id'])));
+            $mail = $mail === null ? [] : Payload::decode($mail);
+            $rows[$index] += ['subject' => Settings::mask((string) ($mail['subject'] ?? '')), 'recipients' => implode(', ', array_diff(Log::addresses($mail['to'] ?? []), Log::addresses($mail['raised'] ?? [])))];
+        }
+        return $rows;
     }
 
     /**

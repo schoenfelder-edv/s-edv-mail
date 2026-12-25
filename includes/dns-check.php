@@ -14,7 +14,7 @@ defined('ABSPATH') || exit;
  */
 final class DnsCheck
 {
-    private const RESULT = 's_edv_mail_dns';
+    private const RESULT = 's_edv_mail_dns_result';
     private const MAX_PARTS = 7;
 
     /**
@@ -44,6 +44,32 @@ final class DnsCheck
         'smtp.gmail.com' => ['google'],
         'smtp-relay.gmail.com' => ['google'],
     ];
+
+    /**
+     * Names of the SPF entries that providers ask their customers to include, by SMTP server. These providers send
+     * through other servers than the one that takes the emails, so its address alone proves nothing.
+     */
+    private const SPF_NAMES = [
+        'smtp.gmail.com' => '_spf.google.com',
+        'smtp-relay.gmail.com' => '_spf.google.com',
+        'smtp.office365.com' => 'spf.protection.outlook.com',
+        'smtp.fastmail.com' => 'spf.messagingengine.com',
+        'smtp.mail.me.com' => 'icloud.com',
+        'smtp.ionos.de' => '_spf-eu.ionos.com',
+        'smtp.mailbox.org' => 'mailbox.org',
+        'smtp.strato.de' => '_spf.strato.com',
+    ];
+
+    /**
+     * SMTP servers of services that put their own domain into the technical sender address, as they do over their API.
+     */
+    private const OWN_SENDER = '/^(?:smtp-relay\.brevo\.com|in-v3\.mailjet\.com|smtp\.resend\.com|smtp\.sendgrid\.net|smtp(?:\.eu)?\.mailgun\.org|smtp\.postmarkapp\.com|mail\.smtp2go\.com|email-smtp\.[a-z0-9-]+\.amazonaws\.com)$/D';
+
+    /**
+     * Domains of mailbox providers. Their users cannot change the DNS entries.
+     */
+    private const FREEMAIL = ['gmail.com', 'googlemail.com', 'gmx.de', 'gmx.net', 'gmx.at', 'gmx.ch', 'gmx.com', 'web.de', 'outlook.com', 'outlook.de',
+        'hotmail.com', 'hotmail.de', 'live.com', 'live.de', 'msn.com', 'yahoo.com', 'yahoo.de', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 't-online.de', 'freenet.de'];
 
     /**
      * Adds the check to Site Health. It runs in the background there, because a name server can answer slowly.
@@ -132,9 +158,9 @@ final class DnsCheck
 
     /**
      * Runs the check for the current sender address and keeps its result. Returns an empty list if the domain
-     * cannot be checked. Each row has a name, a state (good, bad, open), a text and the entries it is about. If the name
-     * server did not answer, the last row also has the key unanswered. DKIM is left out where the name of its entry is not
-     * known, because nothing could be said about it.
+     * cannot be checked. Each row has a name, a state, a text and the entries it is about. The state is good, bad, found
+     * for an entry that is there but could not be judged, or open if the name server did not answer. That row is the last
+     * one and also has the key unanswered. What is missing but may be right that way is left out, it would only confuse.
      */
     public static function run(): array
     {
@@ -152,8 +178,14 @@ final class DnsCheck
             $result = self::$check($domain);
             if ($result === null) {
                 // Every further question to a name server that does not answer would only cost more time.
-                $rows[] = ['name' => $name, 'state' => 'open', 'text' => __('The name server did not answer. Try again later.', 's-edv-mail'), 'unanswered' => true];
+                $rows[] = ['name' => $name, 'state' => 'open', 'text' => __('The DNS lookup got no answer, so nothing can be said about this entry. Try again later. If this stays the same, your hosting company may have turned off DNS lookups.', 's-edv-mail'), 'unanswered' => true];
                 break;
+            }
+            if ($result !== [] && $result[0] !== 'good' && in_array($domain, self::FREEMAIL, true)) {
+                $result = isset($result[2]) ? ['found', __('This domain belongs to a mailbox provider, which manages its DNS entries itself. There is nothing for you to change here. Emails from this address should go out through that provider.', 's-edv-mail'), $result[2]] : [];
+            }
+            if ($result === []) {
+                continue;
             }
             // These entries are plain ASCII. The database refuses text that is no valid UTF-8, and the whole result with it.
             $entries = preg_replace('/[^\x20-\x7E]/', '?', $result[2] ?? []);
@@ -190,14 +222,31 @@ final class DnsCheck
     }
 
     /**
-     * True if an SPF entry allows every address of the mail server. False also means that this could not be found out.
+     * True if an SPF entry allows every server. Only the first part with “all” counts, receivers skip what follows it.
+     */
+    private static function spf_open(string $entry): bool
+    {
+        return preg_match('/ ([+?~-]?)all(?: |$)/i', $entry, $all) === 1 && in_array($all[1], ['', '+'], true);
+    }
+
+    /**
+     * True if an SPF entry allows the servers a known provider names for sending, or for any other server all its addresses.
+     * False also means that this could not be found out.
      */
     private static function spf_allows(string $entry, string $domain, string $host): bool
     {
-        $addresses = self::addresses($host);
         $lookups = 0;
-        $ranges = $addresses === [] ? null : self::spf_ranges($entry, $domain, $lookups);
+        $ranges = self::spf_ranges($entry, $domain, $lookups);
         if ($ranges === null) {
+            return false;
+        }
+        if (isset(self::SPF_NAMES[$host])) {
+            $lookups = 0;
+            $needed = self::spf_part('include', self::SPF_NAMES[$host], $lookups) ?? [];
+            return $needed !== [] && array_diff($needed, $ranges) === [];
+        }
+        $addresses = self::addresses($host);
+        if ($addresses === []) {
             return false;
         }
         foreach ($addresses as $address) {
@@ -288,7 +337,8 @@ final class DnsCheck
     }
 
     /**
-     * Checks which servers may send for the domain. Returns state, text and the entries found, or null without an answer.
+     * Checks which servers may send for the domain. Returns state, text and the entries found, an empty list if nothing
+     * certain can be said, or null without an answer.
      */
     private static function spf(string $domain): ?array
     {
@@ -296,68 +346,152 @@ final class DnsCheck
         if ($found === null) {
             return null;
         }
-        $service = Providers::known(Settings::mailer());
-        $host = (string) Settings::get()['host'];
+        $host = Settings::mailer() === Settings::SMTP ? (string) Settings::get()['host'] : '';
+        // Here the technical sender address has another domain or one that is not known, and only that one is checked.
+        $unknown = $host === '' || preg_match(self::OWN_SENDER, $host) === 1;
         return match (true) {
-            count($found) > 1 => ['bad', __('There is more than one SPF entry. Receivers then ignore all of them. Merge them into one.', 's-edv-mail'), $found],
-            $found !== [] && preg_match('/(?:^| )\+?all(?: |$)/i', $found[0]) === 1 => ['bad', __('The SPF entry allows every server in the world to send with your domain. It should end with ~all or -all.', 's-edv-mail'), $found],
-            $found !== [] && $service => ['good', __('There is an SPF entry. Check once that it contains what your mail provider asks for.', 's-edv-mail'), $found],
-            /* translators: %s: host name of the mail server. */
-            $found !== [] && self::spf_allows($found[0], $domain, $host) => ['good', sprintf(__('The SPF entry allows your mail server %s to send for your domain.', 's-edv-mail'), $host), $found],
-            /* translators: %s: host name of the mail server. */
-            $found !== [] => ['open', sprintf(__('There is an SPF entry. Whether it allows your mail server %s could not be confirmed, many providers send through other servers. Compare it with what your mail provider asks for.', 's-edv-mail'), $host), $found],
-            // Mail services put their own domain into the technical sender address, and only that one is checked.
-            $service => ['open', __('There is no SPF entry for your domain. Many mail services do not need one there. Check in your account at the service whether the domain is shown as confirmed.', 's-edv-mail')],
-            default => ['bad', __('There is no SPF entry. Receivers cannot see which server may send for your domain, and sort emails out as spam. Your mail provider tells you the right entry.', 's-edv-mail')],
+            count($found) > 1 => ['bad', __('There is more than one SPF entry. Receivers then cannot use any of them. Combine them into one entry that covers every service that sends with your domain. Your mail provider can help.', 's-edv-mail'), $found],
+            $found !== [] && self::spf_open($found[0]) => ['bad', __('The SPF entry allows every server in the world to send with your domain. It should end with ~all or -all.', 's-edv-mail'), $found],
+            $found !== [] && $unknown => ['found', __('Your domain has an SPF entry. Whether it matters for your sending method cannot be seen from here, because the technical sender address can have another domain.', 's-edv-mail'), $found],
+            $found !== [] && self::spf_allows($found[0], $domain, $host) => ['good', isset(self::SPF_NAMES[$host])
+                /* translators: %s: name of a DNS entry. */
+                ? sprintf(__('The SPF entry covers the servers that your mail provider names for sending (%s).', 's-edv-mail'), self::SPF_NAMES[$host])
+                /* translators: %s: host name of the mail server. */
+                : sprintf(__('The SPF entry allows the addresses of your mail server %s. If your provider delivers emails through other servers, the entry must cover them too.', 's-edv-mail'), $host), $found],
+            $found !== [] => ['found', __('Your domain has an SPF entry. Whether it covers the servers that deliver your emails could not be confirmed. Compare it with the instructions of your mail provider.', 's-edv-mail'), $found],
+            $unknown => [],
+            isset(self::SPF_NAMES[$host]) => ['bad', sprintf(
+                /* translators: %s: part of a DNS entry. */
+                __('There is no SPF entry. Receivers cannot see which servers may send for your domain and can sort emails out as spam. Your mail provider usually names %s as part of the entry. Check its current instructions, and include every other service that sends with your domain.', 's-edv-mail'),
+                'include:' . self::SPF_NAMES[$host]
+            )],
+            default => ['bad', __('There is no SPF entry. Receivers cannot see which servers may send for your domain and can sort emails out as spam. Ask your mail provider for the right entry, and include every other service that sends with your domain.', 's-edv-mail')],
         };
     }
 
     /**
-     * Looks for the key that proves the emails are genuine. Returns state and text, or null without an answer.
+     * The parts of a DKIM or DMARC entry, each name with its value.
+     */
+    private static function tags(string $text): array
+    {
+        $tags = [];
+        foreach (explode(';', $text) as $part) {
+            [$name, $value] = array_map('trim', explode('=', $part, 2)) + ['', ''];
+            $tags += [$name => $value];
+        }
+        return $tags;
+    }
+
+    /**
+     * True if the parts of a DKIM entry contain a complete public key for emails that receivers accept.
+     */
+    private static function dkim_key(array $tags): bool
+    {
+        $key = (string) base64_decode((string) preg_replace('/\s+/', '', $tags['p'] ?? ''), true);
+        if (($tags['v'] ?? 'DKIM1') !== 'DKIM1' || !array_intersect(['*', 'email'], array_map('trim', explode(':', $tags['s'] ?? '*')))) {
+            return false;
+        }
+        $type = $tags['k'] ?? 'rsa';
+        if ($type !== 'rsa' || !function_exists('openssl_pkey_get_public')) {
+            return $type === 'ed25519' && strlen($key) === 32;
+        }
+        $public = openssl_pkey_get_public("-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($key), 64, "\n") . '-----END PUBLIC KEY-----');
+        $details = $public ? openssl_pkey_get_details($public) : false;
+        return is_array($details) && $details['type'] === OPENSSL_KEYTYPE_RSA && $details['bits'] >= 1024;
+    }
+
+    /**
+     * Looks for the key that receivers check signatures with. Returns state, text and the entries that are no usable key,
+     * an empty list if there is none under the usual names, because it can have another one, or null without an answer.
      */
     private static function dkim(string $domain): ?array
     {
+        $unusable = [];
         foreach (self::SELECTORS[self::method()] as $selector) {
             $texts = self::texts($selector . '._domainkey.' . $domain);
             if ($texts === null) {
                 return null;
             }
-            if (preg_grep('/(?:^|;)\s*p=\s*[A-Za-z0-9+\/]/', $texts)) {
-                return ['good', __('The DKIM key of your mail provider is there. Receivers can check that the emails are genuine.', 's-edv-mail')];
+            foreach ($texts as $text) {
+                $tags = self::tags($text);
+                if (self::dkim_key($tags)) {
+                    return ['good', __('A valid DKIM key was found under a name your mail provider uses. Whether your emails are signed with it can only be seen in an email you received.', 's-edv-mail')];
+                }
+                // An empty key is a withdrawn one and proves nothing about other names.
+                if (($tags['p'] ?? '') !== '') {
+                    $unusable[] = $text;
+                }
             }
         }
-        return ['open', __('No DKIM key was found under the usual name of your mail provider. Check there whether DKIM is turned on for your domain.', 's-edv-mail')];
+        return $unusable === [] ? [] : ['found', __('There is a DKIM entry under a name your mail provider uses, but no valid key could be confirmed in it. Compare it with the entry your mail provider shows you.', 's-edv-mail'), $unusable];
     }
 
     /**
-     * Looks for the rule on what happens to forged emails, at the domain itself and then at the domains above it.
+     * Looks for the rule on what happens to emails that fail the check, at the domain itself and then at the domains above it.
      * A domain with very many parts is not followed step by step, as receivers do it too. Returns state, text and the
      * entries found, or null without an answer.
      */
     private static function dmarc(string $domain): ?array
     {
+        $inherited = [];
         for ($labels = explode('.', $domain); count($labels) >= 2; $labels = array_slice($labels, -min(count($labels) - 1, self::MAX_PARTS))) {
-            $texts = self::texts('_dmarc.' . implode('.', $labels));
+            $name = implode('.', $labels);
+            $texts = self::texts('_dmarc.' . $name);
             if ($texts === null) {
                 return null;
             }
-            $found = array_values(array_filter($texts, static fn(string $text): bool => preg_match('/^v=DMARC1\s*(?:;|$)/', $text) === 1));
+            $found = array_values(array_filter($texts, static fn(string $text): bool => preg_match('/^v\s*=\s*DMARC1\s*(?:;|$)/', $text) === 1));
             if (count($found) > 1) {
                 return ['bad', __('There is more than one DMARC entry. Receivers then ignore all of them. Keep only one.', 's-edv-mail'), $found];
             }
+            if ($found !== [] && $name === $domain) {
+                return self::dmarc_rule($found[0], '');
+            }
             if ($found !== []) {
-                return preg_match('/;\s*p\s*=\s*(none|quarantine|reject)\b/i', $found[0], $policy) !== 1
-                    ? ['bad', __('The DMARC entry is incomplete, it does not say what happens to forged emails.', 's-edv-mail'), $found]
-                    : ['good', strtolower($policy[1]) === 'none'
-                        ? __('There is a DMARC entry. It only observes and does not stop forged emails yet, which is fine for the start.', 's-edv-mail')
-                        : __('There is a DMARC entry, and it protects your domain against forged emails.', 's-edv-mail'), $found];
+                $inherited[$name] = $found[0];
             }
         }
-        return ['bad', __('There is no DMARC entry. Large providers such as Google and Yahoo ask for one. For the start, a text entry with the name _dmarc and the value v=DMARC1; p=none is enough.', 's-edv-mail')];
+        if (count($inherited) === 1) {
+            return self::dmarc_rule(current($inherited), (string) key($inherited));
+        }
+        if ($inherited !== []) {
+            return ['found', __('Several domains above yours have a DMARC entry. Which one receivers apply could not be determined.', 's-edv-mail'), array_values($inherited)];
+        }
+        /* translators: %s: name of the DNS entry. */
+        return ['bad', sprintf(__('There is no valid DMARC entry. Google and Yahoo require one from senders of many emails, and other receivers can take it into account. It is a text entry (TXT) with the name %s. Many start with the rule p=none, which only observes. Your domain or mail provider can help.', 's-edv-mail'), '_dmarc.' . $domain)];
     }
 
     /**
-     * Result for Site Health of WordPress. A check without an answer is not shown as passed.
+     * Describes the rule of a DMARC entry for the sender domain. $parent is the domain above it that has the entry, or empty
+     * if it is its own. Returns state, text and the entry.
+     */
+    private static function dmarc_rule(string $entry, string $parent): array
+    {
+        $tags = self::tags(strtolower($entry));
+        $rules = ['none', 'quarantine', 'reject'];
+        if (!in_array($tags['p'] ?? '', $rules, true)) {
+            return ['bad', __('The DMARC entry has no valid rule. Receivers need p=none, p=quarantine or p=reject to know what your domain asks for.', 's-edv-mail'), [$entry]];
+        }
+        $rule = $parent === '' ? $tags['p'] : ($tags['sp'] ?? $tags['p']);
+        // A test, a share of the emails, the entry of a registry or a rule for unused names can change what applies.
+        if (!in_array($rule, $rules, true) || ($tags['t'] ?? 'n') !== 'n' || ($tags['pct'] ?? '100') !== '100'
+            || ($parent !== '' && (($tags['psd'] ?? 'u') === 'y' || ($tags['np'] ?? $rule) !== $rule))) {
+            return ['found', __('There is a DMARC entry. Which rule receivers apply to your domain could not be determined.', 's-edv-mail'), [$entry]];
+        }
+        $text = [
+            'none' => __('There is a DMARC entry with the rule none. It only observes and does not ask receivers to treat emails that fail the check differently.', 's-edv-mail'),
+            'quarantine' => __('There is a DMARC entry with the rule quarantine. It asks receivers to treat emails that fail the check as suspicious. Each receiver decides for itself.', 's-edv-mail'),
+            'reject' => __('There is a DMARC entry with the rule reject. It asks receivers to refuse emails that fail the check. Each receiver decides for itself.', 's-edv-mail'),
+        ][$rule];
+        if ($parent !== '') {
+            /* translators: %s: domain name. */
+            $text .= ' ' . sprintf(__('The rule comes from the entry of %s.', 's-edv-mail'), $parent);
+        }
+        return ['good', $text, [$entry]];
+    }
+
+    /**
+     * Result for Site Health of WordPress. Only a proven problem asks for attention. The label says when the check is incomplete.
      */
     public static function site_status(): array
     {
@@ -368,14 +502,18 @@ final class DnsCheck
         foreach ($rows as $row) {
             $text .= '<p><strong>' . esc_html($row['name']) . ':</strong> ' . esc_html($row['text']) . '</p>';
         }
+        if ($rows !== []) {
+            $text .= '<p>' . esc_html__('This check only sees public DNS entries. It cannot show whether an email is signed with DKIM or arrives in the inbox.', 's-edv-mail') . '</p>';
+        }
         return [
             'label' => match (true) {
                 $rows === [] => __('The sender domain has no public DNS entries to check', 's-edv-mail'),
                 $bad => __('DNS entries of the sender domain are missing or wrong', 's-edv-mail'),
                 $unanswered => __('The DNS entries of the sender domain could not be checked', 's-edv-mail'),
-                default => __('No problem was found in the DNS entries of the sender domain', 's-edv-mail'),
+                in_array('found', array_column($rows, 'state'), true) => __('The DNS entries of the sender domain could only be checked in part', 's-edv-mail'),
+                default => __('No problem was found in the DNS entries of the sender domain that were checked', 's-edv-mail'),
             },
-            'status' => $bad || $unanswered ? 'recommended' : 'good',
+            'status' => $bad ? 'recommended' : 'good',
             'badge' => ['label' => __('Email', 's-edv-mail'), 'color' => 'blue'],
             'description' => $text,
             'actions' => '<a href="' . esc_url(admin_url('admin.php?page=s-edv-mail#s-edv-mail-dns')) . '">' . esc_html__('Open the setup of S-EDV Mail', 's-edv-mail') . '</a>',

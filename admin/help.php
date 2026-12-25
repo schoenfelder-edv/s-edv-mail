@@ -13,6 +13,32 @@ defined('ABSPATH') || exit;
  */
 final class Help
 {
+    /**
+     * YouTube ID and length of the video tutorial for every topic, in German and in English.
+     */
+    private const VIDEOS = [
+        'method' => ['de' => ['7_kV3YVdnek', '1:50'], 'en' => ['xI-smYEvuns', '1:38']],
+        'encryption' => ['de' => ['86PCq7_c_Xc', '1:46'], 'en' => ['gD2_Isr16Hc', '1:41']],
+        'signin' => ['de' => ['c1zlFZMBaaM', '1:22'], 'en' => ['bVvTXpP6IXQ', '1:16']],
+        'sender' => ['de' => ['G2F4V0GVFKE', '1:20'], 'en' => ['CDtTryEi7ss', '1:12']],
+        'test' => ['de' => ['lfCJDlDbZn8', '1:25'], 'en' => ['kknjUu7JRN0', '1:14']],
+        'service' => ['de' => ['yefhDUAaP90', '1:21'], 'en' => ['m6nL_oxa5nU', '1:14']],
+        'microsoft' => ['de' => ['x8GpsyITNio', '2:32'], 'en' => ['n80B4zYzM1E', '2:20']],
+        'google' => ['de' => ['hZhXB3a-SRM', '2:05'], 'en' => ['F9C2O8lEVJY', '1:55']],
+        'backup' => ['de' => ['rqp-rv0lv5g', '1:35'], 'en' => ['dPtjJm5kkew', '1:22']],
+        'routes' => ['de' => ['9u02KwL5Slg', '1:26'], 'en' => ['ilfe-xGUGMA', '1:19']],
+        'failure' => ['de' => ['BwAKevD14LA', '1:27'], 'en' => ['jWaXKHP-TPE', '1:18']],
+        'archive' => ['de' => ['qXkEhAh2rn8', '1:11'], 'en' => ['LEdi4ZyM480', '1:06']],
+        'alerts' => ['de' => ['H5O511l6wR0', '1:10'], 'en' => ['RVuzyKBJ36g', '1:03']],
+        'telegram' => ['de' => ['g-q3hTzxKHg', '1:29'], 'en' => ['quzDcoif5Mk', '1:19']],
+        'chat' => ['de' => ['9TclvDhV-Aw', '1:13'], 'en' => ['EgewLcwFBTU', '1:04']],
+        'sms' => ['de' => ['H0G7LtoWHL4', '1:21'], 'en' => ['UiTTST3JDW0', '1:11']],
+        'queue' => ['de' => ['8Nru_CFvv1I', '1:32'], 'en' => ['orIUcSX1jF8', '1:20']],
+        'transfer' => ['de' => ['pCmvZwCenmU', '1:45'], 'en' => ['4NILf26nKqQ', '1:28']],
+        'tracking' => ['de' => ['DP_6mR33NrU', '1:24'], 'en' => ['QWgXBTIFr0A', '1:16']],
+        'delivery' => ['de' => ['x2iwMypXCig', '1:36'], 'en' => ['zNiEVqqJey0', '1:27']],
+    ];
+
     private static int $count = 0;
 
     /**
@@ -32,6 +58,7 @@ final class Help
                 [
                     __('STARTTLS with port 587: used by most providers.', 's-edv-mail'),
                     __('SSL/TLS with port 465: use it when your provider names port 465.', 's-edv-mail'),
+                    __('Other port: only when your provider names another one, for example 2525. You then also choose the encryption.', 's-edv-mail'),
                     __('None: only for a mail relay on this server. A password is never sent without encryption to another server.', 's-edv-mail'),
                 ],
             ],
@@ -80,7 +107,7 @@ final class Help
                 [
                     __('Mailbox: use the address of the mailbox or an alias that your provider allows.', 's-edv-mail'),
                     __('Mail service: use an address of the domain you confirmed there.', 's-edv-mail'),
-                    __('“Use this address for every email” stops plugins from sending with addresses that would be rejected.', 's-edv-mail'),
+                    __('“Use this address for every email” replaces the sender that other plugins set, so that emails are not rejected. A reply address set by a form stays.', 's-edv-mail'),
                 ],
             ],
             'test' => [
@@ -112,21 +139,22 @@ final class Help
                 [
                     __('Fix the cause, for example the password, the sender address or the recipient.', 's-edv-mail'),
                     __('Send a test email from the Setup tab.', 's-edv-mail'),
-                    __('Then send this email again under Actions. With an archived text it goes to the original recipients again.', 's-edv-mail'),
+                    __('If the result is unclear, first look into the log of your mail provider or ask the recipient. Otherwise send this email again under Actions, if its text is archived. It goes to the original recipients again.', 's-edv-mail'),
                 ],
             ],
             'alerts' => [
                 __('How alerts work', 's-edv-mail'),
-                __('S-EDV Mail reports failed emails, the use of the backup connection and bounces reported by a mail service. If a channel keeps failing, it waits longer before the next try.', 's-edv-mail'),
+                __('S-EDV Mail reports failed emails, the use of the backup connection and bounces reported by a mail service.', 's-edv-mail'),
                 [
                     __('Send alert emails through another connection than the main one, so they also arrive when the main server is down.', 's-edv-mail'),
                     __('Check every channel with “Send test alert” in the list of active channels.', 's-edv-mail'),
                     sprintf(
                         /* translators: 1: number of minutes, 2: number of minutes for SMS. */
-                        __('At least %1$d minutes lie between two alerts of one channel, %2$d minutes for SMS. Failures in between are reported together.', 's-edv-mail'),
+                        __('After a successful alert at least %1$d minutes pass before the next one of the same channel, %2$d minutes for SMS. Events in between are reported together.', 's-edv-mail'),
                         Alerts::interval('email'),
                         Alerts::interval('sms')
                     ),
+                    __('If a channel refuses an alert, the next tries follow after 2, 4, 8, 16 and 32 minutes, then once an hour. The other channels are not affected.', 's-edv-mail'),
                 ],
             ],
             'chat' => [
@@ -159,25 +187,25 @@ final class Help
             ],
             'archive' => [
                 __('What the log stores', 's-edv-mail'),
-                __('Without archive the log keeps time, addresses, subject and status. With archive it also keeps the text and the attachments, encrypted, so you can view, send again and export an email.', 's-edv-mail'),
+                __('Without the archive the log keeps the addresses, subject, times, status, sending plugin, number of attachments and, for shop emails, the order number, not encrypted. With the archive it also keeps the text and the attachments, encrypted, so you can view, send again and export an email. Waiting emails are stored encrypted until they are sent.', 's-edv-mail'),
                 [
                     __('Emails of WordPress with reset links, confirmation links or sign-in data are never archived.', 's-edv-mail'),
-                    __('Entries older than the chosen time are deleted automatically.', 's-edv-mail'),
+                    __('Entries older than the chosen time are deleted automatically. An email that still waits in the queue at that time is deleted too and is not sent.', 's-edv-mail'),
                 ],
             ],
             'queue' => [
                 __('Queue and send limit', 's-edv-mail'),
-                __('With the queue the page does not wait for the mail server. The emails go out in the background within the next minute.', 's-edv-mail'),
+                __('With the queue the page does not wait for the mail server. The emails go out in the background. How soon depends on the background task of WordPress, the number of waiting emails and the send limit.', 's-edv-mail'),
                 [
-                    __('Send limit: at most this many emails per period, more wait for the next period.', 's-edv-mail'),
-                    __('Order: emails of WordPress go first, then those of shop plugins. All other senders take turns, and one plugin or theme can have at most 500 emails waiting.', 's-edv-mail'),
+                    __('Send limit: at most this many emails per period. More wait for a later period, even if the queue is off. Periods begin at fixed times in UTC, a week on Monday, a month on the 1st. At a change of period twice the number can go out within a short time, so stay below the limit of your provider and leave room for everything else that sends through the same mailbox.', 's-edv-mail'),
+                    __('Order: emails of WordPress go first, then those of shop plugins. All other senders take turns. One plugin or theme can have at most 500 emails waiting in each of these groups.', 's-edv-mail'),
                     __('Emails of WordPress with reset links or sign-in data never wait and are not counted.', 's-edv-mail'),
                     __('An email that waits longer than three days and one period is not sent. The email log reports it.', 's-edv-mail'),
                 ],
             ],
             'tracking' => [
                 __('Opens and clicks', 's-edv-mail'),
-                __('Measuring needs the consent of the recipient. S-EDV Mail only measures emails that another plugin marks and confirms through the filters. It stores one signal per email, without IP address and without browser data.', 's-edv-mail'),
+                __('Measuring needs the consent of the recipient. S-EDV Mail only measures emails that another plugin marks and confirms through the filters. It stores one signal per email, without IP address and without browser data. An open signal does not prove that somebody read the email.', 's-edv-mail'),
                 [],
             ],
             'transfer' => [
@@ -186,7 +214,7 @@ final class Help
                 [
                     __('Enter a passphrase of at least 12 characters and download the settings file.', 's-edv-mail'),
                     __('On the other website, install S-EDV Mail, choose the file here and enter the passphrase.', 's-edv-mail'),
-                    __('Check the settings, connect a Google or Microsoft account again, then turn on sending in the Setup tab.', 's-edv-mail'),
+                    __('Check the settings and connect a Google or Microsoft account again. Until you turn on sending in the Setup tab, WordPress sends emails in its own way.', 's-edv-mail'),
                 ],
             ],
             'delivery' => [
@@ -195,10 +223,34 @@ final class Help
                 [
                     __('Create an access token. It is shown only once. The website must run over HTTPS.', 's-edv-mail'),
                     __('Let the service send a POST request to the address with the header Authorization: Bearer and the token.', 's-edv-mail'),
-                    __('The email log then shows delivered, delayed or bounced.', 's-edv-mail'),
+                    __('The email log then shows delivered, delayed or undeliverable.', 's-edv-mail'),
                 ],
             ],
         ];
+    }
+
+    /**
+     * Prints the link to the video tutorial of a topic: German for a German dashboard, English for all others.
+     *
+     * It is a plain link. Nothing is loaded from YouTube before the click.
+     */
+    private static function video_link(string $topic): void
+    {
+        $locale = get_user_locale();
+        $language = preg_match('/^de(_|$)/', $locale) ? 'de' : 'en';
+        [$id, $length] = self::VIDEOS[$topic][$language];
+        /* translators: %s: length of the video, for example 1:46. */
+        $label = __('Watch video tutorial (%s min)', 's-edv-mail');
+        if ($language === 'en' && !preg_match('/^en(_|$)/', $locale)) {
+            /* translators: %s: length of the video, for example 1:46. For languages without a video of their own. */
+            $label = __('Watch video tutorial in English (%s min)', 's-edv-mail');
+        }
+        ?>
+        <a class="s-edv-mail-popover-video" href="<?php echo esc_url('https://youtu.be/' . $id); ?>" hreflang="<?php echo esc_attr($language); ?>" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M8 6v8l6-4z" fill="#fff"/></svg>
+            <span><?php echo esc_html(sprintf($label, $length)); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 's-edv-mail'); ?></span></span>
+        </a>
+        <?php
     }
 
     /**
@@ -240,6 +292,7 @@ final class Help
                         <?php endforeach; ?>
                     </span>
                 <?php endif; ?>
+                <?php self::video_link($topic); ?>
             </span>
         </span>
         <?php

@@ -36,10 +36,11 @@ final class Privacy
         add_action('admin_init', static function (): void {
             wp_add_privacy_policy_content('Mail by Schönfelder EDV', '<p>' . esc_html(sprintf(
                 /* translators: %d: number of days. */
-                __('This website keeps a log of the emails it sends for up to %d days to find and fix delivery problems. Depending on the settings the log contains sender, recipients, subject, delivery status, message content and attachments. Name the purpose, legal basis, service providers and storage period in your privacy policy. Measuring opens and clicks is off by default and needs a separate, revocable consent.', 's-edv-mail'),
+                __('This website keeps a log of the emails it sends for up to %d days to find and fix delivery problems. The log always contains the sender, recipient, Cc, Bcc and reply addresses, subject, times, delivery status, sending plugin, number of attachments and, for shop emails, the order number. Depending on the settings it also contains an encrypted copy of the message text and the attachments. Emails that wait in the queue are stored encrypted until they are sent. Name the purpose, legal basis, service providers and storage period in your privacy policy. Measuring opens and clicks is off by default and needs a separate, revocable consent.', 's-edv-mail'),
                 Settings::retention()
-            )) . '</p><p>' . esc_html__('The tools of WordPress for exporting and erasing personal data find a person by the sender and recipient addresses in this log. Addresses inside the stored message content are not searched. A request for the sender address of the website covers every logged email.', 's-edv-mail') . '</p><p>'
-                . esc_html__('An address that a mail service reports as undeliverable is stored with the reason and date until somebody releases it.', 's-edv-mail') . '</p>');
+            )) . '</p><p>' . esc_html__('The tools of WordPress for exporting and erasing personal data find a person by the sender and recipient addresses in this log. Addresses inside the subject or the stored message content are not searched. A request for the sender address of the website covers every logged email. An erasure clears the log details of every email to this person for all of its recipients. An email that still waits in the queue is then not sent to anyone.', 's-edv-mail') . '</p><p>'
+                . esc_html__('An address that a mail service reports as not existing is stored with the reason and date until somebody releases it or the address is erased. After that emails can be sent to it again. This block is not an unsubscription.', 's-edv-mail') . ' '
+                . esc_html__('After a release, the time and an identifier that does not show the address stay until the retention period is over.', 's-edv-mail') . '</p>');
         });
     }
 
@@ -103,13 +104,15 @@ final class Privacy
         if ($data === null) {
             return false;
         }
+        // The queue keeps a domain with umlauts as it was written, the log has its technical form.
+        $data = map_deep(array_intersect_key($data, array_flip(['from', 'to', 'cc', 'bcc', 'reply_to', 'former', 'blocked', 'headers'])), [Blocked::class, 'ascii']);
         $found = array_merge(
             Log::addresses($data['from'] ?? []), Log::addresses($data['to'] ?? []), Log::addresses($data['cc'] ?? []),
             Log::addresses($data['bcc'] ?? []), Log::addresses($data['reply_to'] ?? []), Log::addresses($data['former'] ?? []), Log::addresses($data['blocked'] ?? []),
             Log::header_addresses($data, 'Cc'), Log::header_addresses($data, 'Bcc'),
             Log::header_addresses($data, 'Reply-To'), Log::header_addresses($data, 'From')
         );
-        return in_array(strtolower($address), array_map('strtolower', $found), true);
+        return in_array(strtolower((string) Blocked::ascii($address)), array_map('strtolower', $found), true);
     }
 
     /**
@@ -188,6 +191,7 @@ final class Privacy
         global $wpdb;
         $removed = false;
         $retained = false;
+        $messages = [];
         [$log, $queue] = self::read('erase', $address, $page);
         foreach ($log as $row) {
             if (!self::matches(Log::details($row), $address)) {
@@ -209,20 +213,26 @@ final class Privacy
                 continue;
             }
             // A message that a worker has already claimed may be on its way and is left alone.
-            $count = $wpdb->update(Queue::table(), ['state' => 'erased', 'payload' => ''], ['id' => (int) $row['id'], 'state' => 'queued']);
+            $count = $wpdb->update(Queue::table(), ['state' => 'erased', 'payload' => '', 'order_id' => 0], ['id' => (int) $row['id'], 'state' => 'queued']);
             $removed = $removed || $count === 1;
             $retained = $retained || $count !== 1;
         }
-        $blocked = $page === 1 ? Blocked::find($address) : null;
-        if ($blocked !== null) {
-            $released = Blocked::release((int) $blocked['id']);
-            $removed = $removed || $released;
-            $retained = $retained || !$released;
+        if ($page === 1) {
+            $released = Blocked::erase($address);
+            $forgotten = Blocked::forget($address);
+            $removed = $removed || $released > 0 || $forgotten > 0;
+            $retained = $retained || $released === false || $forgotten === false;
+            if ($released > 0) {
+                $messages[] = __('The technical block of this address was removed as well. Emails can be sent to it again. Unsubscriptions and advertising blocks in other plugins are not changed.', 's-edv-mail');
+            }
+        }
+        if ($retained) {
+            $messages[] = __('Some queue or log entries could not be removed. Check emails that are being sent right now, the encryption key and the database, then run the erasure again.', 's-edv-mail');
         }
         return [
             'items_removed' => $removed,
             'items_retained' => $retained,
-            'messages' => $retained ? [__('Some queue or log entries could not be removed. Check emails that are being sent right now, the encryption key and the database.', 's-edv-mail')] : [],
+            'messages' => $messages,
             'done' => count($log) < self::PAGE_SIZE && count($queue) < self::PAGE_SIZE,
         ];
     }

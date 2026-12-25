@@ -171,7 +171,13 @@ final class Settings
             $settings['from_name'] = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
         }
         if (self::fixed_host() !== '') {
+            // A password saved for another server must not go to the one from wp-config.php.
+            $settings['password'] = $settings['host'] === self::fixed_host() ? $settings['password'] : '';
             $settings['host'] = self::fixed_host();
+            // The setting "no encryption" of a local server must not send a password to another one in plain text.
+            if ($settings['encryption'] === 'none' && $settings['auth'] !== 'none' && !Host::loopback($settings['host'])) {
+                $settings['encryption'] = 'tls';
+            }
         }
         if (self::fixed_username() !== '') {
             $settings['username'] = self::fixed_username();
@@ -180,11 +186,25 @@ final class Settings
     }
 
     /**
-     * True if sending through the plugin is turned on.
+     * True if sending through the plugin is turned on. A website of the network that another website switches to counts only if
+     * the plugin is active there. Otherwise nothing would work off its queue.
      */
     public static function enabled(): bool
     {
-        return (bool) self::get()['enabled'];
+        return self::get()['enabled'] && self::active_here();
+    }
+
+    /**
+     * False while WordPress is switched to a website of the network on which the plugin is not active.
+     */
+    public static function active_here(): bool
+    {
+        if (!is_multisite() || !ms_is_switched()) {
+            return true;
+        }
+        $plugin = plugin_basename(PLUGIN_FILE);
+        $network = (array) get_network_option((int) get_site()?->network_id, 'active_sitewide_plugins', []);
+        return isset($network[$plugin]) || in_array($plugin, (array) get_option('active_plugins', []), true);
     }
 
     /**
@@ -487,6 +507,48 @@ final class Settings
     }
 
     /**
+     * Hides recognizable secrets in a text for the log: secret values in links, passwords, keys and one-time codes.
+     * A text in another character set is converted first, because the patterns cannot read it otherwise.
+     */
+    public static function mask(string $text): string
+    {
+        $named = '(?:one[ -]?time|log[ -]?in|sign[ -]?in|security|verification|confirmation|authentication|access|activation)[ -]?(?:code|pin|passcode|password)'
+            . '|(?:einmal|anmelde|login|sicherheits|bestätigungs|verifizierungs|zugangs|aktivierungs)[ -]?(?:code|pin|passwort|kennwort)'
+            . '|(?:code|código|codice) d[ei] (?:vérification|connexion|confirmation|sécurité|verificación|confirmación|acceso|seguridad|verifica|conferma|accesso|sicurezza)'
+            . '|(?:verificatie|inlog|beveiligings|bevestigings|toegangs)code|otp|tan|pin|passcode';
+        $code = '(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{3,11}\b';
+        return preg_replace([
+            // An encoded word that readable() could not decode.
+            '~=\?[^?\s]+\?[bq]\?[^?]*\?=~i',
+            '~([?&;](?:[a-z0-9]+[_-])*(?:key|token|code|hash|otp|password|secret|signature|plt)=)[^\s&"\'<>]{4,}~i',
+            '~\b((?:password|passwort|kennwort|api[ _-]?key|client[ _-]?secret|access[ _-]?token)\s*[:=]\s*)\S+~iu',
+            '~\b((?:bearer|basic)\s+)[a-z0-9+/_.=-]{16,}~i',
+            '~\b((?:' . $named . ')(?:\s+(?:is|ist|lautet|est|es|è))?\s*[:=#–-]?\s*)' . $code . '~iu',
+            '~\b\d{4,8}(?=\s+(?:is|ist)\s+(?:your|the|ihr|dein|der)\s+(?:\S+\s+){0,3}?\S*(?:code|pin|passcode|password|passwort)\b)~iu',
+        ], ['***', '$1***', '$1***', '$1***', '$1***', '***'], self::readable($text)) ?? '***';
+    }
+
+    /**
+     * The text in valid UTF-8. Anything else is read as Windows-1252, the usual character set of older plugins. A subject that
+     * its plugin has already encoded for the header of an email is decoded, as every mail program does.
+     */
+    public static function readable(string $text): string
+    {
+        if (str_contains($text, '=?') && function_exists('mb_decode_mimeheader')) {
+            // Only the encoded words, because the decoder would damage umlauts next to them. Spaces between two of them do not count.
+            // Older PHP versions leave the underscores that stand for spaces.
+            $word = '=\?[^?\s]+\?[bq]\?[^?]*\?=';
+            $text = preg_replace_callback("/$word(?:\s+$word)*/i", static fn(array $words): string => mb_decode_mimeheader(
+                (string) preg_replace_callback('/\?q\?[^?]*\?=/i', static fn(array $quoted): string => str_replace('_', '=20', $quoted[0]), $words[0])
+            ), $text) ?? $text;
+        }
+        if (preg_match('//u', $text) === 1) {
+            return $text;
+        }
+        return function_exists('mb_convert_encoding') ? (string) mb_convert_encoding($text, 'UTF-8', 'Windows-1252') : self::utf8($text, PHP_INT_MAX);
+    }
+
+    /**
      * Valid UTF-8 of at most $max bytes. Unreadable bytes are replaced, a character is never cut in half.
      */
     public static function utf8(string $text, int $max): string
@@ -520,7 +582,7 @@ final class Settings
      * Validates and stores the main connection. Returns the list of problems found. With a problem in the entered data
      * nothing is stored. If only the setup is still incomplete, the data is stored and sending stays off.
      * Data from a settings file may name another server without bringing its password. The saved one is dropped then.
-     * A complete setup lets postponed emails go out with the next run, and the access of an account that is no longer used
+     * Changed access data lets postponed emails go out with the next run, and the access of an account that is no longer used
      * is forgotten.
      */
     public static function save_setup(array $input, bool $imported = false): array
@@ -529,6 +591,7 @@ final class Settings
             return [self::sealing_problem()];
         }
         $current = self::get();
+        $before = Connections::access();
         $errors = [];
         $mailer = self::clean_line($input['mailer'] ?? self::SMTP);
         $from = self::clean_line($input['from'] ?? '');
@@ -583,7 +646,7 @@ final class Settings
                 self::update(['enabled' => $ready]);
             }
             if ($ready) {
-                Queue::retry_now();
+                Connections::retry_changed($before);
                 return $errors;
             }
             if ($mailer === self::SMTP && isset(self::OAUTH_HOSTS[$changes['auth']])) {
@@ -656,11 +719,13 @@ final class Settings
             'oauth_tenant' => $tenant,
         ];
         $password = self::secret($input['password'] ?? '');
-        if ($auth !== 'password') {
+        $saved = self::stored();
+        if ($auth !== 'password' || ($imported && self::fixed_host() !== '' && $host !== strtolower(self::clean_line($input['host'] ?? '')))) {
+            // The password of an imported file belongs to the server the file names, not to the one from wp-config.php.
             $changes['password'] = '';
         } elseif ($password !== '') {
             $changes['password'] = Vault::lock($password);
-        } elseif ($current['password'] !== '' && $host !== '' && $host !== $current['host']) {
+        } elseif ($saved['password'] !== '' && $host !== '' && $host !== $saved['host']) {
             // A saved password belongs to the server it was entered for.
             if (!$imported && !self::password_bound_to($host)) {
                 $errors[] = __('The SMTP server has changed. Enter the password again, so it is only sent to the server you entered it for.', 's-edv-mail');
@@ -692,9 +757,9 @@ final class Settings
 
     /**
      * Validates and stores archive, queue, report and notification options. Returns the list of problems found. An invalid
-     * report address or send limit keeps the saved value, an unknown retention period becomes 30 days and an unknown time
-     * window an hour. A changed retention period deletes old entries at once, a changed send limit lets the waiting time of
-     * all waiting emails begin again.
+     * report address, send limit or retention period keeps the saved value, an unknown time window becomes an hour. A changed
+     * retention period deletes old entries at once. If that would delete emails that still wait, the period only changes when
+     * retention_confirmed holds their exact number.
      */
     public static function save_options(array $input): array
     {
@@ -711,12 +776,21 @@ final class Settings
             $errors[] = sprintf(__('The send limit must be a whole number between 0 and %d. The previous value was kept.', 's-edv-mail'), self::MAX_RATE);
             $rate = (int) $current['rate'];
         }
-        $retention = (int) ($input['retention'] ?? 30);
+        $retention = (int) ($input['retention'] ?? 0);
+        $retention = in_array($retention, self::RETENTION, true) ? $retention : self::retention();
+        $lost = Queue::lost_with($retention);
+        if ($lost < 0) {
+            $errors[] = __('The storage time was not changed, because the number of waiting emails could not be read. Check the database.', 's-edv-mail');
+            $retention = self::retention();
+        } elseif ($lost > 0 && (string) ($input['retention_confirmed'] ?? '') !== (string) $lost) {
+            $errors[] = Queue::lost_text($lost) . ' ' . __('The storage time was not changed. To shorten it, choose it again and confirm the number.', 's-edv-mail');
+            $retention = self::retention();
+        }
         $period = self::clean_line($input['rate_period'] ?? '');
         $changes = [
             'store_body' => !empty($input['store_body']),
             'store_files' => !empty($input['store_files']),
-            'retention' => in_array($retention, self::RETENTION, true) ? $retention : 30,
+            'retention' => $retention,
             'queue' => !empty($input['queue']),
             'rate' => $rate,
             'rate_period' => isset(Queue::periods()[$period]) ? $period : 'hour',
@@ -728,10 +802,7 @@ final class Settings
         foreach (self::MUTED as $key) {
             $changes[$key] = !empty($input[$key]);
         }
-        self::update($changes);
-        if ($changes['rate'] !== (int) $current['rate'] || $changes['rate_period'] !== $current['rate_period']) {
-            Queue::restart_wait();
-        }
+        Queue::keep_deadline($current, $changes, static fn() => self::update($changes));
         if ($changes['retention'] !== (int) $current['retention']) {
             Lifecycle::purge();
         }

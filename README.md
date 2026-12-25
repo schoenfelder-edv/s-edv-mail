@@ -35,6 +35,8 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
   <a href="https://youtu.be/Y6G7WC_lVZU"><img src=".github/assets/video-en.png" alt="Watch the introduction video of Mail by Schönfelder EDV on YouTube, 1:20 minutes" width="80%"></a>
   <br>
   <sub>Introduction on YouTube · <a href="https://youtu.be/Y6G7WC_lVZU">English</a> · <a href="https://youtu.be/qjhsiepb2rM">Deutsch</a></sub>
+  <br>
+  <sub>20 short video tutorials · <a href="https://www.youtube.com/playlist?list=PLdgkwAfJHDe8">English</a> · <a href="https://www.youtube.com/playlist?list=PLG3Moi9g_bB8">Deutsch</a></sub>
 </p>
 
 ## A look inside
@@ -82,6 +84,7 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
 - Takes over the connection of WP Mail SMTP, FluentSMTP, Post SMTP or Easy WP SMTP with one click, including the password where it can be read. It is stored encrypted and only used for the same server.
 - Checks SPF and DMARC of the sender domain, and DKIM for known providers, and says in plain words what is missing.
 - A guide for people without SMTP access leads to a mail service step by step.
+- A help panel next to the settings explains every topic and links to a short [video tutorial](https://www.youtube.com/playlist?list=PLdgkwAfJHDe8) in English or [German](https://www.youtube.com/playlist?list=PLG3Moi9g_bB8). Nothing is loaded from YouTube before you click.
 
 ### Sending
 
@@ -90,7 +93,7 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
 - Sender address and sender name for all emails, optionally forced.
 - Guided setup in numbered steps: sending is switched on with the first save, a sender address is suggested, and the page leads straight to the test email.
 - Test email that shows step by step how far it got. It always checks the main connection, without backup connection and without routing rules, so a passing test really means the main connection works.
-- A saved connection can become the main connection with one choice; the former main connection stays as backup connection.
+- A saved connection can become the main connection with one choice; the former main connection stays as an additional connection.
 
 ### Help when something fails
 
@@ -103,35 +106,35 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
 
 - Additional connections and a backup connection that takes over when sending fails before the email was handed over, for example when the server cannot be reached, refuses the sign-in or rejects the sender.
 - Routing rules: send by subject, content, sending plugin, sender, recipient or recipient domain through a chosen connection. Every condition explains what it checks, installed plugins are offered in a list, values that cannot match are pointed out, and the email log names the rule that chose the connection.
-- Queue that sends in the background, and a send limit per minute, hour, day, week or month. Emails above the limit wait for the next period. Emails of WordPress go first, then those of shops, and all other senders take turns. Comment notices and notices about new registrations wait with the other senders. When the mail server cannot be reached, a waiting email is tried again up to five times within about two hours.
+- Queue that sends in the background, and a send limit per minute, hour, day, week or month. Emails above the limit wait encrypted for a later period, also when the queue is off. Periods are fixed and follow UTC. Emails of WordPress go first, then those of shops, and all other senders take turns. Comment notices and notices about new registrations wait with the other senders. When the mail server cannot be reached, or refuses only for now and has certainly not taken the email for anybody, a waiting email is tried again up to five times within about two hours. When a mail service asks for a longer pause, the next attempt waits for it. When it is unclear whether the email was taken, it is not repeated.
 - Alerts for failed emails by email, Slack, Microsoft Teams, Discord, Telegram, webhook or SMS (Twilio). The test message of every channel explains what is missing, for example that nobody has tapped Start in the chat with the Telegram bot yet.
 - Export and import of all settings as one file that is encrypted with your own passphrase.
 - Site Health check and a weekly report by email.
-- Test copies stay quiet: when the address of the website changes, emails are held back until you say whether it is a test copy or a move. Password emails still go out.
-- Addresses that a mail service reports as undeliverable get no more emails until you release them, except password emails and test emails. This needs the delivery feedback.
+- Test copies stay quiet: when the address of the website changes, emails are held back until you say whether it is a test copy or a move. Password emails still go out. On a website marked as a test copy only test emails and password resets for administrators do. If wp-config.php takes `WP_HOME` from the name a visitor asks for, set a fixed address instead, because calls under a foreign name can delay the queue.
+- Addresses that do not exist according to a mail service get no more emails until you release them, except password emails and test emails. This needs the delivery feedback.
 
 ### Email log
 
-- Log with time, recipients, subject and result for every email.
+- Log with time, addresses including Cc, Bcc and reply addresses, subject, result, sending plugin, connection and, with WooCommerce, the order number for every email. These details are not encrypted. Of attachments only the number is kept there.
 - Optional archive of content and attachments, stored encrypted.
 - View, print, send again, forward, download as EML file, export as CSV.
-- Automatic deletion after 7 to 365 days.
-- Delivery feedback (delivered, delayed, bounced) from your mail service through a REST endpoint.
+- Automatic deletion after 7 to 365 days. While the plugin is deactivated it does not run.
+- Delivery feedback (delivered, delayed, undeliverable) from your mail service through a REST endpoint.
 - Reports with emails per day, failures and delivery feedback.
 - Dashboard box with the emails of the last seven days.
 
 ### WooCommerce and MainWP
 
-- WooCommerce: every order shows its emails with their state, and a button sends the order email to the customer again.
-- MainWP: see the state of all websites, send test emails and hand out the retention period and the WordPress notifications. Off by default, every website has to allow it. Access data, recipients and content are never transferred.
+- WooCommerce: every order shows its emails with their state, and a button names the matching email and sends it to the customer again. Emails that still wait are shown too.
+- MainWP: see the state of all websites, send test emails and hand out the retention period and the WordPress notifications. Off by default, every website has to allow it. If a shorter period would delete waiting emails, their number has to be confirmed for each website. Access data, recipients and content are never transferred.
 
 ### Privacy and security
 
 - Passwords, tokens and archived content are encrypted with libsodium before they reach the database.
 - A saved password is only sent to the server it was entered for.
 - Emails of WordPress with reset links, confirmation links or sign-in data are never archived and never queued. Other emails that only carry such a link in their text are not archived, but they wait in the queue like all others.
-- Connected to the personal data export and erasure tools of WordPress.
-- Measuring opens and clicks is off by default and needs the consent of the recipient.
+- Connected to the personal data export and erasure tools of WordPress. An erasure clears the log details of every email to this person for all of its recipients, and a waiting email is then not sent to anyone.
+- Measuring opens and clicks is off by default and needs the consent of the recipient. An open signal does not prove that somebody read the email.
 - The plugin does not contact any server of the developer and does not collect usage data.
 
 ### Languages
@@ -193,12 +196,12 @@ Only network administrators see the plugin, its settings and the email log. With
 | `s_edv_mail_allow_private_host` | Filter | Allow a mail server in the own network where the settings are handed over. |
 | `s_edv_mail_dns_texts` | Filter | Answers the lookup of SPF, DKIM and DMARC entries, for example from your own name server. Return a list of texts, or null for the normal lookup. |
 | `s_edv_mail_queue_priority` | Filter | Priority 0 to 9 of the emails of a plugin or theme in the queue. The third argument is true for comment and registration notices. |
-| `s_edv_mail_queue_source_limit` | Filter | Most emails one plugin or theme may have waiting, 500 by default. |
+| `s_edv_mail_queue_source_limit` | Filter | Most emails of one priority a plugin or theme may have waiting, 500 by default. |
 | `s_edv_mail_send_synchronously` | Filter | Send an email at once although the queue is on. Behind a used up send limit it still waits. |
 | `s_edv_mail_sensitive_mail` | Filter | Mark your own email as sensitive: never archived, never queued. |
 | `s_edv_mail_archive_content`, `s_edv_mail_archive_attachments` | Filter | Keep single emails out of the archive. |
 | `s_edv_mail_alert_channels` | Filter | Change the alert channels. |
-| `s_edv_mail_alert_interval` | Filter | Minutes between two alerts of one channel: 15 by default, 60 for SMS. |
+| `s_edv_mail_alert_interval` | Filter | Minutes between a successful alert and the next one of the same channel: 15 by default, 60 for SMS. |
 | `s_edv_mail_tracking_consent`, `s_edv_mail_tracking_link_allowed` | Filter | Report the consent of a recipient and allow links for measuring. |
 | `s_edv_status` | Filter | Adds a line with the state of another plugin to the pages of Mail by Schönfelder EDV: an array with `label`, `text` and `url` under the slug of the plugin. |
 | `s_edv_mail_tracking_withdrawn` | Action | Removes the measuring data of an email address. |

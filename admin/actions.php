@@ -92,15 +92,15 @@ final class Actions
                     ? Connections::promote(sanitize_key(substr($mailer, 6)), $input)
                     : Settings::save_setup($input);
                 if (Connections::$promoted !== []) {
-                    ['main' => $main, 'kept' => $kept, 'backup' => $backup] = Connections::$promoted;
-                    Admin::notice('info', match (true) {
+                    ['main' => $main, 'kept' => $kept, 'backup_off' => $backup_off] = Connections::$promoted;
+                    Admin::notice('info', $kept === ''
                         /* translators: %s: name of the new main connection. */
-                        $kept === '' => sprintf(__('“%s” is now the main connection.', 's-edv-mail'), $main),
+                        ? sprintf(__('“%s” is now the main connection.', 's-edv-mail'), $main)
                         /* translators: 1: name of the new main connection, 2: name of the former main connection. */
-                        $backup => sprintf(__('“%1$s” is now the main connection. The former main connection stays as “%2$s” and is the backup connection.', 's-edv-mail'), $main, $kept),
-                        /* translators: 1: name of the new main connection, 2: name of the former main connection. */
-                        default => sprintf(__('“%1$s” is now the main connection. The former main connection stays as “%2$s”.', 's-edv-mail'), $main, $kept),
-                    });
+                        : sprintf(__('“%1$s” is now the main connection. The former main connection stays as “%2$s”.', 's-edv-mail'), $main, $kept));
+                    if ($backup_off) {
+                        Admin::notice('info', __('The backup connection is now off, because it became the main connection. Choose another one in the Connections tab if you want one.', 's-edv-mail'));
+                    }
                 }
                 break;
             case 'connections':
@@ -127,15 +127,13 @@ final class Actions
                 Admin::notice('success', __('Settings saved. Now send a test email to check that sending works.', 's-edv-mail'));
                 self::back($page, [], 's-edv-mail-test');
             }
-            Admin::notice('info', __('Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use S-EDV Mail.', 's-edv-mail'));
+            Admin::notice('info', SiteCopy::state() === 'copy'
+                ? __('Settings saved.', 's-edv-mail') . ' ' . SiteCopy::text()
+                : __('Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use S-EDV Mail.', 's-edv-mail'));
             self::back($page);
         }
         if (!$problems) {
             Admin::notice('success', __('Settings saved.', 's-edv-mail'));
-        }
-        if (Connections::$chosen_backup !== '') {
-            /* translators: %s: name of the connection. */
-            Admin::notice('info', sprintf(__('“%s” is now the backup connection. Emails go out through it when the main connection fails.', 's-edv-mail'), Connections::$chosen_backup));
         }
         self::back($page);
     }
@@ -245,6 +243,9 @@ final class Actions
             static fn(string $field): array => Log::addresses($details[$field] ?? []),
             ['from', 'to', 'cc', 'bcc', 'reply_to', 'former', 'blocked']
         ));
+        // A copy that became the main recipient is still no direct recipient. Entries of the first package do not say whether
+        // that happened, so with a blocked recipient all of theirs count as copies.
+        $data['raised'] ??= Log::addresses($details['raised'] ?? (empty($details['blocked']) ? [] : $details['to'] ?? []));
         $before = Queue::added();
         $sent = Transport::active()
             && Log::with_origin($entry['created_at'], static fn(): bool => Payload::send($data));
@@ -274,6 +275,7 @@ final class Actions
     private static function redirected(array $data, string $recipient): array
     {
         $data['to'] = [$recipient];
+        $data['raised'] = [];
         $data['headers'] = array_values(array_filter(
             (array) $data['headers'],
             static fn($header): bool => is_string($header) && str_starts_with($header, 'Content-Type:')
@@ -384,7 +386,7 @@ final class Actions
             /* translators: 1: number of deleted entries, 2: number of skipped entries. */
             ? sprintf(__('Deleted: %1$d. Skipped: %2$d.', 's-edv-mail'), $done, $skipped)
             /* translators: 1: number of emails sent again, 2: number of emails waiting in the queue, 3: number of skipped emails. */
-            : sprintf(__('Sent again: %1$d. Waiting in the queue: %2$d. Skipped: %3$d. Only emails with archived content can be sent again.', 's-edv-mail'), $done, $queued, $skipped));
+            : sprintf(__('Accepted again: %1$d. Waiting in the queue: %2$d. Skipped: %3$d. Only emails with archived content can be sent again.', 's-edv-mail'), $done, $queued, $skipped));
         self::back(Admin::LOG, $view);
     }
 
@@ -438,19 +440,39 @@ final class Actions
             $passphrase === '' => __('Enter the passphrase that was chosen for the export.', 's-edv-mail'),
             default => '',
         };
-        $problems = $refusal === '' ? Transfer::import($content, $passphrase) : null;
-        if ($problems === null) {
+        $result = $refusal === '' ? Transfer::import($content, $passphrase, absint(self::text('lost'))) : ['state' => 'unreadable'];
+        if ($result['state'] === 'unreadable') {
             Admin::notice('error', ($refusal !== '' ? $refusal : __('The passphrase does not fit this file, or the file was changed after the export.', 's-edv-mail')) . ' ' . __('Nothing was changed.', 's-edv-mail'));
             self::back(Admin::OPTIONS);
         }
-        Admin::notice('success', $problems
-            ? __('The settings were imported, except for the points listed here. Sending is off: check the connection, turn sending on and send a test email.', 's-edv-mail')
-            : __('The settings were imported. Sending is off: check the connection, turn sending on and send a test email.', 's-edv-mail'));
+        if ($result['state'] === 'refused') {
+            Admin::notice('error', __('The settings file was not imported. Nothing was changed. These points do not fit this website:', 's-edv-mail'));
+            foreach (array_slice($result['problems'], 0, 50) as $problem) {
+                Admin::notice('warning', $problem);
+            }
+            self::back(Admin::OPTIONS);
+        }
+        if ($result['state'] === 'confirm') {
+            Admin::notice('warning', Queue::lost_text($result['lost']) . ' ' . __('Nothing was changed yet. To import the file anyway, choose it again and confirm the deletion.', 's-edv-mail'));
+            self::back(Admin::OPTIONS, ['lost' => $result['lost']], 's-edv-mail-settings-file');
+        }
+        if ($result['state'] !== 'done') {
+            Admin::notice('error', $result['state'] === 'failed'
+                ? __('The import was interrupted. The former settings were restored.', 's-edv-mail')
+                : __('The import was interrupted and the former settings could not be restored completely. Check all tabs before you turn on sending.', 's-edv-mail'));
+            self::back(Admin::OPTIONS);
+        }
+        Admin::notice('success', SiteCopy::state() === 'copy'
+            ? __('The settings were imported. Sending through S-EDV Mail is off. Check the connection, turn sending on and send a test email.', 's-edv-mail')
+            : __('The settings were imported. Sending through S-EDV Mail is off. Until you turn it on again, WordPress sends its emails on its own, as without this plugin. Check the connection, turn sending on and send a test email.', 's-edv-mail'));
+        if (Queue::retention_warning() !== '') {
+            Admin::notice('warning', Queue::retention_warning());
+        }
         if (Settings::oauth(false) !== [] && Settings::oauth() === []) {
             Admin::notice('warning', __('This website is not connected to the Google or Microsoft account yet. Use “Connect account” below, a connection only counts for one website.', 's-edv-mail'));
         }
-        foreach (array_slice($problems, 0, 50) as $problem) {
-            Admin::notice('warning', $problem);
+        foreach ($result['notes'] as $note) {
+            Admin::notice('warning', $note);
         }
         self::back(Admin::SETUP);
     }
@@ -478,7 +500,7 @@ final class Actions
             $rows = Log::export_rows($cursor, $status, $search);
             foreach ($rows as $row) {
                 $cursor = (int) $row['id'];
-                $lines[] = [Log::sent_time($row), $cursor, Log::status_label($row['failure']), self::cell($row['recipients']), self::cell($row['subject'])];
+                $lines[] = [Log::sent_time($row), $cursor, Log::status_label($row['failure']), self::cell(Log::direct_recipients($row)), self::cell($row['subject'])];
             }
             foreach ($lines as $line) {
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV download, cells are quoted by csv_line().
@@ -562,12 +584,13 @@ final class Actions
             self::back(Admin::SETUP);
         }
         /* translators: %s: name of a mail plugin. */
-        Admin::notice('success', sprintf(__('The connection of %s was taken over. Send a test email now. Then deactivate the other plugin under “Plugins”, if it is still active.', 's-edv-mail'), $found['label']));
+        Admin::notice('success', sprintf(__('The connection of %s was taken over. If the other plugin is still active, deactivate it under “Plugins” first. Its settings stay stored. Then send a test email.', 's-edv-mail'), $found['label']));
         self::back(Admin::SETUP, [], 's-edv-mail-test');
     }
 
     /**
-     * Stores the answer whether this website is a test copy.
+     * Stores the answer whether this website is a test copy. A copy drops its waiting emails, so their number has to be
+     * the one the user has seen.
      */
     public static function site(): void
     {
@@ -576,13 +599,26 @@ final class Actions
         if (!in_array($answer, ['copy', 'live'], true)) {
             wp_die(esc_html__('Unknown form.', 's-edv-mail'), '', ['response' => 400]);
         }
+        $waiting = $answer === 'copy' ? Queue::waiting() : 0;
+        if ($waiting > 0 && absint(self::text('confirmed')) !== $waiting) {
+            /* translators: %s: number of emails. */
+            Admin::notice('warning', sprintf(_n('The number of waiting emails has changed. %s email would be deleted without being sent. Nothing was changed yet, confirm again.', 'The number of waiting emails has changed. %s emails would be deleted without being sent. Nothing was changed yet, confirm again.', $waiting, 's-edv-mail'), number_format_i18n($waiting)));
+            self::back(Admin::SETUP);
+        }
         if (!SiteCopy::answer($answer === 'copy')) {
             Admin::notice('error', __('The answer could not be stored. Nothing was changed.', 's-edv-mail'));
             self::back(Admin::SETUP);
         }
-        Admin::notice('success', $answer === 'copy'
-            ? __('This website is now marked as a test copy. Waiting emails were dropped, new ones are not sent.', 's-edv-mail')
-            : __('This website sends emails again. Waiting emails go out within the next minutes.', 's-edv-mail'));
+        $text = match (true) {
+            $answer === 'copy' => __('This website is now marked as a test copy.', 's-edv-mail'),
+            !Settings::enabled() => __('This website is marked as the live website. Sending is off, so waiting emails stay in the queue.', 's-edv-mail'),
+            default => __('This website sends emails again. Waiting emails that are not too old go out with the next runs of the background task, within the send limit.', 's-edv-mail'),
+        };
+        if ($waiting > 0) {
+            /* translators: %s: number of emails. */
+            $text .= ' ' . sprintf(_n('%s waiting email was deleted without being sent.', '%s waiting emails were deleted without being sent.', $waiting, 's-edv-mail'), number_format_i18n($waiting));
+        }
+        Admin::notice('success', $text);
         self::back(Admin::SETUP);
     }
 

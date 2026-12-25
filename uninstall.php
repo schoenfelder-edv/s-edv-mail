@@ -19,12 +19,12 @@ function s_edv_mail_remove_site_data(): void
     wp_clear_scheduled_hook('s_edv_mail_maintenance');
     foreach ([
         'settings', 'connections', 'alerts', 'alert_state', 'alert_lock', 'schema', 'heartbeat',
-        'storage_error', 'queue_error', 'last_summary', 'summary_attempt', 'delivery_token', 'stepped_aside', 'site', 'websites',
+        'storage_error', 'queue_error', 'last_summary', 'summary_attempt', 'delivery_token', 'stepped_aside', 'site', 'websites', 'log_cleanup', 'released',
     ] as $s_edv_mail_suffix) {
         delete_option('s_edv_mail_' . $s_edv_mail_suffix);
     }
     // Cached values with a fixed name are removed through WordPress, so an object cache drops them as well.
-    foreach (['token', 'token_refused', 'install_retry', 'dns'] as $s_edv_mail_suffix) {
+    foreach (['token', 'token_refused', 'install_retry', 'dns_result'] as $s_edv_mail_suffix) {
         delete_transient('s_edv_mail_' . $s_edv_mail_suffix);
     }
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- removes the plugin's own cached values.

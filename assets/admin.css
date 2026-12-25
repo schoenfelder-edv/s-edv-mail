@@ -80,6 +80,12 @@
     color: var(--sem-bad);
 }
 
+/* Port and encryption are chosen as a pair, the single fields are only for another port */
+
+.s-edv-mail .has-pair .s-edv-mail-other-port {
+    display: none;
+}
+
 /* Navigation */
 
 .s-edv-mail .s-edv-mail-tabs {
@@ -155,7 +161,7 @@
 }
 
 .s-edv-mail-card .form-table th {
-    width: 190px;
+    width: 210px;
     padding: 14px 10px 14px 0;
     font-weight: 500;
     color: var(--sem-ink);
@@ -679,6 +685,31 @@
     text-align: center;
 }
 
+.s-edv-mail-popover-video {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 6px 0;
+    color: var(--sem-teal-ink);
+    font-weight: 600;
+}
+
+.s-edv-mail-popover-video:hover {
+    color: var(--sem-navy);
+}
+
+.s-edv-mail-popover-video:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--sem-teal);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.s-edv-mail-popover-video svg {
+    flex: none;
+}
+
 .s-edv-mail-print-hint {
     display: none;
 }
@@ -713,9 +744,24 @@
         padding: 16px;
     }
 
+    /* Long translations break instead of widening the page. */
+    .s-edv-mail .button {
+        height: auto;
+        white-space: normal;
+    }
+
+    .s-edv-mail-pill {
+        white-space: normal;
+    }
+
     .s-edv-mail-card .form-table th {
         width: auto;
         padding-bottom: 4px;
+    }
+
+    /* The button text of a file field is long in some browser languages and would widen the page. */
+    .s-edv-mail input[type="file"] {
+        width: 100%;
     }
 
     /* Wide lists scroll inside themselves instead of moving the whole page sideways. */

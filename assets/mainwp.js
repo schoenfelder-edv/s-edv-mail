@@ -25,20 +25,28 @@
     }
 
     /**
-     * Sends the command to one website and shows the answer in its row.
+     * Sends the command to one website and shows the answer in its row. If the website would lose waiting emails, their number
+     * is confirmed first.
      */
-    function send(command, box) {
+    function send(command, box, confirmed) {
         var cells = box.closest('tr').querySelectorAll('[data-text]');
         cells[0].textContent = config.working;
         return fetch(config.address, {
             method: 'POST',
             credentials: 'same-origin',
-            body: new URLSearchParams({ action: config.action, _ajax_nonce: config.nonce, command: command, site: box.value })
+            body: new URLSearchParams({ action: config.action, _ajax_nonce: config.nonce, command: command, site: box.value, confirmed: confirmed || 0 })
         }).then(function (response) {
             return response.json();
         }).then(function (answer) {
             if (!answer.success) {
                 throw new Error();
+            }
+            if (answer.data.question) {
+                if (window.confirm(answer.data.question)) {
+                    return send(command, box, answer.data.lost);
+                }
+                cells[0].textContent = config.cancelled;
+                return;
             }
             answer.data.forEach(function (text, index) {
                 cells[index].textContent = text;

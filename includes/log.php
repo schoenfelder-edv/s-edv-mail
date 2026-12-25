@@ -16,6 +16,7 @@ defined('ABSPATH') || exit;
  */
 final class Log
 {
+    public const CLEANUP = 's_edv_mail_log_cleanup';
     public const STORAGE_ERROR = 's_edv_mail_storage_error';
     public const REDACTED = '{"erased":true}';
     public const PER_PAGE = 25;
@@ -116,7 +117,8 @@ final class Log
     {
         global $wpdb;
         $created = self::origin();
-        if ($created <= self::cutoff()) {
+        // Without the plugin on this website of the network nothing would delete the entry again.
+        if ($created <= self::cutoff() || !Settings::active_here()) {
             return;
         }
         $email = $mailer !== null ? self::from_mailer($mailer) : self::from_arguments($mail, $message);
@@ -135,7 +137,7 @@ final class Log
                 'order_id' => $email['order'],
                 'pending' => !$quiet && ($failure !== '' || $email['fallback']) ? Alerts::pending_flags() : 0,
                 'recipients' => substr(implode(', ', array_merge($email['to'], $email['cc'], $email['bcc'])), 0, 2000),
-                'subject' => Settings::utf8($email['subject'], 4096),
+                'subject' => Settings::utf8(Settings::mask($email['subject']), 4096),
                 'details' => $details,
             ], ['%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s']) !== false;
             if ($saved && $failure === '' && $mailer) {
@@ -161,16 +163,22 @@ final class Log
      */
     private static function from_mailer(Mailer $mailer): array
     {
-        $people = static fn(array $entries): array => array_map(static fn(array $entry): string => Payload::person((string) $entry[0], (string) ($entry[1] ?? '')), array_values($entries));
+        $people = [];
+        foreach (['to', 'cc', 'bcc', 'Reply-To'] as $kind) {
+            $people[$kind] = $mailer->s_edv_mail_people($kind);
+        }
+        $lines = static fn(string $kind): array => array_map(static fn(array $entry): string => Payload::person((string) $entry[0], (string) ($entry[1] ?? '')), $people[$kind]);
         // The sender the message arrived with, so that a copy sent again takes the same route.
         $from = '';
-        if (is_email($mailer->s_edv_mail_from)) {
+        $sender = (string) Blocked::ascii($mailer->s_edv_mail_from);
+        if (is_email($sender)) {
             $name = preg_match('/[<>"\\\\[:cntrl:]]/', $mailer->s_edv_mail_from_name) ? '' : trim($mailer->s_edv_mail_from_name);
-            $from = $name !== '' ? $name . ' <' . $mailer->s_edv_mail_from . '>' : $mailer->s_edv_mail_from;
+            $from = $name !== '' ? $name . ' <' . $sender . '>' : $sender;
         }
         $files = $mailer->getAttachments();
         return [
-            'sensitive' => $mailer->s_edv_mail_sensitive,
+            // A plugin can add a link after the email was classified.
+            'sensitive' => $mailer->s_edv_mail_sensitive || Transport::private_link(['message' => $mailer->s_edv_mail_original_body, 'subject' => (string) $mailer->Subject]),
             'source' => $mailer->s_edv_mail_source,
             'former' => $mailer->s_edv_mail_former,
             'test' => $mailer->s_edv_mail_test,
@@ -178,21 +186,25 @@ final class Log
             'subject' => (string) $mailer->Subject,
             'body' => $mailer->s_edv_mail_original_body,
             'html' => $mailer->s_edv_mail_html(),
+            'charset' => $mailer->CharSet,
+            // Older WordPress versions lose the boundary of a finished multipart text.
+            'complete' => !$mailer->s_edv_mail_incomplete && $mailer->s_edv_mail_boundary() === '' && preg_match('#^\s*multipart/(?!alternative)#i', (string) $mailer->ContentType) !== 1,
             'files' => $files,
             'file_names' => array_column($files, 2),
-            'sender' => $mailer->From,
-            'to' => array_column($mailer->getToAddresses(), 0),
-            'cc' => array_column($mailer->getCcAddresses(), 0),
-            'bcc' => array_column($mailer->getBccAddresses(), 0),
-            'reply_to' => array_column($mailer->getReplyToAddresses(), 0),
+            'sender' => (string) Blocked::ascii($mailer->From),
+            'to' => array_column($people['to'], 0),
+            'cc' => array_column($people['cc'], 0),
+            'bcc' => array_column($people['bcc'], 0),
+            'reply_to' => array_column($people['Reply-To'], 0),
             'lines' => [
                 'From' => $from === '' ? [] : [$from],
-                'To' => $people($mailer->getToAddresses()),
-                'Cc' => $people($mailer->getCcAddresses()),
-                'Bcc' => $people($mailer->getBccAddresses()),
-                'Reply-To' => $people($mailer->getReplyToAddresses()),
+                'To' => $lines('to'),
+                'Cc' => $lines('cc'),
+                'Bcc' => $lines('bcc'),
+                'Reply-To' => $lines('Reply-To'),
             ],
             'blocked' => $mailer->s_edv_mail_blocked,
+            'raised' => $mailer->s_edv_mail_raised,
             'connection' => $mailer->s_edv_mail_connection,
             'rule' => $mailer->s_edv_mail_rule,
             'fallback' => $mailer->s_edv_mail_fallback_used,
@@ -207,11 +219,14 @@ final class Log
      */
     private static function from_arguments(array $mail, array $message): array
     {
-        $resolved = isset($mail['message']) ? Payload::resolve($mail) : ['html' => false, 'from' => ''];
-        $to = self::addresses($mail['to'] ?? []);
+        $resolved = isset($mail['message']) ? Payload::resolve($mail) : ['html' => false, 'from' => '', 'charset' => '', 'boundary' => false];
+        // Domains with umlauts are stored in their technical form, so a request for erasure finds them.
+        $mail = map_deep(['to' => $mail['to'] ?? [], 'headers' => $mail['headers'] ?? []], [Blocked::class, 'ascii']) + $mail;
+        $to = self::addresses($mail['to']);
         $cc = self::header_addresses($mail, 'Cc');
         $bcc = self::header_addresses($mail, 'Bcc');
         $reply = self::header_addresses($mail, 'Reply-To');
+        $from = (string) Blocked::ascii($resolved['from']);
         return [
             'sensitive' => (bool) ($message['sensitive'] ?? true),
             'source' => (string) ($message['source'] ?? ''),
@@ -221,6 +236,8 @@ final class Log
             'subject' => (string) ($mail['subject'] ?? ''),
             'body' => isset($mail['message']) ? (string) $mail['message'] : null,
             'html' => $resolved['html'],
+            'charset' => $resolved['charset'],
+            'complete' => !$resolved['boundary'],
             'files' => null,
             'file_names' => Payload::file_names($mail),
             'sender' => Settings::get()['from'],
@@ -228,8 +245,9 @@ final class Log
             'cc' => $cc,
             'bcc' => $bcc,
             'reply_to' => $reply,
-            'lines' => ['From' => $resolved['from'] === '' ? [] : [$resolved['from']], 'To' => $to, 'Cc' => $cc, 'Bcc' => $bcc, 'Reply-To' => $reply],
+            'lines' => ['From' => $from === '' ? [] : [$from], 'To' => $to, 'Cc' => $cc, 'Bcc' => $bcc, 'Reply-To' => $reply],
             'blocked' => [],
+            'raised' => $message['raised'] ?? [],
             'connection' => '',
             'rule' => [],
             'fallback' => false,
@@ -250,43 +268,107 @@ final class Log
         $store_files = $settings['store_files'] && !$email['sensitive'] && apply_filters('s_edv_mail_archive_attachments', true, $mail) === true;
         $body = $store_body ? (string) $email['body'] : '';
         $snapshot = $store_files && $email['files'] !== null ? Payload::mailer_files($email['files']) : null;
-        $complete = strlen($body) <= Payload::MAX_BODY;
+        $whole = strlen($body) <= Payload::MAX_BODY;
+        // The archive only takes UTF-8. Some other character sets consist of plain ASCII bytes and look valid.
+        $readable = preg_match('//u', $body . $email['subject']) === 1 && in_array(strtolower($email['charset']), ['utf-8', 'utf8', 'us-ascii', ''], true);
+        // WordPress also sends an email without a file that does not exist. A copy without it must not go out as the original.
+        $missing = $email['files'] !== null && count(Payload::file_names($mail)) > count($email['files']);
         $sealed = $store_body || $snapshot ? Vault::seal([
             'to' => $email['lines']['To'],
             'subject' => $email['subject'],
             'message' => substr($body, 0, Payload::MAX_BODY),
             'headers' => self::archived_headers($mail, $email),
             'source' => $email['source'],
-            'replayable' => $store_body && $complete && $email['to'] !== [] && ($email['file_names'] === [] || $snapshot !== null),
+            'replayable' => $store_body && $whole && $readable && $email['complete'] && !$missing && $email['to'] !== [] && ($email['file_names'] === [] || $snapshot !== null),
         ] + ($snapshot ?? ['attachments' => [], 'embeds' => []])) : '';
         return wp_json_encode([
             'from' => $email['sender'],
+            'raised' => $email['raised'],
             'to' => $email['to'],
             'cc' => $email['cc'],
             'bcc' => $email['bcc'],
             'reply_to' => $email['reply_to'],
             'body_saved' => $store_body && $sealed !== '',
-            'body_truncated' => !$complete,
+            'body_truncated' => !$whole,
             // Why the content is missing although the archive is on.
             'body_skipped' => match (true) {
                 $email['body'] === null => 'queue',
                 !$settings['store_body'] => '',
                 $email['sensitive'] => 'sensitive',
                 !$archive => 'filter',
+                $sealed === '' => 'storage',
                 default => '',
             },
-            'attachments' => $email['file_names'],
+            // The names of the files are only in the encrypted copy.
+            'attachments' => count($email['file_names']),
             'source' => $email['source'],
-            // A copy remembers the addresses of the original email, so a request for erasure also finds the copy.
-            'former' => array_values(array_unique(self::addresses($email['former']))),
+            // A copy remembers the addresses of the original email, so a request for erasure also finds the copy. The archived
+            // sender can be a visitor whose address the settings have replaced.
+            'former' => array_values(array_unique(self::addresses(array_merge($email['former'], $sealed !== '' ? $email['lines']['From'] : [])))),
             'blocked' => $email['blocked'],
             'connection' => $email['connection'],
             'rule' => $email['rule'],
             'fallback' => $email['fallback'],
-            'problem' => $failure !== '' ? Guidance::compact($email['problem']) : [],
-            'first_problem' => Guidance::compact($email['first_problem']),
+            'problem' => $failure !== '' ? Guidance::compact(self::without_files($email['problem'], $email)) : [],
+            'first_problem' => Guidance::compact(self::without_files($email['first_problem'], $email)),
             'sealed' => $sealed,
         ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * Takes the paths and names of the attached files out of the answer of a server or of the mailer.
+     */
+    private static function without_files(array $problem, array $email): array
+    {
+        $files = (array) $email['files'];
+        // The bytes of a file that exists only in memory stand where the path of the others does.
+        $paths = array_column(array_filter($files, static fn(array $file): bool => !$file[5]), 0);
+        $names = array_filter(array_merge($paths, array_column($files, 1), $email['file_names']), static fn($name): bool => is_string($name) && strlen($name) > 3);
+        foreach (array_intersect_key($problem, ['message' => '', 'detail' => '']) as $key => $text) {
+            $problem[$key] = str_replace($names, '***', (string) $text);
+        }
+        return $problem;
+    }
+
+    /**
+     * Brings entries of the first package into the current form, 50 with each run: the number of attachments instead of
+     * their names, no recognizable secrets in the subject and the answer of the server, and the original sender of an archived
+     * copy where a request about personal data finds it. The copy itself stays as it is.
+     */
+    public static function clean_up(): void
+    {
+        global $wpdb;
+        $last = get_option(self::CLEANUP);
+        if ($last === false) {
+            return;
+        }
+        $ids = $wpdb->get_col($wpdb->prepare('SELECT id FROM %i WHERE id > %d AND erased = 0 ORDER BY id LIMIT 50', self::table(), (int) $last));
+        if ($wpdb->last_error !== '') {
+            return;
+        }
+        foreach ($ids as $id) {
+            // Read one at a time, because an archived email can take several megabytes.
+            $row = $wpdb->get_row($wpdb->prepare('SELECT subject, details FROM %i WHERE id = %d', self::table(), $id), ARRAY_A);
+            $details = $row ? json_decode($row['details'], true) : null;
+            if (!is_array($details)) {
+                continue;
+            }
+            $archived = Vault::open((string) ($details['sealed'] ?? ''));
+            $details['former'] = array_values(array_unique(self::addresses(array_merge((array) ($details['former'] ?? []), $archived === null ? [] : self::header_addresses($archived, 'From')))));
+            $names = array_filter((array) ($details['attachments'] ?? []), static fn($name): bool => is_string($name) && strlen($name) > 3);
+            if (is_array($details['attachments'] ?? null)) {
+                $details['attachments'] = count($details['attachments']);
+            }
+            foreach (['problem', 'first_problem'] as $key) {
+                $details[$key] = Guidance::compact(self::without_files((array) ($details[$key] ?? []), ['files' => [], 'file_names' => $names]));
+            }
+            $json = wp_json_encode($details, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES);
+            // An entry that was erased in the meantime stays erased.
+            if ($json === false || $wpdb->update(self::table(), ['subject' => Settings::mask($row['subject']), 'details' => $json], ['id' => $id, 'erased' => 0]) === false) {
+                return;
+            }
+        }
+        $ids === [] ? delete_option(self::CLEANUP) : update_option(self::CLEANUP, (int) end($ids), false);
     }
 
     /**
@@ -347,9 +429,9 @@ final class Log
     public static function resend_messages(): array
     {
         return [
-            'sent' => __('The email was sent again.', 's-edv-mail'),
-            'queued' => __('The email waits in the queue. The background task sends it within the next minutes or when the send limit allows it.', 's-edv-mail'),
-            'failed' => __('The email could not be sent again.', 's-edv-mail'),
+            'sent' => __('The email was sent again and accepted. Whether it arrives only the inbox shows.', 's-edv-mail'),
+            'queued' => __('The email waits in the queue. The background task sends it when its turn comes and the send limit allows it.', 's-edv-mail'),
+            'failed' => __('The email was not sent again, or its result is unclear. If the attempt was made, a new entry in the email log names the reason.', 's-edv-mail'),
         ];
     }
 
@@ -433,6 +515,7 @@ final class Log
             'message' => __('Message rejected', 's-edv-mail'),
             'limit' => __('Send limit reached', 's-edv-mail'),
             'account' => __('Account not cleared for sending', 's-edv-mail'),
+            'uncertain' => __('Result unclear', 's-edv-mail'),
             'queue_error' => __('Queue could not process the message', 's-edv-mail'),
             'queue_uncertain' => __('Result unclear after an interruption', 's-edv-mail'),
             'queue_full' => __('Too many waiting emails from this sender', 's-edv-mail'),
@@ -488,7 +571,8 @@ final class Log
     }
 
     /**
-     * The next EXPORT_BATCH entries for the CSV file, older than the entry with the number $cursor.
+     * The next EXPORT_BATCH entries for the CSV file, older than the entry with the number $cursor. Of the details only the
+     * beginning is read, which names sender and direct recipients, because the archived content can be large.
      */
     public static function export_rows(int $cursor, string $status, string $search): array
     {
@@ -496,13 +580,29 @@ final class Log
         $mode = self::mode($status);
         $like = '%' . $wpdb->esc_like($search) . '%';
         return (array) $wpdb->get_results($wpdb->prepare(
-            "SELECT id, created_at, sent_at, failure, recipients, subject FROM %i
+            "SELECT id, created_at, sent_at, failure, subject,
+             CASE WHEN LOCATE(',\"cc\":', details) > 0 THEN LEFT(details, LOCATE(',\"cc\":', details) - 1) ELSE '' END AS head,
+             LOCATE('\"blocked\":[\"', details) > 0 AS reduced FROM %i
              WHERE id < %d AND created_at > %s AND erased = 0
              AND (%d = 0 OR (%d = 1 AND failure <> '') OR (%d = 2 AND failure = ''))
              AND (%s = '' OR subject LIKE %s OR recipients LIKE %s)
              ORDER BY id DESC LIMIT %d",
             self::table(), $cursor, self::cutoff(), $mode, $mode, $mode, $search, $like, $like, self::EXPORT_BATCH
         ), ARRAY_A);
+    }
+
+    /**
+     * Direct recipients of a row from export_rows() or of_order(), without Cc and Bcc. A copy that became the main recipient,
+     * because all others are blocked, stays out. Empty if the entry does not say who they were.
+     */
+    public static function direct_recipients(array $row): string
+    {
+        $data = json_decode($row['head'] . '}', true);
+        // Entries of the first package do not say whether a blocked recipient was replaced by a copy.
+        if (!isset($data['raised']) && $row['reduced']) {
+            return '';
+        }
+        return implode(', ', array_diff(self::addresses($data['to'] ?? []), self::addresses($data['raised'] ?? [])));
     }
 
     /**
@@ -535,8 +635,10 @@ final class Log
     {
         global $wpdb;
         return (array) $wpdb->get_results($wpdb->prepare(
-            'SELECT id, created_at, sent_at, failure, recipients, subject FROM %i
-             WHERE order_id = %d AND erased = 0 AND created_at > %s ORDER BY id DESC LIMIT %d',
+            "SELECT id, created_at, sent_at, failure, subject,
+             CASE WHEN LOCATE(',\"cc\":', details) > 0 THEN LEFT(details, LOCATE(',\"cc\":', details) - 1) ELSE '' END AS head,
+             LOCATE('\"blocked\":[\"', details) > 0 AS reduced FROM %i
+             WHERE order_id = %d AND erased = 0 AND created_at > %s ORDER BY id DESC LIMIT %d",
             self::table(), $order, self::cutoff(), $limit
         ), ARRAY_A);
     }
@@ -597,5 +699,30 @@ final class Log
             )) !== false && $done;
         }
         return $done;
+    }
+
+    /**
+     * Gives entries the flag of an alert channel back, because the alert was not accepted.
+     */
+    public static function mark_waiting(array $ids, int $flag): void
+    {
+        global $wpdb;
+        foreach (array_chunk(array_map('intval', $ids), 500) as $chunk) {
+            // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared -- one placeholder for each number of the list.
+            $wpdb->query($wpdb->prepare(
+                'UPDATE %i SET pending = pending + %d WHERE (pending & %d) = 0 AND erased = 0 AND id IN (' . implode(',', array_fill(0, count($chunk), '%d')) . ')',
+                self::table(), $flag, $flag, ...$chunk
+            ));
+        }
+    }
+
+    /**
+     * Drops the open alerts of one or several channels, all of them or none. The entries themselves stay. Returns false if
+     * the database refuses it.
+     */
+    public static function drop_pending(int $flags): bool
+    {
+        global $wpdb;
+        return $wpdb->query($wpdb->prepare('UPDATE %i SET pending = pending - (pending & %d) WHERE (pending & %d) <> 0', self::table(), $flags, $flags)) !== false;
     }
 }

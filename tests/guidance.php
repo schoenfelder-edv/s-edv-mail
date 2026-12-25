@@ -29,7 +29,7 @@ $cases = [
     // Sign-in
     ['authentication', $service, 'signin', 'The mail service did not accept the API key'],
     ['authentication', ['oauth' => true, 'code' => 535, 'detail' => '5.7.139 SmtpClientAuthentication is disabled'] + $smtp, 'signin', 'Microsoft 365 does not allow sending through SMTP for this mailbox'],
-    ['authentication', ['code' => 535, 'detail' => '5.7.139 Authentication unsuccessful'] + $smtp, 'signin', 'Microsoft 365 does not allow the sign-in with a password for this mailbox'],
+    ['authentication', ['code' => 535, 'detail' => '5.7.139 Authentication unsuccessful'] + $smtp, 'signin', 'Microsoft 365 refused the sign-in with a password'],
     ['authentication', ['oauth' => true, 'code' => 535] + $smtp, 'signin', 'The mail server did not accept the connected account'],
     ['authentication', ['oauth' => true] + $smtp, 'signin', 'The connected account did not grant access'],
     ['authentication', ['host' => 'smtp.gmail.com', 'code' => 535] + $smtp, 'signin', 'The mail provider expects an app password'],
@@ -68,7 +68,7 @@ $cases = [
     ['mail_error', ['reason' => 'unreadable'] + $smtp, '', 'An attachment could not be read'],
     ['mail_error', ['code' => 421] + $smtp, 'message', 'The mail server is busy at the moment'],
     ['mail_error', ['mailer' => 'webserver'], 'connect', 'The web server could not send the email itself'],
-    ['mail_error', ['status' => 502] + $service, 'message', 'The mail service has a problem at the moment'],
+    ['mail_error', ['uncertain' => true, 'status' => 502] + $service, 'message', 'It is unclear whether the email was sent'],
     ['mail_error', $smtp, '', 'The email could not be sent'],
     ['not a category', [], '', 'The email could not be sent'],
 ];

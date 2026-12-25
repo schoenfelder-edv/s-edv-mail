@@ -6,6 +6,7 @@
 
 namespace SchoenfelderEDV\Mail\Tests;
 
+use SchoenfelderEDV\Mail\Log;
 use SchoenfelderEDV\Mail\Settings;
 use SchoenfelderEDV\Mail\Vault;
 
@@ -33,6 +34,8 @@ $links = [
     'a new address for a user' => 'https://example.test/wp-admin/profile.php?newuseremail=abc',
     'an activation in a network' => 'https://example.test/wp-activate.php?key=abc',
     'an activation in a shop' => 'https://example.test/my-account/?activate=1700000000%3Aabc',
+    'a password link of a shop' => 'https://example.test/my-account/lost-password/?key=abcdef&id=1',
+    'a sign-in link' => 'https://example.test/?magic_login_token=abcdef123',
     'exported personal data' => 'https://example.test/wp-content/uploads/wp-personal-data-exports/file.zip',
 ];
 foreach ($links as $what => $link) {
@@ -42,6 +45,36 @@ foreach ($links as $what => $link) {
 }
 wp_mail('a@example.test', 'Plugins', 'https://example.test/wp-admin/plugins.php?activate=true');
 check('an ordinary link does not keep a text out of the archive', last_entry()['details']['body_saved'] === true, last_entry());
+
+wp_mail('a@example.test', 'Newsletter', 'https://example.test/?unsubscribe_token=abcdef123', ['List-Unsubscribe: <https://example.test/?token=abcdef123>']);
+check('a link to unsubscribe does not either', last_entry()['details']['body_saved'] === true, last_entry());
+wp_mail('a@example.test', 'Your login code: 482913', 'Text');
+check('a code in the subject is hidden in the log', last_entry()['subject'] === 'Your login code: ***' && last_entry()['details']['body_skipped'] === 'sensitive' && !str_contains(serialize(last_entry()), '482913')
+    && str_contains(Run::$requests[array_key_last(Run::$requests)]['body'], '482913'), last_entry());
+foreach (['Order 48291 completed', 'Invoice RE-2026-4711', 'SMTP code: 550'] as $text) {
+    check("not a secret: $text", Settings::mask($text) === $text);
+}
+
+// Attachments
+$file = get_temp_dir() . 'private-name.txt';
+file_put_contents($file, 'File');
+Settings::save_options(['store_body' => 1, 'retention' => 30, 'rate_period' => 'hour']);
+wp_mail('a@example.test', 'File', 'Text', '', [$file]);
+check('without the archive of files only their number is stored', last_entry()['details']['attachments'] === 1 && !str_contains(serialize(last_entry()), basename($file))
+    && Vault::open(last_entry()['details']['sealed'])['replayable'] === false, last_entry());
+Settings::save_options(['store_body' => 1, 'store_files' => 1, 'retention' => 30, 'rate_period' => 'hour']);
+wp_mail('a@example.test', 'File', 'Text', '', [$file]);
+$copy = Vault::open(last_entry()['details']['sealed']);
+check('with it the name is only in the encrypted copy', !str_contains(serialize(last_entry()), basename($file)) && $copy['attachments'][0]['name'] === basename($file) && $copy['replayable'] === true, last_entry());
+wp_mail('a@example.test', 'File', 'Text', '', [$file, $file . '.missing']);
+check('a copy without a file that was missing cannot be sent again', Vault::open(last_entry()['details']['sealed'])['replayable'] === false, last_entry());
+wp_delete_file($file);
+
+// Direct recipients in the CSV file
+wp_mail('direct@example.test', 'Copy', 'Text', ['Cc: cc@example.test', 'Bcc: bcc@example.test']);
+$row = Log::export_rows(PHP_INT_MAX, '', '')[0];
+check('the export names the direct recipient only', Log::direct_recipients($row) === 'direct@example.test' && Log::direct_recipients(['head' => '', 'reduced' => '0']) === '', $row);
+check('an old entry with a blocked recipient names none', Log::direct_recipients(['head' => '{"to":["copy@example.test"]', 'reduced' => '1']) === '');
 
 retrieve_password(get_userdata(1)->user_login);
 check('the password email of WordPress is not archived', last_entry()['details']['body_skipped'] === 'sensitive' && last_entry()['details']['sealed'] === '', last_entry());

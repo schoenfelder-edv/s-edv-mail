@@ -109,6 +109,9 @@ final class Health
             /* translators: %s: names of the tabs with affected passwords. */
             $problems[] = sprintf(__('The encryption key of this website has changed. Saved passwords and archived content can no longer be read. Enter the passwords and keys again in these tabs: %s.', 's-edv-mail'), implode(', ', array_intersect_key($places, array_flip($unreadable))));
         }
+        if (Alerts::connection_problem() !== '') {
+            $problems[] = Alerts::connection_problem();
+        }
         if (Settings::unusable_constants()) {
             /* translators: %s: names of constants in wp-config.php. */
             $problems[] = sprintf(__('The value of these constants in wp-config.php cannot be used: %s. Check the spelling. S_EDV_MAIL_HOST takes only the name of the server, S_EDV_MAIL_API_SERVICE the short name of a mail service such as brevo.', 's-edv-mail'), implode(', ', Settings::unusable_constants()));
@@ -122,6 +125,9 @@ final class Health
         if (get_option(Queue::STORAGE_ERROR)) {
             $problems[] = __('The queue could not store an email. Emails are sent at once as long as the send limit allows it. Check the database.', 's-edv-mail');
         }
+        if (Transport::active() && Queue::retention_warning() !== '') {
+            $problems[] = Queue::retention_warning();
+        }
         $waiting = Settings::enabled() ? 0 : Queue::waiting();
         if ($waiting > 0) {
             /* translators: %s: number of emails. */
@@ -130,7 +136,7 @@ final class Health
         $postponed = Transport::active() ? Queue::postponed() : 0;
         if ($postponed > 0) {
             /* translators: %s: number of emails. */
-            $problems[] = sprintf(_n('The mail server could not be reached. %s email waits in the queue for another attempt.', 'The mail server could not be reached. %s emails wait in the queue for another attempt.', $postponed, 's-edv-mail'), number_format_i18n($postponed));
+            $problems[] = sprintf(_n('The mail server could not be reached or refused for now. %s email waits in the queue for another attempt.', 'The mail server could not be reached or refused for now. %s emails wait in the queue for another attempt.', $postponed, 's-edv-mail'), number_format_i18n($postponed));
         }
         if (!wp_next_scheduled(CRON)) {
             $problems[] = __('The maintenance task is not scheduled. Deactivate and activate the plugin to restore it.', 's-edv-mail');
@@ -145,6 +151,7 @@ final class Health
      */
     public static function site_status(): array
     {
+        $copy = SiteCopy::state() === 'copy' ? SiteCopy::text() : '';
         $problems = Settings::enabled() ? array_merge(array_filter([SiteCopy::text()]), self::problems()) : self::problems();
         $failure = Settings::enabled() ? Log::last_failure() : null;
         $result = [
@@ -162,7 +169,7 @@ final class Health
         if (!Settings::enabled()) {
             $result['status'] = 'recommended';
             $result['label'] = __('S-EDV Mail is installed but sending is turned off', 's-edv-mail');
-            $result['description'] = '<p>' . esc_html__('This plugin does not send or log any emails at the moment. Set up a sending method and turn on sending.', 's-edv-mail') . '</p>';
+            $result['description'] = '<p>' . esc_html($copy !== '' ? $copy : __('This plugin does not send or log any emails at the moment. Set up a sending method and turn on sending.', 's-edv-mail')) . '</p>';
         } elseif ($problems) {
             $result['status'] = 'critical';
             $result['label'] = __('S-EDV Mail needs attention', 's-edv-mail');

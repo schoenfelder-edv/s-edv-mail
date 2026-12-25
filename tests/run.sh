@@ -25,9 +25,13 @@ run host-restricted.php
 # Some hosting companies turn off this function.
 run -d disable_functions=dns_get_record host-restricted.php
 run dns-check.php
+run -d disable_functions=dns_get_record dns-check.php
 run settings.php
 run queue.php
+run help.php
 run content.php
+run alerts.php
+run transfer.php
 run permissions.php
 
 exit "$failed"

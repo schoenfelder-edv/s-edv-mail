@@ -152,8 +152,9 @@ final class Delivery
     }
 
     /**
-     * Stores the reported state, marks a bounced email for the alert channels and blocks its recipient. Returns
-     * status 202 even if no email has this message ID, or an error object.
+     * Stores the reported state, marks a bounced email for the alert channels and blocks a recipient that does not exist.
+     * Returns status 202 even if no email has this message ID, or an error object. A report about an address that is not a
+     * recipient of the email changes nothing.
      */
     public static function accept(\WP_REST_Request $request)
     {
@@ -166,6 +167,14 @@ final class Delivery
         $state = (string) $request['status'];
         $event_time = gmdate('Y-m-d H:i:s', $at);
         $correlation = self::correlation((string) $request['message_id']);
+        $recipient = (string) $request['recipient'];
+        if ($recipient !== '') {
+            $named = strtolower((string) Blocked::ascii($recipient));
+            $ids = (array) $wpdb->get_col($wpdb->prepare('SELECT id FROM %i WHERE correlation = %s AND created_at > %s', self::table(), $correlation, Log::cutoff()));
+            if (array_filter($ids, static fn($id): bool => in_array($named, Blocked::recipients((int) $id), true)) === []) {
+                return new \WP_REST_Response(null, 202);
+            }
+        }
         // An email to several recipients has one entry. A bounce always counts, also when another recipient was reported first.
         $updated = $wpdb->query($wpdb->prepare(
             "UPDATE %i SET state = %s, event_at = %s WHERE correlation = %s AND created_at > %s AND created_at <= %s
@@ -177,7 +186,6 @@ final class Delivery
         if ($updated === false) {
             return new \WP_Error('s_edv_mail_delivery_storage', __('The delivery status could not be saved.', 's-edv-mail'), ['status' => 503]);
         }
-        $recipient = (string) $request['recipient'];
         // An email to several recipients can bounce more than once. The later reports change no state, but name another address.
         if ($state === 'bounced' && ($updated > 0 || $recipient !== '')) {
             $ids = $wpdb->get_col($wpdb->prepare(
@@ -189,7 +197,8 @@ final class Delivery
                 if ($updated === 0) {
                     continue;
                 }
-                foreach (Alerts::channels() as $flag) {
+                // A test copy raises no alert, also not later when it has become the live website.
+                foreach (SiteCopy::held() ? [] : Alerts::channels() as $flag) {
                     $wpdb->query($wpdb->prepare(
                         'UPDATE %i SET pending = pending + %d WHERE (pending & %d) = 0 AND id = %d',
                         Log::table(), $flag, $flag, $id

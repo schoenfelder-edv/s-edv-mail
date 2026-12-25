@@ -206,7 +206,7 @@ final class Tracking
     {
         global $wpdb;
         if (is_string($email) && is_email($email)) {
-            $wpdb->delete(self::table(), ['recipient' => $email], ['%s']);
+            $wpdb->delete(self::table(), ['recipient' => strtolower($email)], ['%s']);
         }
     }
 

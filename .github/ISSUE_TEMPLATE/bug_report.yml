@@ -41,7 +41,7 @@ body:
     attributes:
       label: Versions
       description: Plugin, WordPress and PHP. You find them under Tools, Site Health, Info.
-      placeholder: S-EDV Mail 1.0.0, WordPress 6.9, PHP 8.3
+      placeholder: Mail by Schönfelder EDV 1.0.1, WordPress 6.9, PHP 8.3
     validations:
       required: true
   - type: checkboxes

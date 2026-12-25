@@ -15,6 +15,32 @@
         return document.getElementById('s-edv-mail-s_edv_mail-' + name);
     }
 
+    /**
+     * Finds the pair that belongs to the values in the fields for port and encryption, and hides these two fields for it.
+     */
+    function showPair(select) {
+        var table = select.closest('table');
+        select.value = table.querySelector('[name$="[port]"]').value + '-' + table.querySelector('[name$="[encryption]"]').value;
+        if (select.selectedIndex === -1) {
+            select.value = '';
+        }
+        table.classList.toggle('has-pair', select.value !== '');
+    }
+
+    /* A usual pair of port and encryption is one choice. Only another port shows both fields. */
+    document.querySelectorAll('.s-edv-mail-pair').forEach(function (select) {
+        showPair(select);
+        select.addEventListener('change', function () {
+            var table = select.closest('table');
+            var pair = select.value.split('-');
+            if (pair.length === 2) {
+                table.querySelector('[name$="[port]"]').value = pair[0];
+                table.querySelector('[name$="[encryption]"]').value = pair[1];
+            }
+            table.classList.toggle('has-pair', pair.length === 2);
+        });
+    });
+
     /* Prefill server, port and encryption from the chosen mail provider. */
     var preset = document.getElementById('s-edv-mail-preset');
     if (preset && field('host')) {
@@ -31,6 +57,7 @@
             field('host').value = choice.host;
             field('port').value = choice.port;
             field('encryption').value = choice.encryption;
+            showPair(field('pair'));
         });
     }
 
@@ -204,6 +231,20 @@
             form.removeAttribute('aria-busy');
         }, downloads(form) ? 4000 : 180000);
     });
+
+    /* Options: a shorter storage time that deletes waiting emails is confirmed with their number. */
+    var storage = field('retention');
+    if (storage) {
+        storage.form.addEventListener('submit', function (event) {
+            var lost = config.lost[storage.value];
+            var confirmed = storage.form.querySelector('[name="s_edv_mail[retention_confirmed]"]');
+            confirmed.value = lost ? lost.count : '';
+            if (lost && !window.confirm(lost.question)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        });
+    }
 
     /* Changed settings are only kept after saving: a warning before leaving the page, and the test waits for the save. */
     var changed = [];

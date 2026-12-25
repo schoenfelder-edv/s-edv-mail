@@ -21,6 +21,10 @@ final class OptionsPage
         $stored = Alerts::stored();
         $channels = Alerts::channels();
         $labels = Alerts::labels();
+        $connection = (string) ($stored['email']['connection'] ?? Connections::PRIMARY);
+        // A deleted connection stays visible, so saving the form does not silently choose another one.
+        /* translators: %s: name of a connection. */
+        $choices = Connections::choices() + [$connection => sprintf(__('%s (no longer available)', 's-edv-mail'), $connection)];
 
         Fields::form_open('s_edv_mail_save', 's_edv_mail_save', ['section' => 'alerts']);
         Fields::card_open(
@@ -32,7 +36,7 @@ final class OptionsPage
         <table class="form-table" role="presentation"><tbody>
             <?php
             Fields::text('s_edv_mail[email_to]', __('Send alerts to', 's-edv-mail'), $stored['email']['to'] ?? '', ['type' => 'email']);
-            Fields::select('s_edv_mail[email_connection]', __('Send through', 's-edv-mail'), Connections::choices(), $stored['email']['connection'] ?? Connections::PRIMARY, [
+            Fields::select('s_edv_mail[email_connection]', __('Send through', 's-edv-mail'), $choices, $connection, [
                 'description' => __('Pick another connection than the main one, so the alert still arrives when the main server is down.', 's-edv-mail'),
             ]);
             ?>
@@ -54,7 +58,7 @@ final class OptionsPage
             }
             Fields::secret('s_edv_mail[webhook_url]', __('Own webhook address', 's-edv-mail'), ($stored['webhook']['url'] ?? '') !== '', [
                 'remove' => 's_edv_mail[webhook_remove]',
-                'description' => __('Receives a JSON document with event, website, number of failures, categories and log numbers.', 's-edv-mail'),
+                'description' => __('Receives a JSON document with event, website, number of events, categories, log numbers and a link to the log.', 's-edv-mail'),
             ]);
             Fields::secret('s_edv_mail[webhook_token]', __('Webhook bearer token', 's-edv-mail'), ($stored['webhook']['token'] ?? '') !== '', [
                 'remove' => 's_edv_mail[webhook_token_remove]',
@@ -149,17 +153,18 @@ final class OptionsPage
         Fields::form_open('s_edv_mail_save', 's_edv_mail_save', ['section' => 'options']);
         Fields::card_open(
             __('Email log and archive', 's-edv-mail'),
-            __('The log always keeps time, addresses, subject and status. Content and attachments are only stored if you turn them on, and then encrypted.', 's-edv-mail'),
+            __('The log always keeps the sender, recipient, Cc, Bcc and reply addresses, subject, times, status, sending plugin, connection, number of attachments and, for shop emails, the order number. These details are not encrypted. Text and attachments are only archived if you turn them on, and then encrypted. Emails in the queue are stored encrypted until they are sent.', 's-edv-mail'),
             help: 'archive'
         );
         ?>
+        <input type="hidden" name="s_edv_mail[retention_confirmed]" value="">
         <table class="form-table" role="presentation"><tbody>
             <?php
             Fields::select('s_edv_mail[retention]', __('Keep entries for', 's-edv-mail'), $retention, $settings['retention'], [
-                'description' => __('Older entries are deleted automatically, including archived content, queue entries and measuring data.', 's-edv-mail'),
+                'description' => __('Older entries are deleted automatically, including archived content and measuring data. An email that still waits in the queue at that time is deleted too and is not sent.', 's-edv-mail'),
             ]);
             Fields::checkbox('s_edv_mail[store_body]', __('Content', 's-edv-mail'), __('Archive the message text (up to 256 KB per email)', 's-edv-mail'), (bool) $settings['store_body'], [
-                'description' => __('Needed to view, send again or export an email. Emails of WordPress with reset links, confirmation links and sign-in data are never archived. Other plugins can mark their own emails in the same way.', 's-edv-mail'),
+                'description' => __('Needed to view, send again or export an email. Emails of WordPress with reset links, confirmation links and sign-in data are never archived. Other plugins can mark their own emails in the same way. Text and attachments can be turned on separately. Turning one off only affects new emails: copies stored before stay until you delete them or their storage time ends.', 's-edv-mail'),
             ]);
             Fields::checkbox('s_edv_mail[store_files]', __('Attachments', 's-edv-mail'), __('Archive attachments (up to 1.5 MB per email)', 's-edv-mail'), (bool) $settings['store_files']);
             Fields::checkbox('s_edv_mail[allow_forward]', __('Forwarding', 's-edv-mail'), __('Allow sending an archived email to another address', 's-edv-mail'), (bool) $settings['allow_forward']);
@@ -174,6 +179,9 @@ final class OptionsPage
             help: 'queue'
         );
         LogPage::waiting();
+        if (Queue::retention_warning() !== '') {
+            echo '<div class="notice notice-warning inline"><p>' . esc_html(Queue::retention_warning()) . '</p></div>';
+        }
         ?>
         <table class="form-table" role="presentation"><tbody>
             <?php
@@ -182,7 +190,7 @@ final class OptionsPage
             ]);
             Fields::text('s_edv_mail[rate]', __('Send limit', 's-edv-mail'), $settings['rate'], [
                 'type' => 'number', 'class' => 'small-text', 'min' => 0, 'max' => Settings::MAX_RATE,
-                'description' => __('Highest number of emails per period, 0 means no limit. Emails above the limit wait in the queue until the next period begins. Emails of WordPress with reset links, confirmation links and sign-in data are not counted.', 's-edv-mail'),
+                'description' => __('Highest number of emails per period, 0 means no limit. Emails above the limit wait encrypted in the queue until the next period begins, also when the queue above is off. Periods are fixed and follow UTC: a day begins at 00:00 UTC, a week on Monday, a month on the 1st. Emails of WordPress with reset links, confirmation links and sign-in data are not counted.', 's-edv-mail'),
             ]);
             Fields::select('s_edv_mail[rate_period]', __('Period', 's-edv-mail'), Queue::periods(), $settings['rate_period']);
             ?>
@@ -196,7 +204,7 @@ final class OptionsPage
             <?php
             Fields::text('s_edv_mail[summary_to]', __('Send the report to', 's-edv-mail'), $settings['summary_to'], [
                 'type' => 'email',
-                'description' => __('Every Monday: accepted, failed and bounced emails of the last seven days. Leave empty to turn it off.', 's-edv-mail'),
+                'description' => __('Every Monday: accepted, failed and undeliverable emails of the last seven days. Leave empty to turn it off.', 's-edv-mail'),
             ]);
             ?>
         </tbody></table>
@@ -247,7 +255,7 @@ final class OptionsPage
         <table class="form-table" role="presentation"><tbody>
             <?php
             Fields::checkbox('s_edv_mail[tracking]', __('Measuring', 's-edv-mail'), __('Allow measuring for emails with confirmed consent', 's-edv-mail'), (bool) $settings['tracking'], [
-                'description' => __('Stores one open signal and one click signal per email, without IP address and without browser data.', 's-edv-mail'),
+                'description' => __('Stores one open signal and one click signal per email, without IP address and without browser data. An open signal does not prove that somebody read the email: mail programs can load images on their own or block them.', 's-edv-mail'),
             ]);
             ?>
         </tbody></table>
@@ -267,14 +275,15 @@ final class OptionsPage
      */
     private static function site_copy(): void
     {
-        if (SiteCopy::held()) {
+        $state = SiteCopy::state();
+        if ($state === 'copy' || ($state === 'unknown' && Settings::enabled())) {
             return;
         }
         Fields::card_open(
             __('Test copy', 's-edv-mail'),
-            __('S-EDV Mail notices when the address of this website changes and asks whether it is a test copy. If this website already is one, mark it here. It then sends only password emails and test emails.', 's-edv-mail')
+            __('S-EDV Mail notices when the address of this website changes and asks whether it is a test copy. If this website already is one, mark it here. S-EDV Mail then stops all emails sent through wp_mail(), except test emails and password resets for administrators.', 's-edv-mail')
         );
-        SiteCopy::buttons('live');
+        SiteCopy::buttons($state);
         Fields::card_close();
     }
 
@@ -286,8 +295,8 @@ final class OptionsPage
         Fields::card_open(
             __('Export and import', 's-edv-mail'),
             Transfer::with_secrets()
-                ? __('Moves the settings of all screens to another website. The file contains the passwords, keys and webhook addresses and is encrypted with a passphrase you choose. Passwords and keys from wp-config.php, connected Google or Microsoft accounts and the email log are not part of it.', 's-edv-mail')
-                : __('Moves the settings of all screens to another website. On this website the file contains no passwords, keys or webhook addresses. It is encrypted with a passphrase you choose.', 's-edv-mail'),
+                ? __('Moves the setup, connections, routing, alert channels and options to another website. The file contains the passwords, keys and webhook addresses saved here and is encrypted with a passphrase you choose. Not part of it: passwords and keys from wp-config.php, connected Google or Microsoft accounts, whether sending is on, the MainWP permission, the token for delivery feedback, blocked addresses, the test copy mark, the queue and the email log.', 's-edv-mail')
+                : __('Moves the setup, connections, routing, alert channels and options to another website. On this website the file contains no passwords, keys or webhook addresses. Enter them again on the other website. It is encrypted with a passphrase you choose. Not part of it: connected Google or Microsoft accounts, whether sending is on, the MainWP permission, the token for delivery feedback, blocked addresses, the test copy mark, the queue and the email log.', 's-edv-mail'),
             help: 'transfer'
         );
         /* translators: %d: number of characters. */
@@ -309,13 +318,21 @@ final class OptionsPage
                     <th scope="row"><label for="s-edv-mail-settings-file"><?php esc_html_e('Settings file', 's-edv-mail'); ?></label></th>
                     <td>
                         <input id="s-edv-mail-settings-file" name="settings_file" type="file" accept=".json,application/json" required>
-                        <p class="description"><?php esc_html_e('The import replaces the settings, connections and alert channels of this website and turns sending off until you have checked it. A shorter storage time from the file deletes older log entries at once.', 's-edv-mail'); ?></p>
+                        <p class="description"><?php esc_html_e('The import replaces the settings, connections and alert channels of this website and turns sending off until you have checked it. Until then, WordPress sends emails in its own way. A shorter storage time from the file deletes older log entries at once. Waiting emails are only deleted after you have confirmed their number.', 's-edv-mail'); ?></p>
                     </td>
                 </tr>
                 <tr>
                     <th scope="row"><label for="s-edv-mail-import-passphrase"><?php esc_html_e('Passphrase of the file', 's-edv-mail'); ?></label></th>
                     <td><input class="regular-text" id="s-edv-mail-import-passphrase" name="passphrase" type="password" value="" autocomplete="off" spellcheck="false" required></td>
                 </tr>
+                <?php $lost = absint(Admin::query('lost')); ?>
+                <?php if ($lost > 0) : ?>
+                    <?php
+                    /* translators: %s: number of emails. */
+                    $delete = sprintf(_n('Delete %s waiting email without sending it', 'Delete %s waiting emails without sending them', $lost, 's-edv-mail'), number_format_i18n($lost));
+                    Fields::checkbox('lost', __('Confirm', 's-edv-mail'), $delete, false, ['value' => (string) $lost]);
+                    ?>
+                <?php endif; ?>
             </tbody></table>
             <?php submit_button(__('Import settings', 's-edv-mail'), 'secondary', 's_edv_mail_import_file'); ?>
         </form>
@@ -335,7 +352,7 @@ final class OptionsPage
         }
         Fields::card_open(
             __('Delivery feedback', 's-edv-mail'),
-            __('For developers: a mail service or mail server can report whether an email was delivered, delayed or bounced. It sends a POST request with message_id, status (delivered, bounced, deferred) and occurred_at to the address below. With a bounce it can also send recipient and reason. The recipient of a bounced email is then blocked.', 's-edv-mail'),
+            __('For developers: a mail service or mail server can report whether an email was delivered, delayed or bounced. It sends a POST request with message_id, status (delivered, bounced, deferred) and occurred_at to the address below. With a bounce it can also send recipient and reason. The recipient is only blocked if the reason says that the address does not exist, for example 5.1.1.', 's-edv-mail'),
             help: 'delivery'
         );
         ?>
@@ -400,14 +417,13 @@ final class OptionsPage
                 <div class="notice notice-<?php echo esc_attr($flash['type']); ?> is-dismissible"><p><?php echo esc_html($flash['message']); ?></p></div>
             <?php endforeach; ?>
             <h2><?php esc_html_e('Defaults for the websites', 's-edv-mail'); ?></h2>
-            <p><?php esc_html_e('New websites start with these values. Sending is set up and turned on for each website. S_EDV_MAIL_PASSWORD from wp-config.php is only sent to the SMTP server entered here or to the one named by S_EDV_MAIL_HOST.', 's-edv-mail'); ?></p>
+            <p><?php esc_html_e('These values apply on every website of the network, also on existing ones, to each field that was never saved there. A value saved on a website stays, also an empty one. Sending is set up and turned on for each website. S_EDV_MAIL_PASSWORD from wp-config.php is only sent to the SMTP server entered here or to the one named by S_EDV_MAIL_HOST.', 's-edv-mail'); ?></p>
             <form method="post" action="<?php echo esc_url(network_admin_url('edit.php?action=s_edv_mail_network')); ?>">
                 <?php wp_nonce_field('s_edv_mail_network'); ?>
                 <table class="form-table" role="presentation"><tbody>
                     <?php
                     Fields::text('s_edv_mail[host]', __('SMTP server', 's-edv-mail'), $defaults['host'] ?? '');
-                    Fields::text('s_edv_mail[port]', __('Port', 's-edv-mail'), $defaults['port'] ?? 587, ['type' => 'number', 'class' => 'small-text', 'min' => 1, 'max' => 65535]);
-                    Fields::select('s_edv_mail[encryption]', __('Encryption', 's-edv-mail'), Fields::encryption_options(), $defaults['encryption'] ?? 'tls');
+                    Fields::port('s_edv_mail', $defaults['port'] ?? 587, $defaults['encryption'] ?? 'tls');
                     Fields::text('s_edv_mail[username]', __('User name', 's-edv-mail'), $defaults['username'] ?? '');
                     Fields::text('s_edv_mail[from]', __('Sender address', 's-edv-mail'), $defaults['from'] ?? '', ['type' => 'email']);
                     Fields::checkbox('s_edv_mail[site_admins]', __('Who manages it', 's-edv-mail'), __('Let the administrators of each website manage S-EDV Mail themselves', 's-edv-mail'), Settings::delegated(), [

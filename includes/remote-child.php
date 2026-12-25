@@ -49,7 +49,7 @@ final class RemoteChild
     }
 
     /**
-     * Executes one command and returns its result. Every answer names a state: ok, locked or invalid.
+     * Executes one command and returns its result. Every answer names a state: ok, locked, invalid or changed.
      */
     private static function answer(array $request): array
     {
@@ -59,7 +59,8 @@ final class RemoteChild
         return match ($request['command'] ?? '') {
             'status' => ['state' => 'ok'] + self::status(),
             'test' => self::test(is_string($request['id'] ?? null) ? $request['id'] : ''),
-            'options' => self::set(is_array($request['options'] ?? null) ? $request['options'] : []),
+            'preview' => self::preview(is_array($request['options'] ?? null) ? $request['options'] : []),
+            'options' => self::set(is_array($request['options'] ?? null) ? $request['options'] : [], is_int($request['confirmed'] ?? null) ? $request['confirmed'] : 0),
             default => ['state' => 'invalid'],
         };
     }
@@ -76,6 +77,7 @@ final class RemoteChild
             'copy' => SiteCopy::held(),
             'sent' => $totals['accepted'],
             'failed' => $totals['failed'],
+            'unclear' => $totals['unclear'],
             'waiting' => Queue::waiting(),
             'problems' => count(Health::problems()),
             'last' => Log::last_accepted(),
@@ -103,11 +105,29 @@ final class RemoteChild
     }
 
     /**
-     * Stores the options the dashboard sent. All others stay as they are.
+     * Number of waiting emails the options of the dashboard would delete. Changes nothing.
      */
-    private static function set(array $options): array
+    private static function preview(array $options): array
     {
-        $errors = Settings::save_options(array_intersect_key($options, array_flip(self::options())) + Settings::get());
+        $days = (int) ($options['retention'] ?? 0);
+        $lost = in_array($days, Settings::RETENTION, true) ? Queue::lost_with($days) : -1;
+        return $lost < 0 ? ['state' => 'invalid'] : ['state' => 'ok', 'lost' => $lost];
+    }
+
+    /**
+     * Stores the options the dashboard sent. All others stay as they are. If a shorter retention period would delete waiting
+     * emails, nothing changes unless their exact number was confirmed.
+     */
+    private static function set(array $options, int $confirmed): array
+    {
+        $preview = self::preview($options);
+        if ($preview['state'] !== 'ok') {
+            return $preview;
+        }
+        if ($preview['lost'] > 0 && $preview['lost'] !== $confirmed) {
+            return ['state' => 'changed', 'lost' => $preview['lost']] + self::status();
+        }
+        $errors = Settings::save_options(array_intersect_key($options, array_flip(self::options())) + ['retention_confirmed' => $confirmed] + Settings::get());
         return ['state' => $errors === [] ? 'ok' : 'invalid'] + self::status();
     }
 }

@@ -199,11 +199,12 @@ final class Takeover
         }
         $password = self::string($stored, 'basic_auth_password');
         $decoded = base64_decode($password, true);
+        // Old versions stored the password as typed. That can look like Base64, but does not decode to readable text.
+        $encoded = is_string($decoded) && $decoded !== '' && base64_encode($decoded) === $password && preg_match('/^[^\x00-\x1F\x7F]+$/Du', $decoded) === 1;
         return [
             'host' => self::string($stored, 'hostname'), 'port' => self::string($stored, 'port'), 'encryption' => self::string($stored, 'enc_type'),
             'auto_tls' => false, 'auth' => !in_array($stored['auth_type'] ?? 'none', ['', 'none'], true), 'username' => self::string($stored, 'basic_auth_username'),
-            // Old versions stored the password as typed.
-            'password' => is_string($decoded) && $decoded !== '' ? $decoded : $password,
+            'password' => $encoded ? $decoded : $password,
             'from' => self::string($stored, 'sender_email'), 'from_name' => self::string($stored, 'sender_name'),
             'force_from' => !empty($stored['prevent_sender_email_override']), 'force_from_name' => !empty($stored['prevent_sender_name_override']),
         ];

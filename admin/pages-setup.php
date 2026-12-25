@@ -138,7 +138,7 @@ final class SetupPage
             Fields::select('s_edv_mail[mailer]', __('Send with', 's-edv-mail'), self::mailer_options() + self::saved_options(), Providers::known($chosen) ? $chosen : Settings::mailer());
             Fields::note(
                 __('Note', 's-edv-mail'),
-                __('The main connection takes over the server and access data of this saved connection. The current main connection stays as an additional connection and becomes the backup connection.', 's-edv-mail'),
+                __('The main connection takes over the server and access data of this saved connection. The current main connection stays as an additional connection if its access data can be kept there. Your choice of the backup connection stays. If this saved connection is the backup connection, the backup connection is turned off.', 's-edv-mail'),
                 's-edv-mail-if-saved'
             );
             Fields::note(
@@ -162,14 +162,7 @@ final class SetupPage
                 /* translators: %s: host name of the mail server. */
                 Fields::info(__('SMTP server', 's-edv-mail'), sprintf(__('%s, set in wp-config.php (S_EDV_MAIL_HOST)', 's-edv-mail'), Settings::fixed_host()), 'is-good', 's-edv-mail-if-smtp');
             endif;
-            Fields::text('s_edv_mail[port]', __('Port', 's-edv-mail'), $settings['port'], ['row' => 's-edv-mail-if-smtp', 'type' => 'number', 'class' => 'small-text', 'min' => 1, 'max' => 65535] + (Settings::ports() === [] ? [] : [
-                'description' => Settings::port_problem(),
-            ]));
-            Fields::select('s_edv_mail[encryption]', __('Encryption', 's-edv-mail'), Fields::encryption_options(), $settings['encryption'], [
-                'row' => 's-edv-mail-if-smtp',
-                'help' => 'encryption',
-                'description' => __('With STARTTLS and SSL/TLS the certificate of the server is always verified.', 's-edv-mail'),
-            ]);
+            Fields::port('s_edv_mail', $settings['port'], $settings['encryption'], 's-edv-mail-if-smtp', Settings::ports() === [] ? '' : Settings::port_problem());
             Fields::select('s_edv_mail[auth]', __('Sign-in', 's-edv-mail'), self::auth_options(), $settings['auth'], ['row' => 's-edv-mail-if-smtp', 'help' => 'signin'] + (Connections::oauth_available() ? [] : [
                 'description' => __('Signing in with a Google or Microsoft account needs WordPress 6.9 or newer.', 's-edv-mail'),
             ]));
@@ -324,13 +317,14 @@ final class SetupPage
         $last = DnsCheck::last();
         Fields::card_open(
             __('DNS entries of the sender domain', 's-edv-mail'),
-            __('These entries at your domain show receivers that your emails are genuine. Without them, emails often end up in the spam folder.', 's-edv-mail'),
+            __('These entries at your domain help receivers check where your emails come from. What cannot be judged from here is left out, for example DKIM if the name of the key is not known.', 's-edv-mail'),
             id: 's-edv-mail-dns'
         );
         $states = [
             'good' => [__('fine', 's-edv-mail'), 'is-good'],
             'bad' => [__('needs attention', 's-edv-mail'), 'is-bad'],
-            'open' => [__('please check', 's-edv-mail'), 'is-off'],
+            'found' => [__('found', 's-edv-mail'), 'is-off'],
+            'open' => [__('no answer', 's-edv-mail'), 'is-off'],
         ];
         if ($last !== []) {
             ?>
@@ -546,8 +540,7 @@ final class SetupPage
                 Fields::select($name . '[mailer]', __('Send with', 's-edv-mail'), self::mailer_options(), $item['mailer'] ?? Settings::SMTP);
                 self::service_fields($name, $item);
                 Fields::text($name . '[host]', __('SMTP server', 's-edv-mail'), $item['host'] ?? '', ['row' => 's-edv-mail-if-smtp', 'placeholder' => 'smtp.example.com']);
-                Fields::text($name . '[port]', __('Port', 's-edv-mail'), $item['port'] ?? 587, ['row' => 's-edv-mail-if-smtp', 'type' => 'number', 'class' => 'small-text', 'min' => 1, 'max' => 65535]);
-                Fields::select($name . '[encryption]', __('Encryption', 's-edv-mail'), Fields::encryption_options(), $item['encryption'] ?? 'tls', ['row' => 's-edv-mail-if-smtp']);
+                Fields::port($name, $item['port'] ?? 587, $item['encryption'] ?? 'tls', 's-edv-mail-if-smtp');
                 Fields::select($name . '[auth]', __('Sign-in', 's-edv-mail'), [
                     'password' => __('User name and password', 's-edv-mail'),
                     'none' => __('No sign-in (local relay)', 's-edv-mail'),

@@ -15,7 +15,7 @@ final class Lifecycle
 {
     public const SCHEMA = 's_edv_mail_schema';
     public const HEARTBEAT = 's_edv_mail_heartbeat';
-    public const VERSION = 1;
+    public const VERSION = 2;
 
     /**
      * Table names of a website without the prefix.
@@ -57,9 +57,13 @@ final class Lifecycle
      */
     public static function purge(): void
     {
+        if (Transfer::rehearsing()) {
+            return;
+        }
         Log::purge();
         Tracking::purge();
         Delivery::purge();
+        Blocked::purge();
         Queue::purge();
     }
 
@@ -79,6 +83,7 @@ final class Lifecycle
     {
         update_option(self::HEARTBEAT, time(), false);
         self::purge();
+        Log::clean_up();
         if (SiteCopy::held()) {
             return;
         }
@@ -140,6 +145,9 @@ final class Lifecycle
         }
         delete_transient(self::RETRY);
         SiteCopy::adopt_trusted();
+        if ((int) get_option(self::SCHEMA) === 1) {
+            update_option(Log::CLEANUP, 0, false);
+        }
         // The number is read with every page view, so it is loaded together with the other options of WordPress.
         update_option(self::SCHEMA, self::VERSION, true);
         if (!wp_next_scheduled(CRON)) {

@@ -16,14 +16,14 @@ final class Guidance
     private const MAX_TEXT = 600;
 
     /**
-     * Shortens the answer of a server to what the log needs.
+     * Shortens the answer of a server to what the log needs, without the secrets in it.
      */
     public static function compact(array $problem): array
     {
         if ($problem === []) {
             return [];
         }
-        $text = static fn($value): string => Settings::clean_line(wp_strip_all_tags(Settings::utf8((string) $value, self::MAX_TEXT)));
+        $text = static fn($value): string => Settings::clean_line(wp_strip_all_tags(Settings::mask(Settings::utf8((string) $value, self::MAX_TEXT))));
         return [
             'failure' => sanitize_key((string) ($problem['failure'] ?? '')),
             'message' => $text($problem['message'] ?? ''),
@@ -67,11 +67,63 @@ final class Guidance
     public static function explain(string $failure, array $problem = []): array
     {
         $text = strtolower(($problem['message'] ?? '') . ' ' . ($problem['detail'] ?? '') . ' ' . ($problem['extended'] ?? ''));
+        // Entries from before the category existed only carry the mark.
+        if ($failure === 'uncertain' || (!empty($problem['uncertain']) && $failure !== 'recipient')) {
+            return self::uncertain(
+                'message',
+                __('The handover of the email had begun, but the mail server or mail service did not confirm it. To avoid sending an email twice, it is not repeated automatically.', 's-edv-mail')
+            );
+        }
+        if (($problem['reason'] ?? '') === 'rule_target') {
+            return self::result(
+                '',
+                __('The connection of the routing rule cannot be used', 's-edv-mail'),
+                __('The first matching rule chose a connection that is missing or whose access data is not complete.', 's-edv-mail'),
+                [
+                    __('Open the Connections tab and check this connection, or choose another one in the rule.', 's-edv-mail'),
+                    __('Send the email again if it is still needed.', 's-edv-mail'),
+                ]
+            );
+        }
         return match ($failure) {
             'authentication' => self::authentication($problem, $text),
             'connection' => self::connection($problem, $text),
             default => self::by_category($failure) ?? self::handover($failure, $problem, $text),
         };
+    }
+
+    /**
+     * The explanation of a failed first attempt for an email that the backup connection has handed over. The advice to send
+     * it again is left out.
+     */
+    public static function replaced(array $problem): array
+    {
+        $help = self::explain((string) ($problem['failure'] ?? ''), $problem);
+        $help['steps'] = array_values(array_diff($help['steps'], [
+            __('Send the email again if it is still needed.', 's-edv-mail'),
+            __('Send the email again in a few minutes.', 's-edv-mail'),
+            __('Send the email again later.', 's-edv-mail'),
+            __('Try again in a few minutes.', 's-edv-mail'),
+            __('Wait until the limit starts again and send the email again from the log.', 's-edv-mail'),
+        ]));
+        array_unshift($help['steps'], __('The backup connection has handed over this email. There is no need to send it again.', 's-edv-mail'));
+        return $help;
+    }
+
+    /**
+     * Explanation for an email whose handover was not confirmed. $text says how far it got.
+     */
+    private static function uncertain(string $stage, string $text): array
+    {
+        return self::result(
+            $stage,
+            __('It is unclear whether the email was sent', 's-edv-mail'),
+            $text,
+            [
+                __('Look for the email in the log of your mail provider or mail service, or ask the recipient. It can also be in the spam folder.', 's-edv-mail'),
+                __('Send the email again only when it is certain that it was not accepted or not delivered.', 's-edv-mail'),
+            ]
+        );
     }
 
     /**
@@ -115,16 +167,16 @@ final class Guidance
             'copy' => self::result(
                 '',
                 __('This website is or may be a test copy', 's-edv-mail'),
-                __('A copy of a website knows the real customers. So that nobody gets an email from it by mistake, S-EDV Mail sends nothing from a test copy except password emails and test emails.', 's-edv-mail'),
+                __('A copy of a website knows the real customers. So that nobody gets an email from it by mistake, S-EDV Mail stops all emails that are sent through wp_mail(), except test emails and password resets for administrators.', 's-edv-mail'),
                 [
                     __('On a test copy there is nothing to do.', 's-edv-mail'),
-                    __('If this is the live website, say so with the button at the top of this page. New emails then go out again.', 's-edv-mail'),
+                    __('If this is the live website, say so with the button at the top of this page. New emails then go out again if sending is on.', 's-edv-mail'),
                 ]
             ),
             'blocked' => self::result(
                 '',
                 __('The recipient is blocked', 's-edv-mail'),
-                __('A mail service has reported this address as undeliverable. Further emails to it would harm the reputation of your sender address, so S-EDV Mail no longer sends to it. Password emails still go out.', 's-edv-mail'),
+                __('A mail service has reported that this address does not exist. Further emails to it would harm the reputation of your sender address, so S-EDV Mail no longer sends to it. Password emails still go out.', 's-edv-mail'),
                 [
                     __('Check the spelling of the address, or ask the person for the right one.', 's-edv-mail'),
                     __('If the address works again, release it under “Blocked addresses” in the Email log tab.', 's-edv-mail'),
@@ -143,7 +195,7 @@ final class Guidance
                 '',
                 __('Too many emails from one plugin wait in the queue', 's-edv-mail'),
                 /* translators: %d: number of emails. */
-                sprintf(__('One plugin or theme can have at most %d emails waiting at the same time. This email came on top and was not sent. “Sent by” names the plugin or theme.', 's-edv-mail'), Queue::source_limit()),
+                sprintf(__('One plugin or theme can have at most %d emails of the same priority waiting at the same time. This email came on top and was not sent. “Sent by” names the plugin or theme.', 's-edv-mail'), Queue::source_limit()),
                 [
                     __('Check the plugin that sends, for example a form that receives spam.', 's-edv-mail'),
                     __('Wait until the waiting emails are sent, or raise the send limit in the Options tab.', 's-edv-mail'),
@@ -159,22 +211,17 @@ final class Guidance
                     __('Send the email again if it is still needed.', 's-edv-mail'),
                 ]
             ),
-            'queue_uncertain' => self::result(
+            'queue_uncertain' => self::uncertain(
                 '',
-                __('It is unclear whether the email was sent', 's-edv-mail'),
-                __('The website was interrupted while it sent the email, for example by a time limit of the server. To avoid sending an email twice, it is not repeated automatically.', 's-edv-mail'),
-                [
-                    __('Ask the recipient, or look into the sent folder of the mailbox.', 's-edv-mail'),
-                    __('If the email did not arrive, send it again where it was created, for example in the shop or in the form plugin. The log keeps no copy of it.', 's-edv-mail'),
-                ]
+                __('The website was interrupted while it sent the email, for example by a time limit of the server. To avoid sending an email twice, it is not repeated automatically. The log keeps no copy of it.', 's-edv-mail')
             ),
             'queue_expired' => self::result(
                 '',
                 __('The email waited too long and was not sent', 's-edv-mail'),
-                __('The email waited in the queue for more than three days, for example because sending was turned off, the maintenance task stood still or the send limit was too low. Emails that old are not sent late.', 's-edv-mail'),
+                __('The email waited in the queue for more than three days, or one period longer if a send limit is set, or until its deletion date in the log. Reasons are for example that sending was turned off, the maintenance task stood still or the send limit was too low. Emails that old are not sent late.', 's-edv-mail'),
                 [
                     __('Look at the notices at the top of this page. They show whether the maintenance task runs.', 's-edv-mail'),
-                    __('Check whether the send limit in the options fits the number of emails of this website.', 's-edv-mail'),
+                    __('Check whether the send limit and the storage time in the options fit the number of emails of this website.', 's-edv-mail'),
                     __('If the email is still needed, send it again where it was created. The log keeps no copy of it.', 's-edv-mail'),
                 ]
             ),
@@ -212,7 +259,7 @@ final class Guidance
             return self::result(
                 'signin',
                 __('The mail service did not accept the API key', 's-edv-mail'),
-                __('The key is wrong, was deleted or is not allowed to send emails.', 's-edv-mail'),
+                __('Most often the key is wrong, was deleted or is not allowed to send emails.', 's-edv-mail'),
                 [
                     __('Create a new API key in your account at the mail service and enter it in the Setup tab.', 's-edv-mail'),
                     __('Make sure the key has the permission to send emails.', 's-edv-mail'),
@@ -231,11 +278,12 @@ final class Guidance
                 ]
             );
         }
-        if (empty($problem['oauth']) && self::mentions($text, '5.7.139', 'smtpclientauthentication', 'basic authentication is disabled')) {
+        // Microsoft uses 5.7.139 for a wrong password as well and says so in the text.
+        if (empty($problem['oauth']) && self::mentions($text, '5.7.139', 'smtpclientauthentication', 'basic authentication is disabled') && !self::mentions($text, 'credentials were incorrect')) {
             return self::result(
                 'signin',
-                __('Microsoft 365 does not allow the sign-in with a password for this mailbox', 's-edv-mail'),
-                __('The mailbox exists, but sending with user name and password is switched off in Microsoft 365.', 's-edv-mail'),
+                __('Microsoft 365 refused the sign-in with a password', 's-edv-mail'),
+                __('Most often sending with user name and password is switched off for the mailbox or the whole organization.', 's-edv-mail'),
                 [
                     __('Choose the sign-in with a Microsoft account in the Setup tab.', 's-edv-mail'),
                     self::authenticated_smtp(),
@@ -301,9 +349,7 @@ final class Guidance
             return self::result(
                 'connect',
                 __('The web server could not reach the mail service', 's-edv-mail'),
-                !empty($problem['uncertain'])
-                    ? __('The request to the mail service took too long. It is not certain whether the email was sent, so it is not repeated automatically.', 's-edv-mail')
-                    : __('The request to the mail service did not get through.', 's-edv-mail'),
+                __('The request to the mail service did not get through.', 's-edv-mail'),
                 [
                     __('Try again in a few minutes.', 's-edv-mail'),
                     __('If it keeps failing, ask your hosting company whether the website may open outgoing HTTPS connections.', 's-edv-mail'),
@@ -325,7 +371,7 @@ final class Guidance
             return self::result(
                 'name',
                 __('The mail server was not found', 's-edv-mail'),
-                __('The name of the SMTP server does not exist, contains a typing error or leads to a private network. This website may only connect to mail servers on the internet.', 's-edv-mail'),
+                __('The name of the SMTP server was not found on the internet. Most often it contains a typing error or leads to a private network. This website may only connect to mail servers on the internet.', 's-edv-mail'),
                 [
                     __('Compare the server name letter by letter with the data from your mail provider.', 's-edv-mail'),
                     __('Enter only the name, for example smtp.example.com, without “https://” and without a slash.', 's-edv-mail'),
@@ -351,7 +397,7 @@ final class Guidance
             return self::result(
                 'name',
                 __('The mail server was not found', 's-edv-mail'),
-                __('The name of the SMTP server does not exist or contains a typing error.', 's-edv-mail'),
+                __('The name of the SMTP server could not be found. Most often it contains a typing error, or the name service did not answer at the moment.', 's-edv-mail'),
                 [
                     __('Compare the server name letter by letter with the data from your mail provider.', 's-edv-mail'),
                     __('Enter only the name, for example smtp.example.com, without “https://” and without a slash.', 's-edv-mail'),
@@ -410,17 +456,6 @@ final class Guidance
                 [
                     __('Confirm the sender address or its domain in your account at the mail service.', 's-edv-mail'),
                     __('Enter exactly this confirmed address as sender address in the Setup tab.', 's-edv-mail'),
-                ]
-            );
-        }
-        if ($failure === 'message' && !$service && !empty($problem['uncertain'])) {
-            return self::result(
-                'message',
-                __('It is unclear whether the email was sent', 's-edv-mail'),
-                __('The mail server received the whole email, but the connection ended before it confirmed that. To avoid sending an email twice, it is not repeated automatically.', 's-edv-mail'),
-                [
-                    __('Ask the recipient, or look into the sent folder of the mailbox.', 's-edv-mail'),
-                    __('If the email did not arrive, send it again.', 's-edv-mail'),
                 ]
             );
         }
@@ -494,7 +529,7 @@ final class Guidance
         return self::result(
             'recipient',
             __('A recipient address was rejected', 's-edv-mail'),
-            __('The address does not exist, contains a typing error or its mailbox does not accept emails. Your settings are fine.', 's-edv-mail'),
+            __('The mail server or mail service did not accept this address. Most often it contains a typing error, does not exist or its mailbox does not accept emails.', 's-edv-mail'),
             [
                 ...$others,
                 __('Check the recipient address for typing errors.', 's-edv-mail'),
@@ -543,7 +578,7 @@ final class Guidance
     }
 
     /**
-     * Explanation for a failure of the web server or a service, or for a reason that is not known.
+     * Explanation for a failure of the web server, or for a reason that is not known.
      */
     private static function other(array $problem): array
     {
@@ -551,20 +586,9 @@ final class Guidance
             return self::result(
                 'connect',
                 __('The web server could not send the email itself', 's-edv-mail'),
-                __('The mail function of the web server is switched off or not set up. Many hosting companies restrict it.', 's-edv-mail'),
+                __('Most often the mail function of the web server is switched off or not set up. Many hosting companies restrict it.', 's-edv-mail'),
                 [
                     __('Choose an SMTP server or a mail service as sending method in the Setup tab.', 's-edv-mail'),
-                ]
-            );
-        }
-        if (Providers::known((string) ($problem['mailer'] ?? '')) && (int) ($problem['status'] ?? 0) >= 500) {
-            return self::result(
-                'message',
-                __('The mail service has a problem at the moment', 's-edv-mail'),
-                __('The service answered with an internal error. It is not certain whether the email was sent, so it is not repeated automatically.', 's-edv-mail'),
-                [
-                    __('Look at the status page of the mail service.', 's-edv-mail'),
-                    __('If the email did not arrive, send it again from the log later.', 's-edv-mail'),
                 ]
             );
         }

@@ -38,6 +38,9 @@ rm -f "$template.bak"
 for catalogue in languages/*.po; do
     case "$catalogue" in *de_DE_formal.po) continue ;; esac
     msgmerge --quiet --update --backup=none --no-fuzzy-matching --no-wrap "$catalogue" "$template"
+    # msgmerge keeps the former version in the header.
+    sed -i.bak "s/^\(\"Project-Id-Version: Mail by Schönfelder EDV\) [0-9.]*/\1 $version/" "$catalogue"
+    rm -f "$catalogue.bak"
 done
 sed 's/^"Language: de_DE\\n"$/"Language: de_DE_formal\\n"/' "languages/$slug-de_DE.po" > "languages/$slug-de_DE_formal.po"
 for catalogue in languages/*.po; do

@@ -94,13 +94,30 @@ final class Admin
         if (self::current() === '') {
             return;
         }
-        wp_enqueue_style('s-edv-mail', plugins_url('assets/admin.css', PLUGIN_FILE), [], VERSION);
-        wp_enqueue_script('s-edv-mail', plugins_url('assets/admin.js', PLUGIN_FILE), [], VERSION, true);
+        wp_enqueue_style('s-edv-mail', plugins_url('assets/admin.css', PLUGIN_FILE), [], self::file_version('admin.css'));
+        wp_enqueue_script('s-edv-mail', plugins_url('assets/admin.js', PLUGIN_FILE), [], self::file_version('admin.js'), true);
+        $lost = [];
+        foreach (self::current() === self::OPTIONS ? Settings::RETENTION : [] as $days) {
+            $number = Queue::lost_with($days);
+            if ($number > 0) {
+                $lost[$days] = ['count' => $number, 'question' => Queue::lost_text($number) . ' ' . __('Shorten the storage time all the same?', 's-edv-mail')];
+            }
+        }
         wp_localize_script('s-edv-mail', 'sEdvMail', [
+            'lost' => $lost,
             'presets' => SetupPage::presets(),
             'services' => Providers::all(),
             'confirmDelete' => __('Delete the selected entries permanently?', 's-edv-mail'),
         ]);
+    }
+
+    /**
+     * Version of a script or stylesheet for its address. The file time tells the browser about a new file, also when the
+     * version of the plugin stays the same.
+     */
+    public static function file_version(string $file): string
+    {
+        return VERSION . '.' . (int) filemtime(plugin_dir_path(PLUGIN_FILE) . 'assets/' . $file);
     }
 
     /**

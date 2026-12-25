@@ -36,6 +36,8 @@ Die englische [README.md](README.md) ist die maßgebliche Fassung. Diese Seite f
   <a href="https://youtu.be/qjhsiepb2rM"><img src=".github/assets/video-de.png" alt="Vorstellungsvideo von Mail by Schönfelder EDV auf YouTube ansehen, 1:20 Minuten" width="80%"></a>
   <br>
   <sub>Vorstellung auf YouTube · <a href="https://youtu.be/Y6G7WC_lVZU">English</a> · <a href="https://youtu.be/qjhsiepb2rM">Deutsch</a></sub>
+  <br>
+  <sub>20 kurze Videoanleitungen · <a href="https://www.youtube.com/playlist?list=PLdgkwAfJHDe8">English</a> · <a href="https://www.youtube.com/playlist?list=PLG3Moi9g_bB8">Deutsch</a></sub>
 </p>
 
 ## Ein Blick hinein
@@ -68,6 +70,7 @@ Die Bilder zeigen die englische Oberfläche. Das Plugin selbst ist vollständig 
 - Übernimmt die Verbindung aus WP Mail SMTP, FluentSMTP, Post SMTP oder Easy WP SMTP mit einem Klick, samt Passwort, soweit es lesbar ist. Es wird verschlüsselt gespeichert und nur für denselben Server genutzt.
 - Prüft SPF und DMARC der Absender-Domain, bei bekannten Anbietern auch DKIM, und sagt in einfachen Worten, was fehlt.
 - Eine Anleitung für alle ohne SMTP-Zugang führt Schritt für Schritt zu einem Maildienst.
+- Ein Hilfefenster neben den Einstellungen erklärt jedes Thema und führt zu einer kurzen [Videoanleitung](https://www.youtube.com/playlist?list=PLG3Moi9g_bB8) auf Deutsch oder [Englisch](https://www.youtube.com/playlist?list=PLdgkwAfJHDe8). Vor dem Klick wird nichts von YouTube geladen.
 
 ### Versand
 
@@ -76,7 +79,7 @@ Die Bilder zeigen die englische Oberfläche. Das Plugin selbst ist vollständig 
 - Absenderadresse und Absendername für alle E-Mails, auf Wunsch erzwungen.
 - Geführte Einrichtung in nummerierten Schritten: Der Versand ist mit dem ersten Speichern an, eine Absenderadresse wird vorgeschlagen, und die Seite führt direkt zur Test-E-Mail.
 - Test-E-Mail, die Schritt für Schritt zeigt, wie weit sie gekommen ist. Sie prüft immer die Hauptverbindung, ohne Ersatzverbindung und ohne Regeln. Ein bestandener Test heißt also wirklich, dass die Hauptverbindung funktioniert.
-- Eine gespeicherte Verbindung lässt sich mit einer Auswahl zur Hauptverbindung machen. Die bisherige Hauptverbindung bleibt als Ersatzverbindung erhalten.
+- Eine gespeicherte Verbindung lässt sich mit einer Auswahl zur Hauptverbindung machen. Die bisherige Hauptverbindung bleibt als weitere Verbindung erhalten.
 
 ### Hilfe, wenn etwas scheitert
 
@@ -89,35 +92,35 @@ Die Bilder zeigen die englische Oberfläche. Das Plugin selbst ist vollständig 
 
 - Weitere Verbindungen und eine Ersatzverbindung, die übernimmt, wenn der Versand scheitert, bevor die E-Mail übergeben wurde, zum Beispiel wenn der Server nicht erreichbar ist, die Anmeldung ablehnt oder den Absender zurückweist.
 - Regeln: nach Betreff, Inhalt, sendendem Plugin, Absender, Empfänger oder Empfängerdomain über eine gewählte Verbindung senden. Jede Bedingung erklärt, was sie prüft, installierte Plugins stehen in einer Liste, unpassende Werte werden gemeldet, und das E-Mail-Protokoll nennt die Regel, die den Weg gewählt hat.
-- Warteschlange, die im Hintergrund sendet, und eine Sendegrenze je Minute, Stunde, Tag, Woche oder Monat. E-Mails über der Grenze warten auf den nächsten Zeitraum. E-Mails von WordPress gehen zuerst, dann die von Shops, alle anderen Absender kommen abwechselnd dran. Hinweise auf Kommentare und neue Registrierungen warten mit den anderen Absendern. Ist der Mailserver nicht erreichbar, wird eine wartende E-Mail innerhalb von etwa zwei Stunden bis zu fünfmal erneut versucht.
+- Warteschlange, die im Hintergrund sendet, und eine Sendegrenze je Minute, Stunde, Tag, Woche oder Monat. E-Mails über der Grenze warten verschlüsselt auf einen späteren Zeitraum, auch wenn die Warteschlange aus ist. Die Zeiträume sind fest und richten sich nach UTC. E-Mails von WordPress gehen zuerst, dann die von Shops, alle anderen Absender kommen abwechselnd dran. Hinweise auf Kommentare und neue Registrierungen warten mit den anderen Absendern. Ist der Mailserver nicht erreichbar, wird eine wartende E-Mail innerhalb von etwa zwei Stunden bis zu fünfmal erneut versucht. Das gilt auch, wenn der Server sie nur vorübergehend ablehnt. Nennt ein Maildienst eine längere Pause, wird sie eingehalten. Ist unklar, ob der Server die E-Mail angenommen hat, wird sie nicht wiederholt.
 - Alarme bei fehlgeschlagenen E-Mails per E-Mail, Slack, Microsoft Teams, Discord, Telegram, Webhook oder SMS (Twilio). Die Testnachricht jedes Kanals erklärt, was fehlt, zum Beispiel dass im Chat mit dem Telegram-Bot noch niemand auf „Starten“ getippt hat.
 - Export und Import aller Einstellungen als eine Datei, verschlüsselt mit einer eigenen Passphrase.
 - Prüfung im Website-Zustand und ein Wochenbericht per E-Mail.
-- Testkopien bleiben still: Ändert sich die Adresse der Website, werden E-Mails zurückgehalten, bis klar ist, ob es eine Testkopie oder ein Umzug ist. Passwort-Mails gehen weiter hinaus.
-- Adressen, die ein Maildienst als unzustellbar meldet, bekommen bis zur Freigabe keine E-Mails mehr, ausgenommen Passwort-E-Mails und Test-E-Mails. Dafür muss die Zustellrückmeldung eingerichtet sein.
+- Testkopien bleiben still: Ändert sich die Adresse der Website, werden E-Mails zurückgehalten, bis klar ist, ob es eine Testkopie oder ein Umzug ist. Passwort-Mails gehen weiter hinaus. Von einer Website, die als Testkopie markiert ist, gehen nur Test-E-Mails und Passwort-Mails für Administratoren.
+- Adressen, die es laut Maildienst nicht gibt, bekommen keine E-Mails mehr, bis jemand sie freigibt, außer Passwort- und Test-E-Mails. Dafür muss die Zustellrückmeldung eingerichtet sein.
 
 ### E-Mail-Protokoll
 
-- Protokoll mit Zeit, Empfängern, Betreff und Ergebnis jeder E-Mail.
+- Protokoll mit Zeit, Adressen samt Cc, Bcc und Antwortadressen, Betreff, Ergebnis, sendendem Plugin, Verbindung und bei WooCommerce der Bestellnummer jeder E-Mail. Diese Angaben sind nicht verschlüsselt. Von Anhängen steht dort nur die Anzahl.
 - Auf Wunsch ein Archiv von Inhalt und Anhängen, verschlüsselt gespeichert.
 - Ansehen, drucken, erneut senden, weiterleiten, als EML-Datei laden, als CSV exportieren.
-- Automatisches Löschen nach 7 bis 365 Tagen.
+- Automatisches Löschen nach 7 bis 365 Tagen. Solange das Plugin deaktiviert ist, läuft es nicht.
 - Zustellrückmeldung (zugestellt, verzögert, unzustellbar) vom Maildienst über einen REST-Endpunkt.
 - Berichte mit E-Mails pro Tag, Fehlern und Zustellrückmeldungen.
 - Kachel im Dashboard mit den E-Mails der letzten sieben Tage.
 
 ### WooCommerce und MainWP
 
-- WooCommerce: Jede Bestellung zeigt ihre E-Mails mit Zustand, und eine Schaltfläche sendet die Bestell-E-Mail erneut an den Kunden.
-- MainWP: Zustand aller Websites sehen, Test-E-Mails senden, Aufbewahrungszeit und WordPress-Benachrichtigungen verteilen. Ab Werk aus, jede Website muss es zulassen. Zugangsdaten, Empfänger und Inhalte werden nie übertragen.
+- WooCommerce: Jede Bestellung zeigt ihre E-Mails mit Zustand, und eine Schaltfläche nennt die passende E-Mail und sendet sie erneut an den Kunden. Auch wartende E-Mails stehen dort.
+- MainWP: Zustand aller Websites sehen, Test-E-Mails senden, Aufbewahrungszeit und WordPress-Benachrichtigungen verteilen. Ab Werk aus, jede Website muss es zulassen. Würde eine kürzere Frist wartende E-Mails löschen, ist ihre Anzahl für jede Website zu bestätigen. Zugangsdaten, Empfänger und Inhalte werden nie übertragen.
 
 ### Datenschutz und Sicherheit
 
 - Passwörter, Tokens und archivierte Inhalte werden mit libsodium verschlüsselt, bevor sie in die Datenbank gelangen.
 - Ein gespeichertes Passwort geht nur an den Server, für den es eingetragen wurde.
 - E-Mails von WordPress mit Links zum Zurücksetzen, Bestätigungslinks oder Anmeldedaten werden nie archiviert und warten nie in der Warteschlange. Andere E-Mails, die solch einen Link nur im Text tragen, werden nicht archiviert, warten aber wie alle anderen in der Warteschlange.
-- Angebunden an die WordPress-Werkzeuge für Auskunft und Löschung personenbezogener Daten.
-- Das Messen von Öffnungen und Klicks ist ab Werk aus und braucht die Einwilligung des Empfängers. Ein anderes Plugin markiert dafür seine E-Mail mit dem Header `X-S-EDV-Mail-Analytics: yes` und bestätigt die Einwilligung über den Filter `s_edv_mail_tracking_consent`. Gemessen werden nur HTML-E-Mails an genau einen Empfänger auf Websites mit HTTPS.
+- Angebunden an die WordPress-Werkzeuge für Auskunft und Löschung personenbezogener Daten. Eine Löschung leert die Protokolldaten jeder E-Mail an diese Person für alle Empfänger, und eine wartende E-Mail geht dann an niemanden.
+- Das Messen von Öffnungen und Klicks ist ab Werk aus und braucht die Einwilligung des Empfängers. Ein Öffnungssignal beweist nicht, dass jemand die E-Mail gelesen hat. Ein anderes Plugin markiert dafür seine E-Mail mit dem Header `X-S-EDV-Mail-Analytics: yes` und bestätigt die Einwilligung über den Filter `s_edv_mail_tracking_consent`. Gemessen werden nur HTML-E-Mails an genau einen Empfänger auf Websites mit HTTPS.
 - Das Plugin nimmt keinen Kontakt zu einem Server des Entwicklers auf und sammelt keine Nutzungsdaten.
 
 ### Sprachen

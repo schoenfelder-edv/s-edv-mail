@@ -24,6 +24,21 @@ final class RelayState extends SMTP
      * True if the whole message was handed over, but the server did not answer any more.
      */
     public bool $unanswered = false;
+
+    /**
+     * True if the server read the whole message and then refused it. Nobody gets the email then.
+     */
+    public bool $rejected = false;
+
+    /**
+     * True if the server refused at least one recipient only for now.
+     */
+    public bool $put_off = false;
+
+    /**
+     * True if the latest command got no answer at all.
+     */
+    private bool $silent = false;
     public array $refusal = [];
 
     /**
@@ -61,13 +76,64 @@ final class RelayState extends SMTP
     }
 
     /**
-     * Keeps the first answer of the server, so connect() can tell a refusal from silence.
+     * Keeps the first answer of the server, so connect() can tell a refusal from silence, and notes a command without one.
      */
     protected function get_lines()
     {
         $lines = parent::get_lines();
         $this->greeting ??= $lines !== '' ? $lines : null;
+        $this->silent = $lines === '';
         return $lines;
+    }
+
+    /**
+     * Forgets what happened to the previous message.
+     */
+    public function forget(): void
+    {
+        $this->data_started = false;
+        $this->unanswered = false;
+        $this->rejected = false;
+        $this->put_off = false;
+        $this->silent = false;
+        $this->refusal = [];
+    }
+
+    /**
+     * True if the server took the message for nobody and another attempt may work: it answered with a temporary code or
+     * the connection broke before the message was handed over. A code that contradicts its reason does not count.
+     */
+    public function temporary(): bool
+    {
+        if ($this->data_started && !$this->rejected) {
+            return false;
+        }
+        // An earlier refusal, for example of one of several recipients, is not the reason when the connection broke later.
+        if ($this->silent || (!$this->rejected && $this->put_off)) {
+            return true;
+        }
+        return self::later((int) ($this->refusal['smtp_code'] ?? 0), (string) ($this->refusal['smtp_code_ex'] ?? ''));
+    }
+
+    /**
+     * True for an answer that refuses only for now.
+     */
+    private static function later(int $code, string $extended): bool
+    {
+        return $code >= 400 && $code < 500 && !str_starts_with($extended, '5');
+    }
+
+    /**
+     * Notes a recipient the server refuses only for now. With several recipients the last answer says nothing about the others.
+     */
+    public function recipient($address, $dsn = '')
+    {
+        $accepted = parent::recipient($address, $dsn);
+        if (!$accepted) {
+            $error = $this->getError();
+            $this->put_off = $this->put_off || self::later((int) $error['smtp_code'], (string) $error['smtp_code_ex']);
+        }
+        return $accepted;
     }
 
     /**
@@ -80,11 +146,12 @@ final class RelayState extends SMTP
         $sent = parent::data($msg_data);
         if (!$sent) {
             $error = $this->getError();
+            $this->rejected = self::answered($error['smtp_code']);
             // A server that refuses the command itself has not received any part of the message.
             if (in_array($error['error'], ['DATA command failed', 'Called DATA without being connected'], true)) {
                 $this->data_started = false;
             } else {
-                $this->unanswered = !self::answered($error['smtp_code']);
+                $this->unanswered = !$this->rejected;
             }
         }
         return $sent;
@@ -97,11 +164,11 @@ final class RelayState extends SMTP
     {
         $refusal = $this->refusal;
         $error = $this->error;
+        $silent = $this->silent;
         $done = parent::quit($close_on_error);
-        if ($refusal !== []) {
-            $this->refusal = $refusal;
-            $this->error = $error;
-        }
+        $this->refusal = $refusal;
+        $this->error = $error;
+        $this->silent = $silent;
         return $done;
     }
 
@@ -121,6 +188,8 @@ final class RelayState extends SMTP
             }
             $this->refusal = ['error' => (string) $message, 'detail' => $detail, 'smtp_code' => (string) $smtp_code, 'smtp_code_ex' => (string) $smtp_code_ex];
         }
+        // PHPMailer noticed the closed connection before it sent the command, so there was no answer to read.
+        $this->silent = $this->silent || str_ends_with((string) $message, 'without being connected');
         parent::setError($message, $detail, $smtp_code, $smtp_code_ex);
     }
 
@@ -148,11 +217,21 @@ trait ConnectionFailover
     public array $s_edv_mail_blocked = [];
 
     /**
+     * Addresses of copies that became the main recipient, because every direct recipient is blocked.
+     */
+    public array $s_edv_mail_raised = [];
+
+    /**
      * Number of the WooCommerce order the email belongs to, or 0.
      */
     public int $s_edv_mail_order = 0;
     public string $s_edv_mail_original_body = '';
     public array $s_edv_mail_backup = [];
+
+    /**
+     * Why the connection chosen by a routing rule cannot be used, empty if it can.
+     */
+    public array $s_edv_mail_unusable = [];
 
     /**
      * The test email checks only the main connection and never switches to the backup connection.
@@ -163,6 +242,16 @@ trait ConnectionFailover
      * True for an email that comes from the queue.
      */
     public bool $s_edv_mail_queued = false;
+
+    /**
+     * Time window of the send limit in which this email was counted, 0 if it was not counted.
+     */
+    public int $s_edv_mail_bucket = 0;
+
+    /**
+     * True if a file of the email was already missing when it was put into the queue.
+     */
+    public bool $s_edv_mail_incomplete = false;
 
     /**
      * The routing rule that chose the connection, for the email log.
@@ -200,10 +289,14 @@ trait ConnectionFailover
         $this->s_edv_mail_source = '';
         $this->s_edv_mail_former = [];
         $this->s_edv_mail_blocked = [];
+        $this->s_edv_mail_raised = [];
         $this->s_edv_mail_order = 0;
         $this->s_edv_mail_original_body = '';
         $this->s_edv_mail_backup = [];
+        $this->s_edv_mail_unusable = [];
         $this->s_edv_mail_test = false;
+        $this->s_edv_mail_bucket = 0;
+        $this->s_edv_mail_incomplete = false;
         $this->s_edv_mail_queued = false;
         $this->s_edv_mail_rule = [];
         $this->s_edv_mail_tracking = [];
@@ -234,6 +327,7 @@ trait ConnectionFailover
     {
         $this->smtpClose();
         $this->s_edv_mail_backup = [];
+        $this->s_edv_mail_unusable = [];
         $this->s_edv_mail_api = [];
         $this->s_edv_mail_sender = '';
         $this->s_edv_mail_clear_oauth();
@@ -257,10 +351,14 @@ trait ConnectionFailover
     }
 
     /**
-     * Maps an error message of the mailer to a category, independent of the site language.
+     * Maps an error message of the mailer to a category, independent of the site language. Without an answer after the
+     * handover the category is uncertain. A service that named a refused recipient has answered.
      */
     public function s_edv_mail_failure(string $message): string
     {
+        if (!empty($this->s_edv_mail_problem['uncertain']) && ($this->s_edv_mail_problem['failure'] ?? '') !== 'recipient') {
+            return 'uncertain';
+        }
         if (($this->s_edv_mail_problem['failure'] ?? '') !== '') {
             return (string) $this->s_edv_mail_problem['failure'];
         }
@@ -321,6 +419,23 @@ trait ConnectionFailover
     }
 
     /**
+     * The addresses of one kind (to, cc, bcc or Reply-To) with their names, each once. Includes those with an umlaut domain if
+     * the attempt ended before PHPMailer took them over.
+     */
+    public function s_edv_mail_people(string $kind): array
+    {
+        [$ready, $waiting] = $kind === 'Reply-To' ? [$this->ReplyTo, $this->ReplyToQueue] : [$this->$kind, $this->RecipientsQueue];
+        $people = [];
+        foreach ($waiting as $entry) {
+            if ($entry[0] === $kind) {
+                $address = (string) $this->punyencodeAddress((string) $entry[1]);
+                $people[$address] = [$address, (string) ($entry[2] ?? '')];
+            }
+        }
+        return array_values(array_column($ready, null, 0) + $people);
+    }
+
+    /**
      * Takes blocked addresses out of the recipients and notes them for the email log. All others still get the email.
      */
     public function s_edv_mail_leave_out_blocked(): void
@@ -342,10 +457,14 @@ trait ConnectionFailover
         // Mail services refuse an email without a main recipient. A hidden copy only moves up if nobody else would see it.
         if ($this->cc !== []) {
             $this->to[] = array_shift($this->cc);
+            $this->s_edv_mail_raised = array_column($this->to, 0);
         } elseif (in_array('cc', $queued, true)) {
-            $this->RecipientsQueue[array_keys($this->RecipientsQueue)[array_search('cc', $queued, true)]][0] = 'to';
+            $key = array_keys($this->RecipientsQueue)[array_search('cc', $queued, true)];
+            $this->RecipientsQueue[$key][0] = 'to';
+            $this->s_edv_mail_raised = [(string) $this->punyencodeAddress((string) $this->RecipientsQueue[$key][1])];
         } elseif ($queued === [] && count($this->bcc) === 1) {
             $this->to[] = array_shift($this->bcc);
+            $this->s_edv_mail_raised = array_column($this->to, 0);
         }
     }
 
@@ -377,18 +496,19 @@ trait ConnectionFailover
 
     /**
      * One send attempt. Returns whether it worked and the exception, if there was one. Keeps the answer of the server for
-     * the log if it fails. An email from the queue skips a connection that could not be reached before in the same run,
+     * the log if it fails. A connection a rule chose but nobody can use fails at once. An email from the queue skips a connection that could not be reached before in the same run,
      * and a connection that fails this way is noted for the following ones.
      */
     private function s_edv_mail_attempt(RelayState $relay): array
     {
         $this->s_edv_mail_problem = [];
         $this->s_edv_mail_built = false;
-        $relay->data_started = false;
-        $relay->unanswered = false;
-        $relay->refusal = [];
+        $relay->forget();
         $error = null;
-        $known = $this->s_edv_mail_queued ? Queue::unreachable($this->s_edv_mail_connection) : [];
+        $known = $this->s_edv_mail_unusable;
+        if ($known === [] && $this->s_edv_mail_queued) {
+            $known = Queue::unreachable($this->s_edv_mail_connection);
+        }
         if ($known !== []) {
             $this->s_edv_mail_problem = $known;
             $this->s_edv_mail_built = true;
@@ -439,8 +559,14 @@ trait ConnectionFailover
                 'host' => $smtp ? (string) $this->Host : '',
                 'oauth' => $smtp && $this->AuthType === 'XOAUTH2',
                 'uncertain' => $smtp && $relay->unanswered,
-                'partial' => $smtp && $relay->data_started,
+                'partial' => $smtp && $relay->data_started && !$relay->rejected,
+                'temporary' => $smtp && (OAuthFlow::outage() || $relay->temporary()),
             ];
+            // A server can repeat the password in its answer.
+            $secrets = array_filter([(string) $this->Password, base64_encode((string) $this->Password), base64_encode("\0{$this->Username}\0{$this->Password}")], static fn(string $value): bool => strlen($value) >= 6);
+            foreach (['message', 'detail'] as $key) {
+                $this->s_edv_mail_problem[$key] = str_replace($secrets, '***', (string) $this->s_edv_mail_problem[$key]);
+            }
             if ($this->s_edv_mail_queued && Queue::unreached(['failure' => $this->s_edv_mail_failure($error ? $error->getMessage() : (string) $this->ErrorInfo)] + $this->s_edv_mail_problem)) {
                 Queue::mark_unreachable($this->s_edv_mail_connection, ['failure' => 'connection'] + $this->s_edv_mail_problem, microtime(true) - $started);
             }
@@ -450,7 +576,8 @@ trait ConnectionFailover
 
     /**
      * Sends through the chosen connection and switches to the backup connection
-     * only while the message has not been handed over yet. Throws the last error if both fail.
+     * only while the message has not been handed over yet and another server could still take it. With several recipients
+     * the last refusal says nothing about the others. Throws the last error if both fail.
      */
     public function send()
     {
@@ -465,11 +592,13 @@ trait ConnectionFailover
         [$sent, $error] = $this->s_edv_mail_attempt($relay);
 
         $handed_over = $relay->data_started || !empty($this->s_edv_mail_problem['uncertain']);
-        if (!$sent && $this->s_edv_mail_backup && $this->s_edv_mail_built && !$handed_over) {
+        $problem = $sent ? [] : ['failure' => $this->s_edv_mail_failure($error ? $error->getMessage() : (string) $this->ErrorInfo)] + $this->s_edv_mail_problem;
+        if (!$sent && $this->s_edv_mail_backup && $this->s_edv_mail_built && !$handed_over 
+            && (count($this->s_edv_mail_recipients()) > 1 || !Queue::unknown_address($problem))) {
             $backup = $this->s_edv_mail_backup;
             $this->s_edv_mail_backup = [];
-            $this->s_edv_mail_first_problem = $this->s_edv_mail_problem;
-            $this->s_edv_mail_first_problem['failure'] = $this->s_edv_mail_failure($error ? $error->getMessage() : (string) $this->ErrorInfo);
+            $this->s_edv_mail_unusable = [];
+            $this->s_edv_mail_first_problem = $problem + ['connection' => $this->s_edv_mail_connection];
             $this->smtpClose();
             $this->ErrorInfo = '';
             // The backup connection starts from the sender of the message, not from the one the first connection set.

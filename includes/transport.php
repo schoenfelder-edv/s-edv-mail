@@ -39,16 +39,19 @@ final class Transport
 
     /**
      * Links of WordPress core, WooCommerce and Germanized for WooCommerce that sign in, confirm or hand out private data.
-     * An email that carries one is never archived either, whoever sends it. The link of Germanized is known by the time
+     * An email that carries one is never archived either, whoever sends it. Other plugins are recognised by the names of
+     * the values in their links. A bare token= is not enough, newsletters use it to unsubscribe. The link of Germanized is known by the time
      * in front of its key, because WordPress itself uses activate=true on the plugins screen.
      */
     private const SENSITIVE_LINK = '~[?&;](?:action=(?:rp|resetpass|newaccount|confirmaction|enter_recovery_mode)|adminhash=|network_admin_hash=|newuseremail=|activate=\d+(?:%3A|:))'
+        . '|[?&;](?:[a-z0-9]+[_-])*(?:(?:reset|login|signin|auth|access|magic|activation|confirm(?:ation)?|verif(?:y|ication))[_-](?:[a-z0-9]+[_-])*(?:token|key|code)|otp)=[^\s&"\'<>]{6,}'
+        . '|[?&;]key=(?!wc_order_)[^\s&"\'<>]+&(?:amp;|#0?38;)?(?:id|login)='
         . '|wp-activate\.php\?key=|/newbloguser/|ms-delete-site\.php\?h=|/wp-personal-data-exports/~i';
 
     /**
      * Classification and origin of the message that is on its way through wp_mail().
      */
-    private static array $message = ['sensitive' => true, 'urgent' => false, 'visitor' => false, 'source' => '', 'former' => [], 'test' => false];
+    private static array $message = ['sensitive' => true, 'urgent' => false, 'visitor' => false, 'source' => '', 'former' => [], 'raised' => [], 'test' => false, 'queued' => false];
 
     /**
      * True while WordPress sends the notice about a new registration to the administrator. That notice waits like the
@@ -135,7 +138,8 @@ final class Transport
 
     /**
      * Decides before wp_mail() runs whether the message is sent now, queued or refused. Null lets wp_mail() go on, true
-     * stands for a queued and false for a refused email. Prepares the shared mailer for the message, and notes in an option
+     * stands for a queued and false for a refused email. A marked test copy is protected even while sending through the plugin
+     * is off, because WordPress would write to the real customers then. Prepares the shared mailer for the message, and notes in an option
      * when the mailer of another plugin is in the way.
      */
     public static function intercept($result, $mail)
@@ -147,7 +151,8 @@ final class Transport
             $phpmailer->s_edv_mail_handling = false;
             $phpmailer->s_edv_mail_release();
         }
-        if ($result !== null || !is_array($mail) || !Settings::enabled()) {
+        $copy = SiteCopy::state() === 'copy';
+        if ($result !== null || !is_array($mail) || (!Settings::enabled() && !$copy)) {
             self::$registration_notice = false;
             return $result;
         }
@@ -165,15 +170,25 @@ final class Transport
             'visitor' => $registration || array_intersect($functions, self::VISITOR) !== [],
             'source' => $carried['source'] !== '' ? $carried['source'] : self::source($trace),
             'former' => $carried['former'],
+            'raised' => $carried['raised'],
             'test' => $carried['test'],
+            'queued' => $carried['direct'] && !$carried['test'],
         ];
         self::$message['sensitive'] = self::$message['urgent'] || self::private_link($mail);
+        if ($copy && !$carried['test'] && !self::recovery($trace, $mail)) {
+            // The text can belong to a real customer, so a copy does not archive it either.
+            self::$message['sensitive'] = true;
+            return Queue::hold($mail, self::$message);
+        }
+        if (!Settings::enabled()) {
+            return $result;
+        }
         if (!Settings::ready()) {
             return Queue::refuse('s_edv_mail_config', __('The sending method is not completely set up.', 's-edv-mail'), $mail);
         }
         if (!self::$message['urgent'] && !$carried['test']) {
             if (Blocked::all($mail)) {
-                return Queue::refuse('s_edv_mail_blocked', __('The recipient is blocked, because a mail service has reported the address as undeliverable. The email was not sent.', 's-edv-mail'), $mail);
+                return Queue::refuse('s_edv_mail_blocked', __('The recipient is blocked, because a mail service has reported that the address does not exist. The email was not sent.', 's-edv-mail'), $mail);
             }
             // Before the mailer is checked, so an email of a copy does not leave through another plugin either.
             if (SiteCopy::held()) {
@@ -195,11 +210,13 @@ final class Transport
         $phpmailer->s_edv_mail_sensitive = self::$message['sensitive'];
         $phpmailer->s_edv_mail_source = self::$message['source'];
         $phpmailer->s_edv_mail_former = self::$message['former'];
+        $phpmailer->s_edv_mail_raised = self::$message['raised'];
         $phpmailer->s_edv_mail_test = $carried['test'];
         // Only the queue sends past the send limit without being a test.
-        $phpmailer->s_edv_mail_queued = $carried['direct'] && !$carried['test'];
+        $phpmailer->s_edv_mail_queued = self::$message['queued'];
 
         $decision = Queue::intercept($mail, self::$message, $carried['direct']);
+        $phpmailer->s_edv_mail_bucket = $decision === null && !$carried['direct'] ? Queue::bucket() : 0;
         $phpmailer->s_edv_mail_handling = $decision === null;
         return $decision;
     }
@@ -254,12 +271,40 @@ final class Transport
     }
 
     /**
-     * True when the text carries a link that signs in or confirms something. Such a text is never archived.
+     * True for the email of WordPress for a new password if it only reaches people who manage the plugin.
      */
-    private static function private_link(array $mail): bool
+    private static function recovery(array $trace, array $mail): bool
     {
-        $message = $mail['message'] ?? '';
-        return is_string($message) && preg_match(self::SENSITIVE_LINK, $message) === 1;
+        $to = Log::addresses($mail['to'] ?? []);
+        // Only the function of WordPress counts, not a method of the same name in another plugin.
+        $core = array_filter($trace, static fn(array $frame): bool => ($frame['function'] ?? '') === 'retrieve_password' && !isset($frame['class']));
+        if ($core === [] || $to === [] || Log::header_addresses($mail, 'Cc') !== [] || Log::header_addresses($mail, 'Bcc') !== []) {
+            return false;
+        }
+        foreach ($to as $address) {
+            $user = get_user_by('email', $address);
+            if (!$user || !user_can($user, Settings::capability())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * True if the text, the subject or a header of an email carries a link that signs in, confirms or hands out private data,
+     * or the subject a one-time code.
+     */
+    public static function private_link(array $mail): bool
+    {
+        $subject = Settings::readable((string) ($mail['subject'] ?? ''));
+        $texts = [$mail['message'] ?? '', $subject];
+        foreach (Payload::header_lines($mail['headers'] ?? []) as $name => $line) {
+            // The link to unsubscribe from a newsletter carries a key as well, but signs nobody in.
+            if (is_string($line) && !str_starts_with(strtolower(is_string($name) ? $name : $line), 'list-unsubscribe')) {
+                $texts[] = $line;
+            }
+        }
+        return Settings::mask($subject) !== $subject || preg_match(self::SENSITIVE_LINK, implode("\n", array_filter($texts, 'is_string'))) !== 0;
     }
 
     /**
@@ -357,6 +402,9 @@ final class Transport
         }
         $data = (array) $error->get_error_data();
         if (isset(Log::OWN_FAILURES[$error->get_error_code()])) {
+            if (self::$message['queued']) {
+                Queue::refused_unsent();
+            }
             Log::record($data, Log::failure_category($error), null, self::$message);
             return;
         }
@@ -365,6 +413,7 @@ final class Transport
         }
         $phpmailer->s_edv_mail_handling = false;
         $failure = Log::failure_category($error, $phpmailer);
+        Queue::settle($phpmailer, $failure);
         if (Queue::postpone($phpmailer, $failure)) {
             $phpmailer->s_edv_mail_release();
             return;
@@ -374,6 +423,7 @@ final class Transport
             'sensitive' => $phpmailer->s_edv_mail_sensitive,
             'source' => $phpmailer->s_edv_mail_source,
             'former' => $phpmailer->s_edv_mail_former,
+            'raised' => $phpmailer->s_edv_mail_raised,
             'test' => $phpmailer->s_edv_mail_test,
         ]);
         $phpmailer->s_edv_mail_release();

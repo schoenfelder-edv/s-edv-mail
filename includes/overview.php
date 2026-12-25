@@ -50,8 +50,12 @@ final class Overview
             return __('Emails are held back, possible test copy', 's-edv-mail');
         }
         $totals = Reports::totals(self::DAYS);
-        /* translators: 1: number of sent emails, 2: number of failed emails. */
-        return sprintf(__('last 7 days: %1$s sent, %2$s failed', 's-edv-mail'), number_format_i18n($totals['accepted']), number_format_i18n($totals['failed']));
+        /* translators: 1: number of accepted emails, 2: number of failed emails. */
+        $text = sprintf(__('last 7 days: %1$s accepted, %2$s failed', 's-edv-mail'), number_format_i18n($totals['accepted']), number_format_i18n($totals['failed']));
+        foreach (Reports::others($totals) as $label => $number) {
+            $text .= ' · ' . $label . ': ' . number_format_i18n($number);
+        }
+        return $text;
     }
 
     /**
@@ -68,12 +72,15 @@ final class Overview
         ?>
         <p><?php esc_html_e('Emails of the last 7 days', 's-edv-mail'); ?></p>
         <ul>
-            <li><?php /* translators: %s: number of emails. */ echo esc_html(sprintf(__('Sent: %s', 's-edv-mail'), number_format_i18n($totals['accepted']))); ?></li>
+            <li><?php /* translators: %s: number of emails. */ echo esc_html(sprintf(__('Accepted: %s', 's-edv-mail'), number_format_i18n($totals['accepted']))); ?></li>
             <li><?php /* translators: %s: number of emails. */ echo esc_html(sprintf(__('Failed: %s', 's-edv-mail'), number_format_i18n($totals['failed']))); ?></li>
+            <?php foreach (Reports::others($totals) as $label => $number) : ?>
+                <li><?php echo esc_html($label . ': ' . number_format_i18n($number)); ?></li>
+            <?php endforeach; ?>
         </ul>
         <p>
             <a href="<?php echo esc_url(Admin::url(Admin::LOG)); ?>"><?php esc_html_e('Open the email log', 's-edv-mail'); ?></a>
-            <?php if ($totals['failed'] > 0) : ?>
+            <?php if ($totals['attempts'] > $totals['accepted']) : ?>
                 · <a href="<?php echo esc_url(Admin::url(Admin::LOG, ['status' => 'failed'])); ?>"><?php esc_html_e('Show failed emails', 's-edv-mail'); ?></a>
             <?php endif; ?>
         </p>

@@ -6,6 +6,7 @@
 
 namespace SchoenfelderEDV\Mail\Tests;
 
+use SchoenfelderEDV\Mail\Alerts;
 use SchoenfelderEDV\Mail\Connections;
 use SchoenfelderEDV\Mail\Log;
 use SchoenfelderEDV\Mail\Settings;
@@ -85,9 +86,9 @@ function finish(): void
 /**
  * Prepares the answer of the mail service for the next requests and forgets the earlier requests.
  */
-function answer(int $status, array $body): void
+function answer(int $status, array $body, array $headers = []): void
 {
-    Run::$answer = ['headers' => [], 'body' => wp_json_encode($body), 'response' => ['code' => $status, 'message' => ''], 'cookies' => [], 'filename' => null];
+    Run::$answer = ['headers' => $headers, 'body' => wp_json_encode($body), 'response' => ['code' => $status, 'message' => ''], 'cookies' => [], 'filename' => null];
     Run::$requests = [];
 }
 
@@ -106,7 +107,7 @@ function no_answer(): void
 function reset_plugin(): void
 {
     global $wpdb;
-    foreach ([Settings::OPTION, Connections::OPTION, 's_edv_mail_delivery_token', 's_edv_mail_site'] as $option) {
+    foreach ([Settings::OPTION, Connections::OPTION, Alerts::OPTION, Alerts::STATE, 's_edv_mail_delivery_token', 's_edv_mail_site'] as $option) {
         delete_option($option);
     }
     foreach (['log', 'queue', 'rate', 'tracking', 'delivery', 'blocked'] as $table) {

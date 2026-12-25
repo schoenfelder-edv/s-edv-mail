@@ -35,6 +35,10 @@ final class Providers
      */
     private const ACCOUNT = ['pending approval', 'not approved', 'under validation', 'under_validation', 'activate your', 'requires activation', 'suspended', 'temporarily blocked', 'not yet activated'];
     private const LIMIT = ['rate limit', 'ratelimit', 'rate_limit', 'quota', 'credits', 'too many requests'];
+    /**
+     * Words in an answer that point to a used up amount. Such a limit does not end within the next minutes.
+     */
+    private const USED_UP = ['quota', 'credit', 'balance', 'billing', 'payment', 'daily', 'monthly', 'per day', 'per month'];
     private const SENDER = ['sender', 'from address', "'from'", 'not verified', 'signature', 'not allowed to send', 'not authorized', 'testing emails', 'send-0008', '`from`', 'from.email'];
     private const RECIPIENT = ['recipient', "'to'", 'inactive', 'not a valid address', 'invalid email', 'mj-0013', '`to`', '.to.', '.cc.', '.bcc.'];
 
@@ -181,12 +185,7 @@ final class Providers
             'limit_response_size' => self::MAX_ANSWER,
         ]);
         if (is_wp_error($response)) {
-            $text = self::redact($response->get_error_message(), $api);
-            $sent_nothing = $response->get_error_code() === 'http_request_not_executed'
-                || (preg_match('/cURL error (\d+)/', $text, $found) === 1 && in_array((int) $found[1], self::NOT_SENT, true))
-                // Error 28 is any time limit. Only these texts say that it ended before the connection was open.
-                || preg_match('/cURL error 28: (?:Connection time|Resolving timed out|Failed to connect|SSL connection timeout)/i', $text) === 1;
-            return self::failure('connection', $text, 0, !$sent_nothing);
+            return self::failure('connection', self::redact($response->get_error_message(), $api), 0, !self::sent_nothing($response));
         }
 
         $status = (int) wp_remote_retrieve_response_code($response);
@@ -205,14 +204,50 @@ final class Providers
             $answer = Settings::clean_line(wp_strip_all_tags($raw));
         }
         $answer = Settings::utf8(self::redact($answer, $api), self::MAX_TEXT);
-        return self::failure(
-            self::category($provider, $status, strtolower($answer)),
+        // An address in the answer says nothing about the reason.
+        $plain = (string) preg_replace('/\S+@\S+/', '', strtolower($answer));
+        $category = self::category($provider, $status, $plain);
+        // Status 429 means that the service has not worked on the request. Only then is another attempt safe.
+        // The service can name the domain of the sender, which says nothing about the limit either.
+        $domains = array_filter([strtolower((string) ($api['domain'] ?? '')), strtolower(substr((string) strrchr($mailer->From, '@'), 1))]);
+        $throttled = $status === 429 && $category === 'limit' && !self::mentions(str_replace($domains, '', $plain), self::USED_UP);
+        return ['temporary' => $throttled, 'retry_after' => $throttled ? self::retry_after($response) : 0] + self::failure(
+            $category,
             /* translators: 1: name of a mail service, 2: answer of the service. */
             sprintf(__('%1$s did not accept the email: %2$s', 's-edv-mail'), self::all()[$provider]['label'], $answer !== '' ? $answer : 'HTTP ' . $status),
             $status,
-            // SMTP2GO counts what it sent. If that is not zero, another attempt could reach someone twice.
-            $status >= 500 || (int) ($data['data']['succeeded'] ?? 0) > 0
+            // A success status without a readable answer does not say whether the service took the email. SMTP2GO counts what it
+            // sent. If that is not zero, another attempt could reach someone twice.
+            $status >= 500 || ($status >= 200 && $status < 300 && $data === []) || (int) ($data['data']['succeeded'] ?? 0) > 0
         );
+    }
+
+    /**
+     * True if a failed HTTPS request certainly ended before any part of it left the web server.
+     */
+    public static function sent_nothing(\WP_Error $error): bool
+    {
+        $text = $error->get_error_message();
+        return $error->get_error_code() === 'http_request_not_executed'
+            || (preg_match('/cURL error (\d+)/', $text, $found) === 1 && in_array((int) $found[1], self::NOT_SENT, true))
+            // Error 28 is any time limit. Only these texts say that it ended before the connection was open.
+            || preg_match('/cURL error 28: (?:Connection time|Resolving timed out|Failed to connect|SSL connection timeout)/i', $text) === 1;
+    }
+
+    /**
+     * Seconds the service asks to wait, given as a number or as a date. 0 without a valid value. Longer than an email can wait
+     * makes no difference.
+     */
+    private static function retry_after($response): int
+    {
+        $value = wp_remote_retrieve_header($response, 'retry-after');
+        $value = trim((string) (is_array($value) ? end($value) : $value));
+        $seconds = match (true) {
+            preg_match('/^\d{1,9}$/D', $value) === 1 => (int) $value,
+            preg_match('/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/D', $value) === 1 => (int) strtotime($value) - time(),
+            default => 0,
+        };
+        return max(0, min($seconds, 5 * WEEK_IN_SECONDS));
     }
 
     /**
@@ -289,18 +324,24 @@ final class Providers
     }
 
     /**
+     * True if an answer in lower case contains one of the given parts.
+     */
+    private static function mentions(string $text, array $needles): bool
+    {
+        foreach ($needles as $needle) {
+            if (str_contains($text, $needle)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Sorts an answer into the failure kinds the log knows.
      */
     private static function category(string $provider, int $status, string $text): string
     {
-        $has = static function (array $needles) use ($text): bool {
-            foreach ($needles as $needle) {
-                if (str_contains($text, $needle)) {
-                    return true;
-                }
-            }
-            return false;
-        };
+        $has = static fn(array $needles): bool => self::mentions($text, $needles);
         if ($has(self::ACCOUNT)) {
             return 'account';
         }

@@ -130,7 +130,7 @@ final class LogPage
         $page = min(max(1, absint(Admin::query('blocked'))), $pages);
         Fields::card_open(
             __('Blocked addresses', 's-edv-mail'),
-            __('A mail service has reported these addresses as undeliverable. They get no more emails until you release them. Password emails still go out.', 's-edv-mail'),
+            __('A mail service has reported that these addresses do not exist. They get no more emails until you release them. Password emails still go out.', 's-edv-mail'),
             id: 's-edv-mail-blocked'
         );
         ?>
@@ -203,7 +203,10 @@ final class LogPage
         }
         $data = Log::details($entry);
         $private = Vault::open((string) ($data['sealed'] ?? ''));
-        $connections = Connections::labels();
+        $files = array_merge((array) ($private['attachments'] ?? []), (array) ($private['embeds'] ?? []));
+        $names = implode(', ', array_column($files, 'name'));
+        $count = is_array($data['attachments'] ?? 0) ? count($data['attachments']) : (int) ($data['attachments'] ?? 0);
+        $connections = Connections::choices();
         $connection = (string) ($data['connection'] ?? '');
         $rows = [
             __('Time', 's-edv-mail') => Admin::time(Log::sent_time($entry)),
@@ -218,7 +221,7 @@ final class LogPage
             'Bcc' => implode(', ', (array) ($data['bcc'] ?? [])),
             __('Left out, blocked', 's-edv-mail') => implode(', ', (array) ($data['blocked'] ?? [])),
             __('Reply to', 's-edv-mail') => implode(', ', (array) ($data['reply_to'] ?? [])),
-            __('Attachments', 's-edv-mail') => implode(', ', (array) ($data['attachments'] ?? [])),
+            __('Attachments', 's-edv-mail') => $names !== '' ? $names : ($count > 0 ? number_format_i18n($count) : ''),
         ];
         Fields::card_open($entry['subject'] !== '' ? $entry['subject'] : __('(no subject)', 's-edv-mail'));
         ?>
@@ -235,23 +238,25 @@ final class LogPage
             Fields::card_open(__('What happened', 's-edv-mail'), help: 'failure');
             Admin::help(Guidance::explain($entry['failure'], $problem) + ['technical' => Guidance::technical($problem)]);
             Fields::card_close();
-        } elseif (!empty($data['fallback']) && !empty($data['first_problem'])) {
+        }
+        if (!empty($data['fallback']) && !empty($data['first_problem'])) {
             $problem = (array) $data['first_problem'];
             Fields::card_open(__('Why the backup connection was used', 's-edv-mail'));
-            Admin::help(Guidance::explain((string) ($problem['failure'] ?? ''), $problem) + ['technical' => Guidance::technical($problem)]);
+            Admin::help(($entry['failure'] === '' ? Guidance::replaced($problem) : Guidance::explain((string) ($problem['failure'] ?? ''), $problem)) + ['technical' => Guidance::technical($problem)]);
             Fields::card_close();
         }
 
         Fields::card_open(__('Message', 's-edv-mail'));
-        if (empty($data['body_saved'])) {
+        if (($data['sealed'] ?? '') !== '' && $private === null) {
+            echo '<p>' . esc_html__('The content cannot be read with the current encryption key.', 's-edv-mail') . '</p>';
+        } elseif (empty($data['body_saved'])) {
             echo '<p>' . esc_html(match ($data['body_skipped'] ?? '') {
                 'sensitive' => __('The content of this email is never archived, because it can contain sign-in links or keys.', 's-edv-mail'),
                 'filter' => __('Another plugin or the operator of this website keeps the content of this email out of the archive.', 's-edv-mail'),
                 'queue' => __('The queue has removed the content of this email. The log has no copy of it.', 's-edv-mail'),
+                'storage' => __('The content of this email could not be stored, because it was too large or the encryption key is not valid.', 's-edv-mail'),
                 default => __('The content of this email was not archived. You can turn on the archive in the options.', 's-edv-mail'),
             }) . '</p>';
-        } elseif ($private === null) {
-            echo '<p>' . esc_html__('The content cannot be read with the current encryption key.', 's-edv-mail') . '</p>';
         } else {
             $message = (string) ($private['message'] ?? '');
             if (!empty($data['body_truncated'])) {
@@ -259,13 +264,18 @@ final class LogPage
             }
             if (Payload::is_html($private)) {
                 // The preview runs in a sandbox without scripts and forms, and its policy loads nothing from other servers.
+                // A <link>, <meta> or nested <iframe> could still open a connection to a server in advance, so the preview turns them
+                // into unknown elements.
                 // esc_textarea() also encodes entities that are already in the email, so text the email shows as text stays text in the preview.
                 printf(
                     '<iframe class="s-edv-mail-preview" sandbox="" referrerpolicy="no-referrer" title="%s" srcdoc="%s"></iframe>',
                     esc_attr__('Preview of the email', 's-edv-mail'),
-                    esc_textarea('<meta http-equiv="Content-Security-Policy" content="' . self::PREVIEW_POLICY . '">' . $message)
+                    esc_textarea('<meta http-equiv="Content-Security-Policy" content="' . self::PREVIEW_POLICY . '"><meta http-equiv="x-dns-prefetch-control" content="off">'
+                        . preg_replace('/<(?=(?:link|meta|iframe)\b)/i', '<x-', $message))
                 );
-                echo '<p class="s-edv-mail-print-hint">' . esc_html__('A long email can be cut off here. The complete email is in the EML file.', 's-edv-mail') . '</p>';
+                if (!empty($private['replayable'])) {
+                    echo '<p class="s-edv-mail-print-hint">' . esc_html__('A long email can be cut off here. The complete email is in the EML file.', 's-edv-mail') . '</p>';
+                }
                 echo '<details><summary>' . esc_html__('Show source text', 's-edv-mail') . '</summary><pre class="s-edv-mail-source">' . esc_textarea($message) . '</pre></details>';
             } else {
                 echo '<pre class="s-edv-mail-source">' . esc_textarea($message) . '</pre>';
@@ -274,7 +284,6 @@ final class LogPage
         Fields::card_close();
 
         Fields::card_open(__('Actions', 's-edv-mail'));
-        $files = array_merge((array) ($private['attachments'] ?? []), (array) ($private['embeds'] ?? []));
         echo '<div class="s-edv-mail-actions">';
         foreach ($files as $index => $file) {
             /* translators: %s: file name. */
@@ -359,6 +368,12 @@ final class LogPage
                 ?>
                 <div class="s-edv-mail-tile <?php echo in_array($key, ['failed', 'bounced'], true) && $totals[$key] > 0 ? 'is-bad' : ''; ?>">
                     <strong><?php echo esc_html(number_format_i18n($totals[$key])); ?></strong>
+                    <span><?php echo esc_html($label); ?></span>
+                </div>
+            <?php endforeach; ?>
+            <?php foreach (Reports::others($totals) as $label => $number) : ?>
+                <div class="s-edv-mail-tile">
+                    <strong><?php echo esc_html(number_format_i18n($number)); ?></strong>
                     <span><?php echo esc_html($label); ?></span>
                 </div>
             <?php endforeach; ?>

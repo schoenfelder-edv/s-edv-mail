@@ -134,10 +134,10 @@ final class SiteCopy
         $lists = self::stored();
         return match (self::state()) {
             'live' => '',
-            'copy' => __('This website is marked as a test copy. S-EDV Mail sends no emails from here, except password emails and test emails.', 's-edv-mail'),
+            'copy' => __('This website is marked as a test copy. S-EDV Mail stops all emails that are sent through wp_mail(), except test emails and password resets for administrators. Plugins that send on a way of their own are not covered.', 's-edv-mail'),
             default => sprintf(
                 /* translators: 1: former address of the website, 2: current address. */
-                __('The address of this website has changed from %1$s to %2$s. Is this a test copy, or has the website moved? Until you answer, S-EDV Mail holds back all emails, except password emails and test emails. An email that waits longer than three days is not sent.', 's-edv-mail'),
+                __('The address of this website has changed from %1$s to %2$s. Is this a test copy, or has the website moved? Until you answer, S-EDV Mail holds back all emails, except password emails and test emails. An email that waits longer than three days, or one period longer if a send limit is set, is not sent. If the former website still runs, it may have sent waiting emails already.', 's-edv-mail'),
                 (string) (end($lists['live']) ?: end($lists['copy'])),
                 self::address()
             ),
@@ -146,12 +146,12 @@ final class SiteCopy
 
     /**
      * Prints the question on every screen of the dashboard until it is answered. A known test copy is only named on the
-     * screens of the plugin.
+     * screens of the plugin, also while sending is off, because its emails are stopped then as well.
      */
     public static function notice(): void
     {
         $state = self::state();
-        if ($state === 'live' || !Settings::enabled() || !current_user_can(Settings::capability()) || ($state === 'copy' && Admin::current() === '')) {
+        if ($state === 'live' || ($state === 'unknown' && !Settings::enabled()) || !current_user_can(Settings::capability()) || ($state === 'copy' && Admin::current() === '')) {
             return;
         }
         ?>
@@ -163,16 +163,22 @@ final class SiteCopy
     }
 
     /**
-     * Prints the buttons that change the state.
+     * Prints the buttons that change the state. The one for a test copy names the number of waiting emails it deletes, and
+     * the form sends this number along as the confirmation.
      */
     public static function buttons(string $state): void
     {
+        $waiting = $state === 'copy' ? 0 : Queue::waiting();
         $answers = [
-            'copy' => __('This is a test copy', 's-edv-mail'),
+            'copy' => $waiting === 0 ? __('This is a test copy', 's-edv-mail') : sprintf(
+                /* translators: %s: number of emails. */
+                _n('This is a test copy, delete %s waiting email', 'This is a test copy, delete %s waiting emails', $waiting, 's-edv-mail'),
+                number_format_i18n($waiting)
+            ),
             'live' => $state === 'copy' ? __('This is the live website', 's-edv-mail') : __('The website has moved', 's-edv-mail'),
         ];
         unset($answers[$state]);
-        Fields::form_open('s_edv_mail_site', 's_edv_mail_site');
+        Fields::form_open('s_edv_mail_site', 's_edv_mail_site', ['confirmed' => (string) $waiting]);
         echo '<p>';
         foreach ($answers as $answer => $label) {
             echo '<button type="submit" class="button" name="answer" value="' . esc_attr($answer) . '">' . esc_html($label) . '</button> ';

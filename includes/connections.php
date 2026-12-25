@@ -26,12 +26,8 @@ final class Connections
     public const MAX_CONNECTIONS = 20;
 
     /**
-     * Name of a connection the last save chose as backup connection by itself, for the notice on the screen.
-     */
-    public static string $chosen_backup = '';
-
-    /**
-     * Names of the connection that became the main connection and of the former main connection that was kept, for the notice.
+     * What the last change of the main connection did, for the notice: its name, the name of the former one if it was kept, and
+     * whether the backup connection was turned off.
      */
     public static array $promoted = [];
     private static array $sources = [];
@@ -93,6 +89,23 @@ final class Connections
             'from' => '',
             'oauth' => $oauth,
         ]] + self::named();
+    }
+
+    /**
+     * Access data of all connections without their names, to find out which ones a save has changed.
+     */
+    public static function access(): array
+    {
+        return array_map(static fn(array $item): array => array_diff_key($item, ['label' => '']), self::all());
+    }
+
+    /**
+     * Lets the queue try again at once with the connections whose access data differs from $before.
+     */
+    public static function retry_changed(array $before): void
+    {
+        $now = self::access();
+        Queue::retry_now(array_filter(array_keys($now), static fn($key): bool => $now[$key] !== ($before[$key] ?? null)));
     }
 
     /**
@@ -172,18 +185,19 @@ final class Connections
     }
 
     /**
-     * Stores additional connections, the backup connection and the routing rules, and lets the queue try again at once.
+     * Stores additional connections, the backup connection and the routing rules, and lets the queue try
+     * again at once with a connection that was changed.
      * Returns the list of problems found. Everything without a problem is stored all the same. Only if
-     * secrets cannot be encrypted nothing is stored.
+     * secrets cannot be encrypted nothing is stored. A connection from a settings file may come without its password or key.
+     * It stays unusable until they are entered.
      */
-    public static function save(array $input): array
+    public static function save(array $input, bool $imported = false): array
     {
         if (Settings::sealing_problem() !== '') {
             return [Settings::sealing_problem()];
         }
         $errors = [];
-        $added = '';
-        self::$chosen_backup = '';
+        $before = self::access();
         $stored = self::stored();
         $rows = is_array($input['connections'] ?? null) ? $input['connections'] : [];
         $result = [];
@@ -192,7 +206,7 @@ final class Connections
             if (!is_array($item) || (is_array($row) && !empty($row['delete']))) {
                 continue;
             }
-            $result[$key] = is_array($row) ? (self::sanitize($row, $item, $errors) ?? $item) : $item;
+            $result[$key] = is_array($row) ? (self::sanitize($row, $item, $errors, $imported) ?? $item) : $item;
         }
 
         $new = is_array($input['new'] ?? null) ? $input['new'] : [];
@@ -200,32 +214,24 @@ final class Connections
             || Settings::clean_line($new['from'] ?? '') !== '' || Settings::clean_line($new['api_domain'] ?? '') !== ''
             || Settings::secret($new['api_key'] ?? '') !== '' || Settings::secret($new['api_secret'] ?? '') !== ''
             || !in_array(Settings::clean_line($new['mailer'] ?? ''), ['', Settings::SMTP], true)) {
-            $clean = self::sanitize($new, [], $errors);
+            $clean = self::sanitize($new, [], $errors, $imported);
             if ($clean !== null && count($result) >= self::MAX_CONNECTIONS) {
                 $errors[] = __('The maximum number of additional connections is reached.', 's-edv-mail');
             } elseif ($clean !== null) {
-                $added = self::add($result, $clean);
+                self::add($result, $clean, $stored);
             }
         }
         update_option(self::OPTION, $result, false);
 
-        $available = self::all();
         // A stored connection stays a valid target while its password cannot be read, for example after a change of the key.
-        $targets = $available + $result;
+        $targets = self::all() + $result;
         $backup = sanitize_key((string) ($input['backup'] ?? ''));
-        $deleted = $backup !== '' && isset($stored[$backup]) && !isset($result[$backup]);
-        // Whoever adds a connection while no backup connection is chosen wants it to step in when the main connection fails.
-        // The same holds when the backup connection is deleted in the same step.
-        if ($added !== '' && ($deleted || ($backup === '' && Settings::get()['backup'] === '')) && isset($available[$added])) {
-            $backup = $added;
-            self::$chosen_backup = (string) $available[$added]['label'];
-        }
         $routes = self::entered_routes(is_array($input['routes'] ?? null) ? $input['routes'] : [], $targets, $errors);
         Settings::update([
             'backup' => $backup !== self::PRIMARY && isset($targets[$backup]) ? $backup : '',
             'routes' => $routes,
         ]);
-        Queue::retry_now();
+        self::retry_changed($before);
         return $errors;
     }
 
@@ -286,9 +292,9 @@ final class Connections
 
     /**
      * Checks one row of the connection form. Saved secrets stay in place while their field is left empty
-     * and the server they were entered for stays the same. Returns null if the row cannot be stored, $errors then says why.
+     * and the server they were entered for stays the same. Only an imported row may lack them. Returns null if the row cannot be stored, $errors then says why.
      */
-    private static function sanitize(array $row, array $saved, array &$errors): ?array
+    private static function sanitize(array $row, array $saved, array &$errors, bool $imported): ?array
     {
         $label = sanitize_text_field((string) ($row['label'] ?? ''));
         $mailer = Settings::clean_line($row['mailer'] ?? Settings::SMTP);
@@ -316,7 +322,7 @@ final class Connections
         }
         if ($api) {
             $problems = [];
-            $changes = Providers::changes($mailer, $row, $mailer === ($saved['mailer'] ?? Settings::SMTP) ? $saved : [], $problems, true);
+            $changes = Providers::changes($mailer, $row, $mailer === ($saved['mailer'] ?? Settings::SMTP) ? $saved : [], $problems, !$imported);
             foreach ($problems as $problem) {
                 /* translators: 1: name of the connection, 2: problem found. */
                 $errors[] = sprintf(__('Connection “%1$s”: %2$s', 's-edv-mail'), $name, $problem);
@@ -351,7 +357,7 @@ final class Connections
             $errors[] = sprintf(__('Connection “%1$s”: %2$s', 's-edv-mail'), $name, Host::problem($host)[1]);
             return null;
         }
-        if ($auth === 'password' && ($username === '' || ($password === '' && $sealed === ''))) {
+        if (!$imported && $auth === 'password' && ($username === '' || ($password === '' && $sealed === ''))) {
             /* translators: %s: name of the connection. */
             $errors[] = sprintf(__('Connection “%s”: user name and password are required.', 's-edv-mail'), $name);
             return null;
@@ -375,16 +381,17 @@ final class Connections
     }
 
     /**
-     * Adds a connection under a key made from its name and returns the key.
+     * Adds a connection under a key made from its name and returns the key. It is not one of $taken, the connections before
+     * the change: rules and settings that name a connection deleted in the same step must not lead to the new one.
      */
-    private static function add(array &$items, array $item): string
+    private static function add(array &$items, array $item, array $taken): string
     {
         $base = sanitize_key(sanitize_title((string) $item['label'])) ?: 'connection';
         // PHP turns a key of digits into a number, and a number is no valid name of a connection.
         $base = $base === self::PRIMARY || ctype_digit($base) ? 'connection-' . $base : $base;
         $base = substr($base, 0, 40);
         $key = $base;
-        for ($number = 2; isset($items[$key]); ++$number) {
+        for ($number = 2; isset($items[$key]) || isset($taken[$key]); ++$number) {
             $key = $base . '-' . $number;
         }
         $items[$key] = $item;
@@ -539,9 +546,9 @@ final class Connections
 
     /**
      * Makes a saved connection the main connection. Its data goes through the same checks as a typed setup.
-     * The former main connection stays as an additional connection. It becomes the backup connection if none was chosen
-     * or the promoted one was it. It is not kept if it signs in with a Google or Microsoft account, is incomplete or uses
-     * values from wp-config.php. Rules for the promoted connection lead to the main connection from now on.
+     * The former main connection stays as an additional connection. It is not kept if it signs in with a Google or Microsoft
+     * account, is incomplete or uses values from wp-config.php. The backup connection stays as chosen, and it is turned off
+     * if it became the main connection. Rules for the promoted connection lead to the main connection from now on.
      * Returns the problems found. The list can also hold a hint after a successful change, $promoted tells what was done.
      */
     public static function promote(string $key, array $input): array
@@ -584,21 +591,19 @@ final class Connections
             return $errors;
         }
 
-        unset($stored[$key]);
-        $kept = $former !== null ? self::add($stored, $former) : '';
-        update_option(self::OPTION, $stored, false);
-        $backup = Settings::get()['backup'];
-        if ($kept !== '' && ($backup === '' || $backup === $key)) {
-            $backup = $kept;
-        } elseif ($backup === $key) {
-            $backup = '';
+        $rest = array_diff_key($stored, [$key => true]);
+        if ($former !== null) {
+            self::add($rest, $former, $stored);
         }
+        update_option(self::OPTION, $rest, false);
+        $backup_off = Settings::get()['backup'] === $key;
         Settings::update([
-            'backup' => $backup,
+            'backup' => $backup_off ? '' : Settings::get()['backup'],
             // Rules that sent through this connection now send through the main connection, which is the same server.
             'routes' => array_map(static fn($rule): array => ($rule['connection'] ?? '') === $key ? ['connection' => self::PRIMARY] + $rule : $rule, (array) Settings::get()['routes']),
         ]);
-        self::$promoted = ['main' => $chosen['label'], 'kept' => $kept !== '' ? $former['label'] : '', 'backup' => $kept !== '' && $backup === $kept];
+        Alerts::follow_main($key);
+        self::$promoted = ['main' => $chosen['label'], 'kept' => $former['label'] ?? '', 'backup_off' => $backup_off];
         return $errors;
     }
 
@@ -692,18 +697,35 @@ final class Connections
         $settings = Settings::get();
         $available = self::all();
         // The test email checks the main connection, so no rule sends it elsewhere.
-        $chosen = $mailer->s_edv_mail_test ? self::PRIMARY : self::route($mailer, (array) $settings['routes'], $available);
+        $chosen = $mailer->s_edv_mail_test ? self::PRIMARY : self::route($mailer, (array) $settings['routes']);
         $mailer->smtpClose();
         $mailer->SMTPAutoTLS = false;
         $mailer->SMTPDebug = 0;
         $mailer->SMTPKeepAlive = false;
         $mailer->Timeout = 15;
         $mailer->s_edv_mail_sender = $settings['from'];
-        self::apply($mailer, $available[$chosen], $chosen);
         $mailer->s_edv_mail_connection = $chosen;
+        if (isset($available[$chosen])) {
+            self::apply($mailer, $available[$chosen], $chosen);
+        } else {
+            $mailer->s_edv_mail_unusable = self::unusable_target($mailer->s_edv_mail_rule['number'], $chosen);
+        }
         $backup = $settings['backup'];
         $mailer->s_edv_mail_backup = !$mailer->s_edv_mail_test && $backup !== '' && $backup !== $chosen && isset($available[$backup])
             ? ['name' => $backup, 'connection' => $available[$backup]] : [];
+    }
+
+    /**
+     * The problem of an email whose routing rule names a connection that cannot be used, in the form of a failed attempt.
+     */
+    private static function unusable_target(int $rule, string $target): array
+    {
+        return [
+            'failure' => 'configuration',
+            'reason' => 'rule_target',
+            /* translators: 1: number of the rule, 2: name of a connection. */
+            'message' => sprintf(__('Rule %1$d chose the connection “%2$s”, which cannot be used.', 's-edv-mail'), $rule, (string) (self::stored()[$target]['label'] ?? $target)),
+        ];
     }
 
     /**
@@ -748,10 +770,10 @@ final class Connections
     }
 
     /**
-     * Key of the connection for a message: the target of the first matching rule, otherwise the main connection. The
-     * matching rule is noted in the mailer for the email log.
+     * Key of the connection for a message: the target of the first matching rule, even if it cannot be used at the moment,
+     * otherwise the main connection. The matching rule is noted in the mailer for the email log.
      */
-    private static function route(Mailer $mailer, array $rules, array $available): string
+    private static function route(Mailer $mailer, array $rules): string
     {
         $recipients = $mailer->s_edv_mail_recipients();
         $domains = array_values(array_unique(array_map(
@@ -762,7 +784,7 @@ final class Connections
         foreach (array_values($rules) as $index => $rule) {
             $pattern = (string) ($rule['pattern'] ?? '');
             $target = (string) ($rule['connection'] ?? '');
-            if ($pattern === '' || !isset($available[$target])) {
+            if ($pattern === '') {
                 continue;
             }
             $matches = match ($rule['type'] ?? '') {
