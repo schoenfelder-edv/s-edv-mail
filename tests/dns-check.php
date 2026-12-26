@@ -109,6 +109,8 @@ if (!function_exists('dns_get_record')) {
 }
 
 reset_plugin();
+check('an SPF entry that allows no server is wrong', spf('mail.example.net', 'v=spf1 -all') === 'bad' && spf('mail.example.net', 'v=spf1 ~all ') === 'bad');
+check('for a mail service it says nothing', rows(['mailer' => 'brevo'], ['example.com' => 'v=spf1 -all'])['SPF']['state'] === 'found');
 Zone::$texts = [
     '_spf-eu.ionos.com' => ['v=spf1 ip4:212.227.126.128/25 ip4:212.227.17.0/27 ?all'],
     '_spf.example.net' => ['v=spf1 ip4:8.8.8.0/24 -all'],
@@ -126,7 +128,6 @@ foreach ([
     check("allowed by $entry", spf('8.8.8.8', $entry) === 'good');
 }
 foreach ([
-    'v=spf1 -all',
     'v=spf1 ip4:8.8.8.9 -all',
     'v=spf1 -ip4:8.8.8.8 ip4:8.8.8.0/24 -all',
     'v=spf1 -all ip4:8.8.8.8',
@@ -235,11 +236,11 @@ check('a withdrawn key proves nothing', dkim('v=DKIM1; p=') === '');
 
 $rule = 'v=DMARC1; p=reject; sp=none';
 $row = dmarc('sub.example.com', ['_dmarc.example.com' => $rule]);
-check('a subdomain follows the rule for subdomains', $row['state'] === 'good' && str_contains($row['text'], 'rule none') && str_contains($row['text'], 'entry of example.com'), $row);
+check('a subdomain follows the rule for subdomains', $row['state'] === 'good' && str_contains($row['text'], 'rule none') && str_contains($row['text'], 'record of example.com'), $row);
 check('the domain itself follows its own rule', str_contains(dmarc('example.com', ['_dmarc.example.com' => $rule])['text'], 'rule reject'));
 check('a stricter rule for subdomains is seen', str_contains(dmarc('sub.example.com', ['_dmarc.example.com' => 'v=DMARC1; p=none; sp=reject'])['text'], 'rule reject'));
 $row = dmarc('sub.example.com', ['_dmarc.example.com' => $rule, '_dmarc.sub.example.com' => 'v=DMARC1; p=quarantine']);
-check('the own entry comes before the one above', str_contains($row['text'], 'rule quarantine') && !str_contains($row['text'], 'entry of'), $row);
+check('the own entry comes before the one above', str_contains($row['text'], 'rule quarantine') && !str_contains($row['text'], 'record of'), $row);
 check('a valid entry with spaces is read', dmarc('example.com', ['_dmarc.example.com' => 'v = DMARC1 ; p = reject'])['state'] === 'good');
 foreach (['p=reject; np=none', 'p=reject; psd=y', 'p=reject; t=y', 'p=reject; pct=0'] as $tags) {
     check("the rule stays open with $tags", dmarc('sub.example.com', ['_dmarc.example.com' => "v=DMARC1; $tags"])['state'] === 'found');
@@ -268,7 +269,7 @@ $rows = rows([]);
 check('without an answer nothing is said to be missing', array_keys($rows) === ['SPF'] && $rows['SPF']['state'] === 'open', $rows);
 $status = DnsCheck::site_status();
 check('without an answer Site Health reports no fault', $status['status'] === 'good' && str_contains($status['label'], 'could not be checked'), $status);
-Zone::$texts = ['example.com' => ['v=spf1 -all']];
+Zone::$texts = ['example.com' => ['v=spf1 mx -all']];
 Zone::$down = ['_dmarc.example.com'];
 $rows = rows([]);
 check('only DMARC without an answer leaves the SPF result and names no missing entry', $rows['SPF']['state'] === 'found' && ($rows['DMARC']['state'] ?? 'open') === 'open', $rows);
@@ -286,6 +287,6 @@ foreach ([['host' => 'mail.example.org'], ['from' => 'info@example.org'], ['mail
     check('the kept result ends with a new ' . key($change), DnsCheck::last() === []);
 }
 rows([], ['example.com' => 'v=spf1 +all']);
-check('a repeated check sees a changed entry', rows([], ['example.com' => 'v=spf1 -all'])['SPF']['state'] === 'found' && DnsCheck::last()['rows'][0]['state'] === 'found');
+check('a repeated check sees a changed entry', rows([], ['example.com' => 'v=spf1 mx -all'])['SPF']['state'] === 'found' && DnsCheck::last()['rows'][0]['state'] === 'found');
 
 finish();

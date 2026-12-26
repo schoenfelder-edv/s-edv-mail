@@ -166,10 +166,10 @@ final class RemoteDashboard
         }
         $state = match (true) {
             $data['state'] === 'unreachable' => __('Website not reachable', 's-edv-mail'),
-            $data['state'] === 'silent' => __('S-EDV Mail is not active there', 's-edv-mail'),
-            $data['state'] === 'locked' => __('Not allowed there. Turn on “MainWP” in the options of S-EDV Mail on that website.', 's-edv-mail'),
+            $data['state'] === 'silent' => __('Mail by Schönfelder EDV is not active there', 's-edv-mail'),
+            $data['state'] === 'locked' => __('Not allowed there. Turn on “MainWP” in the options of Mail by Schönfelder EDV on that website.', 's-edv-mail'),
             $data['state'] === 'invalid' => __('The website refused the command', 's-edv-mail'),
-            $data['state'] === 'unknown' => __('Nothing was changed: that website cannot tell how many waiting emails would be deleted. Update S-EDV Mail there.', 's-edv-mail'),
+            $data['state'] === 'unknown' => __('Nothing was changed: that website cannot tell how many waiting emails would be deleted. Update Mail by Schönfelder EDV there.', 's-edv-mail'),
             /* translators: %s: number of emails. */
             $data['state'] === 'changed' => sprintf(__('Nothing was changed: the number of waiting emails is now %s. Start the transfer again.', 's-edv-mail'), number_format_i18n($data['lost'])),
             !$data['active'] => __('Sending is off', 's-edv-mail'),
@@ -220,7 +220,7 @@ final class RemoteDashboard
         if (self::allowed()) {
             self::table();
         } else {
-            echo '<p>' . esc_html__('You are not allowed to manage S-EDV Mail.', 's-edv-mail') . '</p>';
+            echo '<p>' . esc_html__('You are not allowed to manage Mail by Schönfelder EDV.', 's-edv-mail') . '</p>';
         }
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
         do_action('mainwp_pagefooter_extensions', PLUGIN_FILE);
@@ -239,7 +239,7 @@ final class RemoteDashboard
         ];
         ?>
         <div class="ui segment" id="s-edv-mail-remote">
-            <p><?php esc_html_e('State of the emails on your websites. Each website must allow this in its S-EDV Mail options. “Transfer options” hands out the retention period and the WordPress notifications set in the S-EDV Mail options of this website. Access data, recipients and email content are never transferred.', 's-edv-mail'); ?></p>
+            <p><?php esc_html_e('State of the emails on your websites. Each website must allow this in its Mail by Schönfelder EDV options. “Transfer options” hands out the retention period and the WordPress notifications set in the Mail by Schönfelder EDV options of this website. Access data, recipients and email content are never transferred.', 's-edv-mail'); ?></p>
             <p>
                 <?php foreach ($buttons as $command => [$label, $question]) : ?>
                     <button type="button" class="ui button" data-command="<?php echo esc_attr($command); ?>" data-question="<?php echo esc_attr($question); ?>"><?php echo esc_html($label); ?></button>

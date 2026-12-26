@@ -58,9 +58,9 @@ final class TestMail
         add_action('wp_mail_failed', $listener);
         $sent = Payload::send([
             'to' => $to,
-            'subject' => __('S-EDV Mail test email', 's-edv-mail'),
+            'subject' => __('Mail by Schönfelder EDV test email', 's-edv-mail'),
             /* translators: %s: address of the website. */
-            'message' => sprintf(__('This test email was sent by %s with S-EDV Mail. Sending works.', 's-edv-mail'), home_url('/')),
+            'message' => sprintf(__('This test email was sent by %s with Mail by Schönfelder EDV. Sending works.', 's-edv-mail'), home_url('/')),
         ], true, true);
         remove_action('wp_mail_failed', $listener);
 
@@ -77,7 +77,7 @@ final class TestMail
             return [
                 'sent' => true,
                 /* translators: %s: email address. */
-                'message' => sprintf(__('The test email for %s was accepted. Look into the inbox, and into the spam folder if it is missing.', 's-edv-mail'), $to),
+                'message' => sprintf(__('Your test email to %s was accepted. Check the inbox, and the spam folder if it is missing.', 's-edv-mail'), $to),
                 'help' => ['trail' => Guidance::trail($used, '')],
             ];
         }

@@ -97,7 +97,7 @@ final class Health
             $problems[] = __('S_EDV_MAIL_API_KEY in wp-config.php is not used. On this website it is only sent to the mail service named by S_EDV_MAIL_API_SERVICE in wp-config.php. Without a matching service the saved key counts, and if no key is saved, emails fail.', 's-edv-mail');
         }
         if (!$rivals && self::mailer_replaced()) {
-            $problems[] = __('Another plugin has replaced the mailer of WordPress. Its emails are not sent or logged by S-EDV Mail. Deactivate the other mail plugin.', 's-edv-mail');
+            $problems[] = __('Another plugin has replaced the mailer of WordPress. Its emails are not sent or logged by Mail by Schönfelder EDV. Deactivate the other mail plugin.', 's-edv-mail');
         }
         $settings = Settings::get();
         if (Settings::enabled() && Settings::mailer() === Settings::SMTP && $settings['encryption'] === 'none' && !Host::loopback((string) $settings['host'])) {
@@ -155,24 +155,24 @@ final class Health
         $problems = Settings::enabled() ? array_merge(array_filter([SiteCopy::text()]), self::problems()) : self::problems();
         $failure = Settings::enabled() ? Log::last_failure() : null;
         $result = [
-            'label' => __('Emails are sent with S-EDV Mail', 's-edv-mail'),
+            'label' => __('Emails are sent with Mail by Schönfelder EDV', 's-edv-mail'),
             'status' => 'good',
             'badge' => ['label' => __('Email', 's-edv-mail'), 'color' => 'blue'],
-            'description' => '<p>' . esc_html__('S-EDV Mail hands the emails of this website to your mail server or mail service and keeps a log.', 's-edv-mail') . '</p>',
+            'description' => '<p>' . esc_html__('Mail by Schönfelder EDV hands the emails of this website to your mail server or mail service and keeps a log.', 's-edv-mail') . '</p>',
             'actions' => sprintf(
                 '<a href="%s">%s</a>',
                 esc_url(admin_url('admin.php?page=s-edv-mail')),
-                esc_html__('Open S-EDV Mail', 's-edv-mail')
+                esc_html__('Open Mail by Schönfelder EDV', 's-edv-mail')
             ),
             'test' => 's_edv_mail',
         ];
         if (!Settings::enabled()) {
             $result['status'] = 'recommended';
-            $result['label'] = __('S-EDV Mail is installed but sending is turned off', 's-edv-mail');
+            $result['label'] = __('Mail by Schönfelder EDV is installed but sending is turned off', 's-edv-mail');
             $result['description'] = '<p>' . esc_html($copy !== '' ? $copy : __('This plugin does not send or log any emails at the moment. Set up a sending method and turn on sending.', 's-edv-mail')) . '</p>';
         } elseif ($problems) {
             $result['status'] = 'critical';
-            $result['label'] = __('S-EDV Mail needs attention', 's-edv-mail');
+            $result['label'] = __('Mail by Schönfelder EDV needs attention', 's-edv-mail');
             $result['description'] = '<p>' . implode('</p><p>', array_map('esc_html', $problems)) . '</p>';
         } elseif ($failure) {
             $result['status'] = 'recommended';

@@ -12,6 +12,7 @@ use SchoenfelderEDV\Mail\Vault;
 
 require __DIR__ . '/bootstrap.php';
 
+global $wpdb;
 reset_plugin();
 Settings::save_setup(service_setup());
 answer(200, ['id' => 'accepted']);
@@ -95,5 +96,34 @@ wp_mail('a@example.test', 'Repeated key', 'Text');
 remove_action('wp_mail_failed', $catch);
 check('a key in the answer of a service reaches neither the log nor other plugins', last_entry()['failure'] === 'authentication' && !str_contains(serialize(last_entry()), 'made-up-key-4711')
     && $error instanceof \WP_Error && !str_contains($error->get_error_message(), 'made-up-key-4711'), last_entry());
+
+// An email that was sent again
+$failed = $wpdb->get_row($wpdb->prepare('SELECT * FROM %i ORDER BY id DESC LIMIT 1', Log::table()), ARRAY_A);
+Log::note_resent((int) $failed['id'], 'sent');
+$noted = last_entry();
+check('a failed entry says that its email was sent again', $noted['details']['resent']['result'] === 'sent' && $noted['failure'] === 'authentication'
+    && array_diff_key($noted['details'], ['resent' => 1]) === Log::details($failed), $noted);
+check('the list of the log marks it', Log::rows(1, '', '')[0]['resent'] === 'sent', Log::rows(1, '', '')[0]);
+Log::note_resent((int) $failed['id'], 'queued');
+check('the list tells an email that only waits in the queue apart', Log::rows(1, '', '')[0]['resent'] === 'queued', Log::rows(1, '', '')[0]);
+$changed = ['former' => ['new@example.test']] + Log::details($failed);
+$wpdb->update(Log::table(), ['details' => wp_json_encode($changed)], ['id' => $failed['id']]);
+Log::note_resent((int) $failed['id'], 'sent');
+check('the note keeps what changed in the entry since it was read', array_diff_key(last_entry()['details'], ['resent' => 1]) === $changed, last_entry());
+$database_error = static fn(string $query): string => str_starts_with($query, 'UPDATE') ? 'UPDATE missing_table SET broken = 1' : $query;
+add_filter('query', $database_error);
+$log_file = ini_set('error_log', $error_file = tempnam(sys_get_temp_dir(), 's-edv-mail-'));
+$shown = $wpdb->show_errors(true);
+ob_start();
+Log::note_resent((int) $failed['id'], 'sent');
+$printed = ob_get_clean() . file_get_contents($error_file);
+$wpdb->show_errors($shown);
+ini_set('error_log', (string) $log_file);
+remove_filter('query', $database_error);
+unlink($error_file);
+check('a database error at the note prints nothing', $printed === '' && $wpdb->last_error !== '', $printed);
+$wpdb->update(Log::table(), ['erased' => 1, 'details' => '{}'], ['id' => $failed['id']]);
+Log::note_resent((int) $failed['id'], 'sent');
+check('an erased entry stays erased', last_entry()['details'] === [], last_entry());
 
 finish();

@@ -78,6 +78,9 @@ foreach ($cases as [$failure, $problem, $stage, $title]) {
         && $help['steps'] !== [] && !in_array('', $help['steps'], true), $help);
 }
 
+$unreached = Guidance::explain('connection', ['mailer' => 'smtp', 'host' => 'smtp.example.test', 'port' => 587]);
+check('a failed connection names server and port', str_contains($unreached['text'], 'smtp.example.test on port 587'), $unreached);
+
 $refused = Guidance::explain('recipient', ['mailer' => 'smtp', 'code' => 550]);
 $partial = Guidance::explain('recipient', ['mailer' => 'smtp', 'code' => 550, 'partial' => true]);
 check('an email that reached its other recipients gets one more piece of advice', array_slice($partial['steps'], 1) === $refused['steps'], $partial['steps']);

@@ -15,6 +15,7 @@ defined('ABSPATH') || exit;
 final class Actions
 {
     public const TOKEN_ONCE = 's_edv_mail_token_once_';
+    public const TEST_TO = 's_edv_mail_test_to_';
 
     private const BULK_RESEND_LIMIT = 10;
 
@@ -118,18 +119,22 @@ final class Actions
             default:
                 wp_die(esc_html__('Unknown form.', 's-edv-mail'), '', ['response' => 400]);
         }
+        if ($page === Admin::SETUP && Settings::$refused) {
+            Admin::notice('error', __('Nothing was saved. Correct the points below and save again. Your entries are still in the form, only new passwords and keys have to be entered again.', 's-edv-mail'));
+            Flash::keep_form(get_current_user_id(), $input);
+        }
         foreach ($problems as $problem) {
             Admin::notice('warning', $problem);
         }
         if ($page === Admin::SETUP && !$problems) {
-            // After the setup the next step is the test email, the page opens there.
+            // After the setup the next step is the test email, the page opens there and shows the message there.
             if (Transport::active()) {
-                Admin::notice('success', __('Settings saved. Now send a test email to check that sending works.', 's-edv-mail'));
+                Admin::notice('success', __('Settings saved. Now send a test email to check that sending works.', 's-edv-mail'), [], 'test');
                 self::back($page, [], 's-edv-mail-test');
             }
             Admin::notice('info', SiteCopy::state() === 'copy'
                 ? __('Settings saved.', 's-edv-mail') . ' ' . SiteCopy::text()
-                : __('Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use S-EDV Mail.', 's-edv-mail'));
+                : __('Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use Mail by Schönfelder EDV.', 's-edv-mail'));
             self::back($page);
         }
         if (!$problems) {
@@ -139,13 +144,14 @@ final class Actions
     }
 
     /**
-     * Sends the test email and shows its result. In a network only its administrators see the raw answer of the
-     * server.
+     * Sends the test email and shows its result. The address stays in the form for a day. In a network only its
+     * administrators see the raw answer of the server.
      */
     public static function test_mail(): void
     {
         self::guard('s_edv_mail_test_mail');
         $to = self::text('to');
+        set_transient(self::TEST_TO . get_current_user_id(), mb_substr($to, 0, 320), DAY_IN_SECONDS);
         $obstacle = TestMail::obstacle($to);
         if ($obstacle !== '') {
             Admin::notice('error', $obstacle);
@@ -160,7 +166,11 @@ final class Actions
         if (is_multisite() && !current_user_can('manage_network_options')) {
             unset($help['technical']);
         }
-        Admin::notice($result['sent'] ? 'success' : 'error', $result['message'], $help);
+        $message = $result['message'];
+        if ($result['sent'] && !SiteCopy::held()) {
+            $message .= ' ' . __('Once it is there, you are done: this website now sends its emails with these settings.', 's-edv-mail');
+        }
+        Admin::notice($result['sent'] ? 'success' : 'error', $message, $help);
         self::back(Admin::SETUP);
     }
 
@@ -323,6 +333,9 @@ final class Actions
                 }
             }
             $result = self::resend($entry, $data);
+            if ($operation === 'resend' && $result !== 'failed') {
+                Log::note_resent((int) $entry['id'], $result);
+            }
             Admin::notice($result === 'failed' ? 'error' : 'success', Log::resend_messages()[$result]);
             self::back(Admin::LOG, ['entry' => $id]);
         }
@@ -378,6 +391,9 @@ final class Actions
                 continue;
             }
             $result = self::resend($entry, Vault::open((string) (Log::details($entry)['sealed'] ?? '')));
+            if ($result !== 'failed') {
+                Log::note_resent((int) $entry['id'], $result);
+            }
             $done += $result === 'sent' ? 1 : 0;
             $queued += $result === 'queued' ? 1 : 0;
         }
@@ -433,10 +449,10 @@ final class Actions
         $passphrase = self::passphrase();
         $refusal = match (true) {
             in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $size > Transfer::MAX_BYTES
-                => __('The file is too large to be a settings file of S-EDV Mail.', 's-edv-mail'),
+                => __('The file is too large to be a settings file of Mail by Schönfelder EDV.', 's-edv-mail'),
             $error === UPLOAD_ERR_NO_FILE => __('Choose the settings file first.', 's-edv-mail'),
             $error !== UPLOAD_ERR_OK || $path === '' => __('The file could not be uploaded. Try again.', 's-edv-mail'),
-            !is_string($content) || !Transfer::recognizes($content) => __('This file is not a settings file of S-EDV Mail.', 's-edv-mail'),
+            !is_string($content) || !Transfer::recognizes($content) => __('This file is not a settings file of Mail by Schönfelder EDV.', 's-edv-mail'),
             $passphrase === '' => __('Enter the passphrase that was chosen for the export.', 's-edv-mail'),
             default => '',
         };
@@ -463,8 +479,8 @@ final class Actions
             self::back(Admin::OPTIONS);
         }
         Admin::notice('success', SiteCopy::state() === 'copy'
-            ? __('The settings were imported. Sending through S-EDV Mail is off. Check the connection, turn sending on and send a test email.', 's-edv-mail')
-            : __('The settings were imported. Sending through S-EDV Mail is off. Until you turn it on again, WordPress sends its emails on its own, as without this plugin. Check the connection, turn sending on and send a test email.', 's-edv-mail'));
+            ? __('The settings were imported. Sending through Mail by Schönfelder EDV is off. Check the connection, turn sending on and send a test email.', 's-edv-mail')
+            : __('The settings were imported. Sending through Mail by Schönfelder EDV is off. Until you turn it on again, WordPress sends its emails on its own, as without this plugin. Check the connection, turn sending on and send a test email.', 's-edv-mail'));
         if (Queue::retention_warning() !== '') {
             Admin::notice('warning', Queue::retention_warning());
         }
@@ -559,7 +575,7 @@ final class Actions
     {
         self::guard('s_edv_mail_dns');
         if (DnsCheck::run() === []) {
-            Admin::notice('warning', __('The domain of the sender address has no public DNS entries that could be checked.', 's-edv-mail'));
+            Admin::notice('warning', __('The domain of the sender address has no public DNS records that could be checked.', 's-edv-mail'));
         }
         self::back(Admin::SETUP, [], 's-edv-mail-dns');
     }
@@ -584,7 +600,7 @@ final class Actions
             self::back(Admin::SETUP);
         }
         /* translators: %s: name of a mail plugin. */
-        Admin::notice('success', sprintf(__('The connection of %s was taken over. If the other plugin is still active, deactivate it under “Plugins” first. Its settings stay stored. Then send a test email.', 's-edv-mail'), $found['label']));
+        Admin::notice('success', sprintf(__('The connection of %s was taken over. If the other plugin is still active, deactivate it under “Plugins” first. Its settings stay stored. Then send a test email.', 's-edv-mail'), $found['label']), [], 'test');
         self::back(Admin::SETUP, [], 's-edv-mail-test');
     }
 

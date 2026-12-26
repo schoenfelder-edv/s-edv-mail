@@ -147,11 +147,27 @@
     color: var(--sem-ink);
 }
 
-.s-edv-mail-card > h2 {
+.s-edv-mail-card > h2,
+.s-edv-mail-card > summary {
     margin: 0 0 6px;
     font-size: 15px;
     font-weight: 600;
     color: var(--sem-ink);
+}
+
+.s-edv-mail-card > summary {
+    margin: 0;
+    cursor: pointer;
+}
+
+.s-edv-mail-card[open] > summary {
+    margin-bottom: 6px;
+}
+
+.s-edv-mail-label {
+    display: block;
+    margin: 0 0 4px;
+    font-weight: 500;
 }
 
 .s-edv-mail-intro {
@@ -365,6 +381,11 @@
     max-width: none;
 }
 
+/* The name of the main connection has to fit in every language. */
+.s-edv-mail-rules th:last-child {
+    width: 230px;
+}
+
 .s-edv-mail-rules td {
     vertical-align: top;
 }
@@ -418,6 +439,15 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+}
+
+.s-edv-mail .s-edv-mail-numbers-note {
+    margin-bottom: 18px;
+}
+
+.s-edv-mail-search input[type="search"] {
+    width: 240px;
+    max-width: 100%;
 }
 
 .s-edv-mail-pages {
@@ -773,6 +803,43 @@
 }
 
 /* On small screens the help panel sits at the bottom of the screen, like a sheet, so it never leaves the visible area. */
+@media (max-width: 782px) {
+    /* On a phone every email is a block with its fields below each other, so the status is in view. */
+    .s-edv-mail .s-edv-mail-log {
+        overflow-x: visible;
+    }
+
+    .s-edv-mail-log thead,
+    .s-edv-mail-log tbody {
+        display: block;
+    }
+
+    .s-edv-mail-log thead th {
+        display: none;
+    }
+
+    .s-edv-mail-log tr {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        padding: 8px 0;
+    }
+
+    .s-edv-mail-log tbody .check-column {
+        grid-row: 1 / span 4;
+    }
+
+    .s-edv-mail-log td:not(.check-column) {
+        grid-column: 2;
+        padding: 2px 10px 2px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .s-edv-mail-log td[colspan] {
+        grid-column: 1 / -1;
+        padding-left: 10px;
+    }
+}
+
 @media (max-width: 600px) {
     .s-edv-mail-popover,
     .s-edv-mail-popover.is-left {

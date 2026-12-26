@@ -579,14 +579,21 @@ final class Settings
     }
 
     /**
+     * True if the last save_setup() or Connections::promote() of this request stored nothing because of a problem in the
+     * entered data.
+     */
+    public static bool $refused = false;
+
+    /**
      * Validates and stores the main connection. Returns the list of problems found. With a problem in the entered data
-     * nothing is stored. If only the setup is still incomplete, the data is stored and sending stays off.
+     * nothing is stored and $refused is set. If only the setup is still incomplete, the data is stored and sending stays off.
      * Data from a settings file may name another server without bringing its password. The saved one is dropped then.
      * Changed access data lets postponed emails go out with the next run, and the access of an account that is no longer used
      * is forgotten.
      */
     public static function save_setup(array $input, bool $imported = false): array
     {
+        self::$refused = true;
         if (self::sealing_problem() !== '') {
             return [self::sealing_problem()];
         }
@@ -625,6 +632,7 @@ final class Settings
         if ($errors) {
             return $errors;
         }
+        self::$refused = false;
 
         // Access data of a sending method that is no longer used does not stay behind.
         if ($mailer !== self::SMTP) {

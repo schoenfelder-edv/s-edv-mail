@@ -4,7 +4,7 @@ Tags: smtp, email, email log, email delivery, mail queue
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -294,6 +294,15 @@ Yes. An email can wait in the queue or be archived with up to 256 KB of text and
 
 == Changelog ==
 
+= 1.0.2 =
+* Improved: messages of the setup stand where you need them, and a refused setup keeps your entries.
+* Improved: the form for the test email remembers the last address for a day.
+* Improved: a notice before a Google or Microsoft account turns sending off until it is connected.
+* Improved: the email log fits on a phone and marks failed emails that were sent again.
+* Improved: deleting entries and importing settings ask first and say what happens.
+* Improved: clearer words for failed connections, DNS records, alerts and reports.
+* Fixed: the check of the DNS records warns about an SPF record that allows no server at all.
+
 = 1.0.1 =
 * New: every help panel links to a short video tutorial, in German or in English.
 * Improved: port and encryption are chosen together, another port stays possible.
@@ -315,6 +324,9 @@ Yes. An email can wait in the queue or be archived with up to 256 KB of text and
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Clearer setup, email log and messages, also on a phone.
 
 = 1.0.1 =
 Clearer results in the log, the queue and the reports, safer backup connection and DNS check, and a video tutorial in every help panel.

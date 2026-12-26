@@ -37,7 +37,9 @@ final class OptionsPage
             <?php
             Fields::text('s_edv_mail[email_to]', __('Send alerts to', 's-edv-mail'), $stored['email']['to'] ?? '', ['type' => 'email']);
             Fields::select('s_edv_mail[email_connection]', __('Send through', 's-edv-mail'), $choices, $connection, [
-                'description' => __('Pick another connection than the main one, so the alert still arrives when the main server is down.', 's-edv-mail'),
+                'description' => $connection === Connections::PRIMARY
+                    ? __('The alert goes through the main connection. If that one fails, the alert does not arrive either. Add a second connection in the Connections tab and choose it here, or also use a chat below.', 's-edv-mail')
+                    : __('Pick another connection than the main one, so the alert still arrives when the main server is down.', 's-edv-mail'),
             ]);
             ?>
         </tbody></table>
@@ -168,6 +170,10 @@ final class OptionsPage
             ]);
             Fields::checkbox('s_edv_mail[store_files]', __('Attachments', 's-edv-mail'), __('Archive attachments (up to 1.5 MB per email)', 's-edv-mail'), (bool) $settings['store_files']);
             Fields::checkbox('s_edv_mail[allow_forward]', __('Forwarding', 's-edv-mail'), __('Allow sending an archived email to another address', 's-edv-mail'), (bool) $settings['allow_forward']);
+            Fields::note(
+                __('Personal data', 's-edv-mail'),
+                __('To export or erase the entries of one person, use “Export Personal Data” and “Erase Personal Data” under Tools in WordPress.', 's-edv-mail')
+            );
             ?>
         </tbody></table>
         <?php
@@ -248,7 +254,7 @@ final class OptionsPage
 
         Fields::card_open(
             __('Opens and clicks', 's-edv-mail'),
-            __('Off by default. Even when turned on, nothing is measured until another plugin marks an email for measuring and confirms the consent of the recipient through the filters s_edv_mail_tracking_consent and s_edv_mail_tracking_link_allowed.', 's-edv-mail'),
+            __('Off by default. Even when turned on, nothing is measured until another plugin marks an email for measuring and confirms the consent of the recipient.', 's-edv-mail'),
             help: 'tracking'
         );
         ?>
@@ -281,7 +287,7 @@ final class OptionsPage
         }
         Fields::card_open(
             __('Test copy', 's-edv-mail'),
-            __('S-EDV Mail notices when the address of this website changes and asks whether it is a test copy. If this website already is one, mark it here. S-EDV Mail then stops all emails sent through wp_mail(), except test emails and password resets for administrators.', 's-edv-mail')
+            __('Mail by Schönfelder EDV notices when the address of this website changes and asks whether it is a test copy. If this website already is one, mark it here. Mail by Schönfelder EDV then stops all emails sent through wp_mail(), except test emails and password resets for administrators.', 's-edv-mail')
         );
         SiteCopy::buttons($state);
         Fields::card_close();
@@ -334,7 +340,7 @@ final class OptionsPage
                     ?>
                 <?php endif; ?>
             </tbody></table>
-            <?php submit_button(__('Import settings', 's-edv-mail'), 'secondary', 's_edv_mail_import_file'); ?>
+            <?php submit_button(__('Import settings', 's-edv-mail'), 'secondary', 's_edv_mail_import_file', true, ['data-confirm' => __('Import this file? It replaces the settings, connections and alert channels of this website and turns sending off until you have checked them.', 's-edv-mail')]); ?>
         </form>
         <?php
         Fields::card_close();
@@ -412,7 +418,7 @@ final class OptionsPage
         $url = network_admin_url('settings.php?page=' . Admin::SETUP);
         ?>
         <div class="wrap s-edv-mail">
-            <h1><?php esc_html_e('S-EDV Mail in the network', 's-edv-mail'); ?></h1>
+            <h1><?php esc_html_e('Mail by Schönfelder EDV in the network', 's-edv-mail'); ?></h1>
             <?php foreach (Flash::take(get_current_user_id()) as $flash) : ?>
                 <div class="notice notice-<?php echo esc_attr($flash['type']); ?> is-dismissible"><p><?php echo esc_html($flash['message']); ?></p></div>
             <?php endforeach; ?>
@@ -426,7 +432,7 @@ final class OptionsPage
                     Fields::port('s_edv_mail', $defaults['port'] ?? 587, $defaults['encryption'] ?? 'tls');
                     Fields::text('s_edv_mail[username]', __('User name', 's-edv-mail'), $defaults['username'] ?? '');
                     Fields::text('s_edv_mail[from]', __('Sender address', 's-edv-mail'), $defaults['from'] ?? '', ['type' => 'email']);
-                    Fields::checkbox('s_edv_mail[site_admins]', __('Who manages it', 's-edv-mail'), __('Let the administrators of each website manage S-EDV Mail themselves', 's-edv-mail'), Settings::delegated(), [
+                    Fields::checkbox('s_edv_mail[site_admins]', __('Who manages it', 's-edv-mail'), __('Let the administrators of each website manage Mail by Schönfelder EDV themselves', 's-edv-mail'), Settings::delegated(), [
                         'description' => sprintf(
                             /* translators: %s: list of port numbers. */
                             __('Off: only network administrators see the plugin, its settings and the email log. On: the administrators of a website choose its mail server, read its email log and can send test emails. All emails of that website, also those with reset links, then go through the server they choose. They can only use these ports: %s.', 's-edv-mail'),

@@ -557,6 +557,7 @@ trait ConnectionFailover
                     default => Settings::SMTP,
                 },
                 'host' => $smtp ? (string) $this->Host : '',
+                'port' => $smtp ? (int) $this->Port : 0,
                 'oauth' => $smtp && $this->AuthType === 'XOAUTH2',
                 'uncertain' => $smtp && $relay->unanswered,
                 'partial' => $smtp && $relay->data_started && !$relay->rejected,

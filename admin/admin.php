@@ -20,6 +20,11 @@ final class Admin
     public const ALERTS = 's-edv-mail-alerts';
     public const OPTIONS = 's-edv-mail-options';
 
+    /**
+     * Messages for the screen that is being shown.
+     */
+    private static array $notices = [];
+
     private const MENU_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" d="M17.91 2.09 9.22 5.14 12.82 6.74zM17.91 2.09 13.3 7.18 14.86 10.78zM7.69 6.13 2.13 8.07 4.44 9.1zM7.69 6.13 4.74 9.38 5.74 11.69zM14.12 12.21 8.56 14.15 10.87 15.18zM14.12 12.21 11.17 15.46 12.17 17.77z"/></svg>';
 
     /**
@@ -107,7 +112,8 @@ final class Admin
             'lost' => $lost,
             'presets' => SetupPage::presets(),
             'services' => Providers::all(),
-            'confirmDelete' => __('Delete the selected entries permanently?', 's-edv-mail'),
+            /* translators: %d: number of selected entries. */
+            'confirmDelete' => __('Delete the selected entries with their archived content permanently? Selected: %d', 's-edv-mail'),
         ]);
     }
 
@@ -135,16 +141,35 @@ final class Admin
     public static function authorize(): void
     {
         if (!current_user_can(Settings::capability())) {
-            wp_die(esc_html__('You are not allowed to manage S-EDV Mail.', 's-edv-mail'), '', ['response' => 403]);
+            wp_die(esc_html__('You are not allowed to manage Mail by Schönfelder EDV.', 's-edv-mail'), '', ['response' => 403]);
         }
     }
 
     /**
-     * Shows the current user a notice on the next screen of the plugin.
+     * Shows the current user a notice on the next screen of the plugin, at the top or in the card named by $place.
      */
-    public static function notice(string $type, string $message, array $help = []): void
+    public static function notice(string $type, string $message, array $help = [], string $place = ''): void
     {
-        Flash::add(get_current_user_id(), $type, $message, $help);
+        Flash::add(get_current_user_id(), $type, $message, $help, $place);
+    }
+
+    /**
+     * Prints the notices for one place, an empty string stands for the top of the screen.
+     */
+    public static function notices(string $place): void
+    {
+        foreach (self::$notices as $flash) {
+            if (($flash['place'] ?? '') !== $place) {
+                continue;
+            }
+            // WordPress moves every notice without the class inline to the top of the screen.
+            ?>
+            <div class="notice notice-<?php echo esc_attr($flash['type']); ?> is-dismissible<?php echo empty($flash['help']) ? '' : ' s-edv-mail-help'; ?><?php echo $place === '' ? '' : ' inline'; ?>">
+                <p><?php echo esc_html($flash['message']); ?></p>
+                <?php self::help((array) ($flash['help'] ?? [])); ?>
+            </div>
+            <?php
+        }
     }
 
     /**
@@ -200,6 +225,14 @@ final class Admin
     }
 
     /**
+     * Shows a UTC day such as 2026-12-31 in the date format of the website.
+     */
+    public static function day(string $day): string
+    {
+        return (string) wp_date(get_option('date_format'), (int) strtotime($day . ' UTC'), new \DateTimeZone('UTC'));
+    }
+
+    /**
      * Prints the frame of every screen with header, tabs and notices, and the current screen inside it.
      */
     public static function render(): void
@@ -208,6 +241,17 @@ final class Admin
         $current = self::current() ?: self::SETUP;
         $pages = self::pages();
         $active = Transport::active();
+        $state = match (true) {
+            $active => __('Sending is on', 's-edv-mail'),
+            // Every saved setup has a sender address.
+            Settings::get()['from'] === '' => __('Not set up yet', 's-edv-mail'),
+            default => __('Sending is off', 's-edv-mail'),
+        };
+        self::$notices = Flash::take(get_current_user_id());
+        if ($current !== self::SETUP) {
+            // Only the setup has cards for notices.
+            self::$notices = array_map(static fn(array $flash): array => ['place' => ''] + $flash, self::$notices);
+        }
         ?>
         <div class="wrap s-edv-mail">
             <header class="s-edv-mail-header">
@@ -217,7 +261,7 @@ final class Admin
                     <p><?php echo esc_html($pages[$current][0]); ?></p>
                 </div>
                 <span class="s-edv-mail-pill <?php echo $active ? 'is-on' : 'is-off'; ?>">
-                    <?php echo esc_html($active ? __('Sending is on', 's-edv-mail') : __('Sending is off', 's-edv-mail')); ?>
+                    <?php echo esc_html($state); ?>
                 </span>
             </header>
             <hr class="wp-header-end">
@@ -227,12 +271,7 @@ final class Admin
                 <?php endforeach; ?>
             </nav>
             <?php Overview::line(); ?>
-            <?php foreach (Flash::take(get_current_user_id()) as $flash) : ?>
-                <div class="notice notice-<?php echo esc_attr($flash['type']); ?> is-dismissible<?php echo empty($flash['help']) ? '' : ' s-edv-mail-help'; ?>">
-                    <p><?php echo esc_html($flash['message']); ?></p>
-                    <?php self::help((array) ($flash['help'] ?? [])); ?>
-                </div>
-            <?php endforeach; ?>
+            <?php self::notices(''); ?>
             <?php foreach (Health::problems() as $problem) : ?>
                 <div class="notice notice-warning"><p><?php echo esc_html($problem); ?></p></div>
             <?php endforeach; ?>
@@ -241,7 +280,7 @@ final class Admin
                 <?php
                 printf(
                     /* translators: 1: plugin version, 2: link to the developer. */
-                    esc_html__('S-EDV Mail %1$s · developed by %2$s', 's-edv-mail'),
+                    esc_html__('Version %1$s · developed by %2$s', 's-edv-mail'),
                     esc_html(VERSION),
                     '<a href="https://schoenfelder-edv.de/" target="_blank" rel="noopener noreferrer">Schönfelder EDV</a>'
                 );

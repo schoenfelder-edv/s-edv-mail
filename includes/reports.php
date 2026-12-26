@@ -161,7 +161,7 @@ final class Reports
         $previous = get_option(self::LAST_SUMMARY, '');
         // Noted before sending: a run that breaks off must not send the report twice.
         update_option(self::LAST_SUMMARY, $week, false);
-        if (!wp_mail($to, __('S-EDV Mail weekly report', 's-edv-mail'), implode("\n", $lines)) && !self::unclear()) {
+        if (!wp_mail($to, __('Mail by Schönfelder EDV weekly report', 's-edv-mail'), implode("\n", $lines)) && !self::unclear()) {
             update_option(self::LAST_SUMMARY, $previous, false);
         }
     }

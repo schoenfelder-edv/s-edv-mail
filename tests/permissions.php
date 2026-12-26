@@ -46,7 +46,7 @@ $handlers = array_diff(array_map(static fn(\ReflectionMethod $method): string =>
 check('the form handlers are found', in_array('save', $handlers, true) && in_array('export', $handlers, true) && in_array('csv', $handlers, true), $handlers);
 foreach ($handlers as $handler) {
     // The text tells a missing permission from a missing nonce, which also ends with status 403.
-    $refused = '403 You are not allowed to manage ' . ($handler === 'network' ? 'the network settings.' : 'S-EDV Mail.');
+    $refused = '403 You are not allowed to manage ' . ($handler === 'network' ? 'the network settings.' : 'Mail by Schönfelder EDV.');
     check("$handler: refused for an editor and for a visitor", outcome([Actions::class, $handler], $editor) === $refused && outcome([Actions::class, $handler], 0) === $refused);
 }
 

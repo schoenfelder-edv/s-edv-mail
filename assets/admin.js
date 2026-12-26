@@ -129,16 +129,20 @@
     var apply = document.getElementById('s-edv-mail-bulk-apply');
     var bulk = document.getElementById('s-edv-mail-bulk');
     if (apply && bulk) {
+        // Without an action the browser asks for one, and the selected entries stay selected.
+        bulk.required = true;
         apply.addEventListener('click', function (event) {
-            if (bulk.value === 'delete' && !window.confirm(config.confirmDelete)) {
+            var selected = apply.form.querySelectorAll('input[name="entries[]"]:checked').length;
+            if (bulk.value === 'delete' && selected > 0 && !window.confirm(config.confirmDelete.replace('%d', selected))) {
                 event.preventDefault();
             }
         });
     }
 
-    document.querySelectorAll('.s-edv-mail-confirm').forEach(function (button) {
-        button.addEventListener('click', function (event) {
-            if (!window.confirm(config.confirmDelete)) {
+    /* Buttons that ask before they act, for example to delete an entry or to import settings. */
+    document.querySelectorAll('.s-edv-mail [data-confirm]').forEach(function (button) {
+        button.form.addEventListener('submit', function (event) {
+            if (!window.confirm(button.getAttribute('data-confirm'))) {
                 event.preventDefault();
             }
         });
@@ -290,6 +294,10 @@
                 return item !== form;
             });
         });
+        // The form came back with entries that were refused.
+        if (testHint && testHint.hasAttribute('data-changed')) {
+            mark();
+        }
     });
 
     window.addEventListener('beforeunload', function (event) {

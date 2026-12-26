@@ -134,10 +134,10 @@ final class SiteCopy
         $lists = self::stored();
         return match (self::state()) {
             'live' => '',
-            'copy' => __('This website is marked as a test copy. S-EDV Mail stops all emails that are sent through wp_mail(), except test emails and password resets for administrators. Plugins that send on a way of their own are not covered.', 's-edv-mail'),
+            'copy' => __('This website is marked as a test copy. Mail by Schönfelder EDV stops all emails that are sent through wp_mail(), except test emails and password resets for administrators. Plugins that send on a way of their own are not covered.', 's-edv-mail'),
             default => sprintf(
                 /* translators: 1: former address of the website, 2: current address. */
-                __('The address of this website has changed from %1$s to %2$s. Is this a test copy, or has the website moved? Until you answer, S-EDV Mail holds back all emails, except password emails and test emails. An email that waits longer than three days, or one period longer if a send limit is set, is not sent. If the former website still runs, it may have sent waiting emails already.', 's-edv-mail'),
+                __('The address of this website has changed from %1$s to %2$s. Is this a test copy, or has the website moved? Until you answer, Mail by Schönfelder EDV holds back all emails, except password emails and test emails. An email that waits longer than three days, or one period longer if a send limit is set, is not sent. If the former website still runs, it may have sent waiting emails already.', 's-edv-mail'),
                 (string) (end($lists['live']) ?: end($lists['copy'])),
                 self::address()
             ),

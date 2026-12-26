@@ -33,6 +33,7 @@ final class Guidance
             'status' => (int) ($problem['status'] ?? 0),
             'mailer' => sanitize_key((string) ($problem['mailer'] ?? '')),
             'host' => $text($problem['host'] ?? ''),
+            'port' => (int) ($problem['port'] ?? 0),
             'uncertain' => !empty($problem['uncertain']),
             'oauth' => !empty($problem['oauth']),
             'partial' => !empty($problem['partial']),
@@ -167,7 +168,7 @@ final class Guidance
             'copy' => self::result(
                 '',
                 __('This website is or may be a test copy', 's-edv-mail'),
-                __('A copy of a website knows the real customers. So that nobody gets an email from it by mistake, S-EDV Mail stops all emails that are sent through wp_mail(), except test emails and password resets for administrators.', 's-edv-mail'),
+                __('A copy of a website knows the real customers. So that nobody gets an email from it by mistake, Mail by Schönfelder EDV stops all emails that are sent through wp_mail(), except test emails and password resets for administrators.', 's-edv-mail'),
                 [
                     __('On a test copy there is nothing to do.', 's-edv-mail'),
                     __('If this is the live website, say so with the button at the top of this page. New emails then go out again if sending is on.', 's-edv-mail'),
@@ -176,7 +177,7 @@ final class Guidance
             'blocked' => self::result(
                 '',
                 __('The recipient is blocked', 's-edv-mail'),
-                __('A mail service has reported that this address does not exist. Further emails to it would harm the reputation of your sender address, so S-EDV Mail no longer sends to it. Password emails still go out.', 's-edv-mail'),
+                __('A mail service has reported that this address does not exist. Further emails to it would harm the reputation of your sender address, so Mail by Schönfelder EDV no longer sends to it. Password emails still go out.', 's-edv-mail'),
                 [
                     __('Check the spelling of the address, or ask the person for the right one.', 's-edv-mail'),
                     __('If the address works again, release it under “Blocked addresses” in the Email log tab.', 's-edv-mail'),
@@ -416,12 +417,18 @@ final class Guidance
                 ]
             );
         }
+        $cause = __('Most often the server name or the port is wrong, or the hosting company blocks outgoing mail ports.', 's-edv-mail');
+        // In a network the server can belong to its operator.
+        if (($problem['host'] ?? '') !== '' && ($problem['port'] ?? 0) > 0 && (!is_multisite() || current_user_can('manage_network_options'))) {
+            /* translators: 1: host name of the mail server, 2: port number. */
+            $cause = sprintf(__('This website could not connect to %1$s on port %2$d.', 's-edv-mail'), $problem['host'], $problem['port']) . ' ' . $cause;
+        }
         return self::result(
             'connect',
             __('The web server could not reach the mail server', 's-edv-mail'),
-            __('No connection came about. Most often the hosting company blocks outgoing mail ports, or server name and port do not fit together.', 's-edv-mail'),
+            $cause,
             [
-                __('Check the server name and the port.', 's-edv-mail'),
+                __('Compare the server name and the port letter by letter with the data from your mail provider. Even a small typing error leads to another server.', 's-edv-mail'),
                 __('Try the other usual combination: port 587 with STARTTLS or port 465 with SSL/TLS.', 's-edv-mail'),
                 __('Ask your hosting company whether outgoing connections on this port are allowed.', 's-edv-mail'),
                 __('If the ports stay blocked, choose a mail service as sending method. It works over the normal web port 443.', 's-edv-mail'),
@@ -643,7 +650,7 @@ final class Guidance
                 'signin' => __('Sign in', 's-edv-mail'),
                 'sender' => __('Sender address', 's-edv-mail'),
                 'recipient' => __('Recipient address', 's-edv-mail'),
-                'message' => __('Hand over the email', 's-edv-mail'),
+                'message' => __('Send the email', 's-edv-mail'),
             ];
         } else {
             $stages = [
@@ -651,7 +658,7 @@ final class Guidance
                 'signin' => __('API key', 's-edv-mail'),
                 'sender' => __('Sender address', 's-edv-mail'),
                 'recipient' => __('Recipient address', 's-edv-mail'),
-                'message' => __('Hand over the email', 's-edv-mail'),
+                'message' => __('Send the email', 's-edv-mail'),
             ];
         }
         if ($failed !== '' && !isset($stages[$failed])) {

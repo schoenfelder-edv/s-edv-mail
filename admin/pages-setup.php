@@ -116,6 +116,21 @@ final class SetupPage
         $preset = ['' => __('Other server', 's-edv-mail')] + array_map(static fn(array $item): string => $item['label'], self::presets());
 
         $chosen = sanitize_key(Admin::query('service'));
+        // After a refused form the fields show what was typed, everything else goes by the saved settings.
+        $draft = Flash::take_form(get_current_user_id());
+        $form = array_replace($settings, $draft);
+        $mailer = $draft['mailer'] ?? Settings::mailer();
+        // A saved password or key only counts for the server or service it was entered for.
+        if ($form['host'] !== $settings['host']) {
+            $form['password'] = '';
+        }
+        if ($form['auth'] !== $settings['auth']) {
+            $form['oauth_client_secret'] = '';
+        }
+        if ($mailer !== Settings::mailer()) {
+            $form['api_key'] = '';
+            $form['api_secret'] = '';
+        }
         if (!Settings::ready()) {
             self::takeover();
             self::no_access();
@@ -123,7 +138,7 @@ final class SetupPage
         Fields::form_open('s_edv_mail_save', 's_edv_mail_save', ['section' => 'setup']);
         Fields::card_open(
             __('Sending method', 's-edv-mail'),
-            __('Choose how WordPress hands over its emails: to the SMTP server of your mailbox, or to a mail service. A mail service sends over HTTPS and also works when the hosting company blocks mail ports.', 's-edv-mail'),
+            __('Choose how WordPress sends its emails: through the SMTP server of your mailbox, or through a mail service. A mail service sends over HTTPS and also works when the hosting company blocks mail ports.', 's-edv-mail'),
             help: 'method',
             step: 1,
             id: 's-edv-mail-method'
@@ -132,10 +147,10 @@ final class SetupPage
         <table class="form-table s-edv-mail-method" role="presentation"><tbody>
             <?php
             // On a new setup sending is meant to start with the first save, so the box starts ticked.
-            Fields::checkbox('s_edv_mail[enabled]', __('Sending', 's-edv-mail'), __('Send all WordPress emails with the method below', 's-edv-mail'), $settings['enabled'] || !Settings::ready(), [
-                'description' => __('When this is on, every email of WordPress goes out through S-EDV Mail. When it is off, WordPress sends as it does without this plugin.', 's-edv-mail'),
+            Fields::checkbox('s_edv_mail[enabled]', __('Sending', 's-edv-mail'), __('Send all WordPress emails with the method below', 's-edv-mail'), $draft['enabled'] ?? ($settings['enabled'] || !Settings::ready()), [
+                'description' => __('When this is on, every WordPress email goes out through Mail by Schönfelder EDV. When it is off, WordPress sends email as it would without this plugin.', 's-edv-mail'),
             ]);
-            Fields::select('s_edv_mail[mailer]', __('Send with', 's-edv-mail'), self::mailer_options() + self::saved_options(), Providers::known($chosen) ? $chosen : Settings::mailer());
+            Fields::select('s_edv_mail[mailer]', __('Send with', 's-edv-mail'), self::mailer_options() + self::saved_options(), Providers::known($chosen) ? $chosen : $mailer);
             Fields::note(
                 __('Note', 's-edv-mail'),
                 __('The main connection takes over the server and access data of this saved connection. The current main connection stays as an additional connection if its access data can be kept there. Your choice of the backup connection stays. If this saved connection is the backup connection, the backup connection is turned off.', 's-edv-mail'),
@@ -146,31 +161,39 @@ final class SetupPage
                 __('Emails leave through the mail function of the web server, as they do without this plugin. Log, queue and alerts work, but delivery is less reliable than with an SMTP server or a mail service.', 's-edv-mail'),
                 's-edv-mail-if-webserver'
             );
-            self::service_fields('s_edv_mail', $settings, Settings::fixed_api_key());
+            self::service_fields('s_edv_mail', ['mailer' => $mailer] + $form, Settings::fixed_api_key());
             ?>
             <?php if (Settings::fixed_host() === '') : ?>
             <tr class="s-edv-mail-if-smtp">
                 <th scope="row"><label for="s-edv-mail-preset"><?php esc_html_e('Mail provider', 's-edv-mail'); ?></label></th>
                 <td>
                     <?php Fields::options('', $preset, '', 's-edv-mail-preset'); ?>
-                    <p class="description"><?php esc_html_e('Fills in server, port and encryption. Check the values against the data of your provider.', 's-edv-mail'); ?></p>
+                    <p class="description"><?php esc_html_e('Fills in server, port and encryption. Check the values against your provider’s settings.', 's-edv-mail'); ?></p>
                 </td>
             </tr>
                 <?php
-                Fields::text('s_edv_mail[host]', __('SMTP server', 's-edv-mail'), $settings['host'], ['row' => 's-edv-mail-if-smtp', 'placeholder' => 'smtp.example.com']);
+                Fields::text('s_edv_mail[host]', __('SMTP server', 's-edv-mail'), $form['host'], ['row' => 's-edv-mail-if-smtp', 'placeholder' => 'smtp.example.com', 'description' => __('Many providers call it outgoing mail server.', 's-edv-mail')]);
             else :
                 /* translators: %s: host name of the mail server. */
                 Fields::info(__('SMTP server', 's-edv-mail'), sprintf(__('%s, set in wp-config.php (S_EDV_MAIL_HOST)', 's-edv-mail'), Settings::fixed_host()), 'is-good', 's-edv-mail-if-smtp');
             endif;
-            Fields::port('s_edv_mail', $settings['port'], $settings['encryption'], 's-edv-mail-if-smtp', Settings::ports() === [] ? '' : Settings::port_problem());
-            Fields::select('s_edv_mail[auth]', __('Sign-in', 's-edv-mail'), self::auth_options(), $settings['auth'], ['row' => 's-edv-mail-if-smtp', 'help' => 'signin'] + (Connections::oauth_available() ? [] : [
+            Fields::port('s_edv_mail', $form['port'], $form['encryption'], 's-edv-mail-if-smtp', Settings::ports() === [] ? '' : Settings::port_problem());
+            Fields::select('s_edv_mail[auth]', __('Sign-in', 's-edv-mail'), self::auth_options(), $form['auth'], ['row' => 's-edv-mail-if-smtp', 'help' => 'signin'] + (Connections::oauth_available() ? [] : [
                 'description' => __('Signing in with a Google or Microsoft account needs WordPress 6.9 or newer.', 's-edv-mail'),
             ]));
+            if (Transport::active()) {
+                Fields::note(
+                    __('Before you save', 's-edv-mail'),
+                    __('A new account or changed access data turns sending off when you save, until you click “Connect account”. Until then WordPress sends its emails as it does without this plugin.', 's-edv-mail'),
+                    's-edv-mail-if-oauth',
+                    's-edv-mail-next'
+                );
+            }
             if (Settings::fixed_username() !== '') {
                 /* translators: %s: user name of the mailbox. */
                 Fields::info(__('User name', 's-edv-mail'), sprintf(__('%s, set in wp-config.php (S_EDV_MAIL_USERNAME)', 's-edv-mail'), Settings::fixed_username()), 'is-good', 's-edv-mail-if-user');
             } else {
-                Fields::text('s_edv_mail[username]', __('User name', 's-edv-mail'), $settings['username'], [
+                Fields::text('s_edv_mail[username]', __('User name', 's-edv-mail'), $form['username'], [
                     'row' => 's-edv-mail-if-user',
                     'description' => __('Usually the full email address of the mailbox.', 's-edv-mail'),
                 ]);
@@ -178,14 +201,14 @@ final class SetupPage
             if ($fixed_password) {
                 Fields::info(__('Password', 's-edv-mail'), __('Set in wp-config.php (S_EDV_MAIL_PASSWORD)', 's-edv-mail'), 'is-good', 's-edv-mail-if-password');
             } else {
-                Fields::secret('s_edv_mail[password]', __('Password', 's-edv-mail'), $settings['password'] !== '', [
+                Fields::secret('s_edv_mail[password]', __('Password', 's-edv-mail'), $form['password'] !== '', [
                     'row' => 's-edv-mail-if-password',
-                    'description' => __('Stored encrypted in the database. Many providers need an app password here.', 's-edv-mail'),
+                    'description' => __('Stored encrypted in the database. Gmail and many other providers need an app password here, which you create in your account there.', 's-edv-mail'),
                 ]);
             }
-            Fields::text('s_edv_mail[oauth_client_id]', __('Client ID', 's-edv-mail'), $settings['oauth_client_id'], ['row' => 's-edv-mail-if-oauth']);
-            Fields::secret('s_edv_mail[oauth_client_secret]', __('Client secret', 's-edv-mail'), $settings['oauth_client_secret'] !== '', ['row' => 's-edv-mail-if-oauth']);
-            Fields::text('s_edv_mail[oauth_tenant]', __('Tenant', 's-edv-mail'), $settings['oauth_tenant'], [
+            Fields::text('s_edv_mail[oauth_client_id]', __('Client ID', 's-edv-mail'), $form['oauth_client_id'], ['row' => 's-edv-mail-if-oauth']);
+            Fields::secret('s_edv_mail[oauth_client_secret]', __('Client secret', 's-edv-mail'), $form['oauth_client_secret'] !== '', ['row' => 's-edv-mail-if-oauth']);
+            Fields::text('s_edv_mail[oauth_tenant]', __('Tenant', 's-edv-mail'), $form['oauth_tenant'], [
                 'row' => 's-edv-mail-if-microsoft',
                 'placeholder' => 'common',
                 'description' => __('Directory (tenant) ID of the Microsoft Entra app, or common, organizations, consumers.', 's-edv-mail'),
@@ -195,7 +218,7 @@ final class SetupPage
                 <th scope="row"><?php esc_html_e('Redirect address', 's-edv-mail'); ?></th>
                 <td>
                     <code class="s-edv-mail-code"><?php echo esc_html(OAuthFlow::redirect_uri()); ?></code>
-                    <p class="description"><?php esc_html_e('Enter this address as an authorised redirect URI in the OAuth client of your Google or Microsoft account.', 's-edv-mail'); ?></p>
+                    <p class="description"><?php esc_html_e('Enter this address as an authorized redirect URI in the OAuth client of your Google or Microsoft account.', 's-edv-mail'); ?></p>
                     <?php if (str_contains(OAuthFlow::redirect_uri(), '?')) : ?>
                         <p class="description"><strong><?php esc_html_e('Microsoft does not accept an address with a question mark for private accounts. First choose a structure other than “Plain” under Settings, Permalinks. The address then changes.', 's-edv-mail'); ?></strong></p>
                     <?php endif; ?>
@@ -210,17 +233,17 @@ final class SetupPage
             help: 'sender',
             step: 2
         );
-        $suggested = $settings['from'] === '';
+        $suggested = $form['from'] === '';
         ?>
         <table class="form-table" role="presentation"><tbody>
             <?php
-            Fields::text('s_edv_mail[from]', __('Sender address', 's-edv-mail'), $suggested ? self::suggested_sender($settings) : $settings['from'], ['type' => 'email', 'placeholder' => 'website@example.com'] + ($suggested ? [
+            Fields::text('s_edv_mail[from]', __('Sender address', 's-edv-mail'), $suggested ? self::suggested_sender($settings) : $form['from'], ['type' => 'email', 'placeholder' => 'website@example.com'] + ($suggested ? [
                 'description' => __('Suggested address. Check that your mail server or mail service may send with it.', 's-edv-mail'),
                 'suggested' => true,
             ] : []));
-            Fields::checkbox('s_edv_mail[force_from]', '', __('Use this address for every email, even if a plugin sets another one', 's-edv-mail'), (bool) $settings['force_from']);
-            Fields::text('s_edv_mail[from_name]', __('Sender name', 's-edv-mail'), $settings['from_name']);
-            Fields::checkbox('s_edv_mail[force_from_name]', '', __('Use this name for every email', 's-edv-mail'), (bool) $settings['force_from_name']);
+            Fields::checkbox('s_edv_mail[force_from]', '', __('Use this address for every email, even if a plugin sets another one', 's-edv-mail'), (bool) $form['force_from']);
+            Fields::text('s_edv_mail[from_name]', __('Sender name', 's-edv-mail'), $form['from_name']);
+            Fields::checkbox('s_edv_mail[force_from_name]', '', __('Use this name for every email', 's-edv-mail'), (bool) $form['force_from_name']);
             ?>
         </tbody></table>
         <?php
@@ -231,7 +254,7 @@ final class SetupPage
         if ($oauth) {
             self::account($settings);
         }
-        self::test_mail($oauth ? 4 : 3);
+        self::test_mail($oauth ? 4 : 3, $draft !== []);
         self::dns();
     }
 
@@ -267,7 +290,8 @@ final class SetupPage
     }
 
     /**
-     * Leads people without a mailbox for sending to a mail service, step by step.
+     * Leads people without a mailbox for sending to a mail service, step by step. Closed at first, because most people have
+     * their access data at hand.
      */
     private static function no_access(): void
     {
@@ -278,11 +302,11 @@ final class SetupPage
             'resend' => 'https://resend.com/',
         ];
         $chosen = sanitize_key(Admin::query('service'));
-        Fields::card_open(
-            __('No SMTP access?', 's-edv-mail'),
-            __('If you have a mailbox for your domain, you already have SMTP access: use its email address and password below. Without a mailbox, a mail service sends for you. These four offer a free plan to start with, check its limits there. You sign the contract with the service, not with us.', 's-edv-mail'),
-            id: 's-edv-mail-no-access'
-        );
+        ?>
+        <details class="s-edv-mail-card" id="s-edv-mail-no-access"<?php echo isset($services[$chosen]) ? ' open' : ''; ?>>
+            <summary><?php esc_html_e('No SMTP access?', 's-edv-mail'); ?></summary>
+            <p class="s-edv-mail-intro"><?php esc_html_e('If you have a mailbox for your domain, you already have SMTP access: use its email address and password below. Without a mailbox, a mail service sends for you. These four offer a free plan to start with. Check the limits on their websites. You sign the contract with the service, not with us.', 's-edv-mail'); ?></p>
+        <?php
         foreach ($services as $service => $address) {
             $data = Providers::all()[$service];
             ?>
@@ -293,7 +317,7 @@ final class SetupPage
                         <?php /* translators: %s: name of a mail service. */ echo esc_html(sprintf(__('Create an account at %s.', 's-edv-mail'), $data['label'])); ?>
                         <a href="<?php echo esc_url($address); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html((string) wp_parse_url($address, PHP_URL_HOST)); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 's-edv-mail'); ?></span></a>
                     </li>
-                    <li><?php esc_html_e('Add the domain of your website there. The service shows DNS entries, which you enter where you manage your domain, usually at your hosting company. If you do not find the place, send the entries to its support.', 's-edv-mail'); ?></li>
+                    <li><?php esc_html_e('Add the domain of your website there. The service shows DNS records, which you enter where you manage your domain, usually at your hosting company. If you do not find the place, send the entries to its support.', 's-edv-mail'); ?></li>
                     <li><?php echo esc_html($data['hint']); ?></li>
                     <li><?php esc_html_e('Choose the service here, paste the key into the form below and save.', 's-edv-mail'); ?></li>
                 </ol>
@@ -303,7 +327,7 @@ final class SetupPage
             </details>
             <?php
         }
-        Fields::card_close();
+        echo '</details>';
     }
 
     /**
@@ -316,12 +340,12 @@ final class SetupPage
         }
         $last = DnsCheck::last();
         Fields::card_open(
-            __('DNS entries of the sender domain', 's-edv-mail'),
+            __('DNS records of the sender domain', 's-edv-mail'),
             __('These entries at your domain help receivers check where your emails come from. What cannot be judged from here is left out, for example DKIM if the name of the key is not known.', 's-edv-mail'),
             id: 's-edv-mail-dns'
         );
         $states = [
-            'good' => [__('fine', 's-edv-mail'), 'is-good'],
+            'good' => [__('fine, nothing to do', 's-edv-mail'), 'is-good'],
             'bad' => [__('needs attention', 's-edv-mail'), 'is-bad'],
             'found' => [__('found', 's-edv-mail'), 'is-off'],
             'open' => [__('no answer', 's-edv-mail'), 'is-off'],
@@ -348,7 +372,7 @@ final class SetupPage
             <?php
         }
         Fields::form_open('s_edv_mail_dns', 's_edv_mail_dns');
-        submit_button($last === [] ? __('Check DNS entries', 's-edv-mail') : __('Check again', 's-edv-mail'), 'secondary', 'submit', false);
+        submit_button($last === [] ? __('Check DNS records', 's-edv-mail') : __('Check again', 's-edv-mail'), 'secondary', 'submit', false);
         echo '</form>';
         Fields::card_close();
     }
@@ -403,9 +427,10 @@ final class SetupPage
     }
 
     /**
-     * Prints the card for the test email. $step is the number shown in front of its title.
+     * Prints the card for the test email. $step is the number shown in front of its title, $changed tells that the form
+     * above holds entries that are not saved.
      */
-    private static function test_mail(int $step): void
+    private static function test_mail(int $step, bool $changed): void
     {
         Fields::card_open(
             __('Test email', 's-edv-mail'),
@@ -414,6 +439,8 @@ final class SetupPage
             step: $step,
             id: 's-edv-mail-test'
         );
+        Admin::notices('test');
+        $to = (string) get_transient(Actions::TEST_TO . get_current_user_id());
         $active = Transport::active();
         if (!$active) {
             $waiting = Settings::ready()
@@ -422,12 +449,12 @@ final class SetupPage
             echo '<p class="s-edv-mail-next">' . esc_html($waiting) . '</p>';
         }
         ?>
-        <div class="s-edv-mail-unsaved" role="status" data-text="<?php esc_attr_e('You changed settings above. Save them first, the test email uses the saved settings.', 's-edv-mail'); ?>"></div>
+        <div class="s-edv-mail-unsaved" role="status"<?php echo $changed ? ' data-changed="1"' : ''; ?> data-text="<?php esc_attr_e('You changed settings above. Save them first, the test email uses the saved settings.', 's-edv-mail'); ?>"></div>
         <?php
         Fields::form_open('s_edv_mail_test_mail', 's_edv_mail_test_mail');
         ?>
-            <label class="screen-reader-text" for="s-edv-mail-test-to"><?php esc_html_e('Recipient of the test email', 's-edv-mail'); ?></label>
-            <input class="regular-text" id="s-edv-mail-test-to" name="to" type="email" required value="<?php echo esc_attr(wp_get_current_user()->user_email); ?>">
+            <label class="s-edv-mail-label" for="s-edv-mail-test-to"><?php esc_html_e('Recipient of the test email', 's-edv-mail'); ?></label>
+            <input class="regular-text" id="s-edv-mail-test-to" name="to" type="email" required value="<?php echo esc_attr($to !== '' ? $to : wp_get_current_user()->user_email); ?>">
             <?php submit_button(__('Send test email', 's-edv-mail'), $active ? 'primary' : 'secondary', 'submit', false, $active ? ['id' => 's-edv-mail-test-send'] : ['id' => 's-edv-mail-test-send', 'disabled' => 'disabled']); ?>
         </form>
         <?php

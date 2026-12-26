@@ -550,9 +550,11 @@ final class Connections
      * account, is incomplete or uses values from wp-config.php. The backup connection stays as chosen, and it is turned off
      * if it became the main connection. Rules for the promoted connection lead to the main connection from now on.
      * Returns the problems found. The list can also hold a hint after a successful change, $promoted tells what was done.
+     * Settings::$refused is set if nothing was stored.
      */
     public static function promote(string $key, array $input): array
     {
+        Settings::$refused = true;
         $stored = self::stored();
         $item = $stored[$key] ?? null;
         $named = self::named();

@@ -363,8 +363,7 @@ final class Log
                 $details[$key] = Guidance::compact(self::without_files((array) ($details[$key] ?? []), ['files' => [], 'file_names' => $names]));
             }
             $json = wp_json_encode($details, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES);
-            // An entry that was erased in the meantime stays erased.
-            if ($json === false || $wpdb->update(self::table(), ['subject' => Settings::mask($row['subject']), 'details' => $json], ['id' => $id, 'erased' => 0]) === false) {
+            if ($json === false || !self::rewrite((int) $id, ['subject' => Settings::mask($row['subject']), 'details' => $json])) {
                 return;
             }
         }
@@ -421,6 +420,39 @@ final class Log
             }
         }
         return $found;
+    }
+
+    /**
+     * Notes in a failed entry that its email was sent again, so nobody sends it a third time. $result is sent or queued.
+     */
+    public static function note_resent(int $id, string $result): void
+    {
+        global $wpdb;
+        // Read now and not before the send, because the entry may have changed in the meantime.
+        $entry = $wpdb->get_row($wpdb->prepare("SELECT details FROM %i WHERE id = %d AND failure <> '' AND erased = 0", self::table(), $id), ARRAY_A);
+        if (!$entry) {
+            return;
+        }
+        // rows() looks for the note in this order.
+        $details = ['resent' => ['result' => $result, 'at' => gmdate('Y-m-d H:i:s')]] + self::details($entry);
+        $json = wp_json_encode($details, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES);
+        if ($json !== false) {
+            self::rewrite($id, ['details' => $json]);
+        }
+    }
+
+    /**
+     * Changes the given columns of an entry. An entry that was erased in the meantime stays erased. False if the database
+     * refused it.
+     */
+    private static function rewrite(int $id, array $columns): bool
+    {
+        global $wpdb;
+        // A database error must not print the statement, it contains private mail data.
+        $previous = $wpdb->suppress_errors(true);
+        $changed = $wpdb->update(self::table(), $columns, ['id' => $id, 'erased' => 0]);
+        $wpdb->suppress_errors($previous);
+        return $changed !== false;
     }
 
     /**
@@ -536,7 +568,8 @@ final class Log
     }
 
     /**
-     * One page of the email log, newest entries first.
+     * One page of the email log, newest entries first. The column resent is sent or queued for a failed email that
+     * was sent again, otherwise empty.
      */
     public static function rows(int $page, string $status, string $search): array
     {
@@ -544,7 +577,9 @@ final class Log
         $mode = self::mode($status);
         $like = '%' . $wpdb->esc_like($search) . '%';
         return (array) $wpdb->get_results($wpdb->prepare(
-            "SELECT id, created_at, sent_at, failure, recipients, subject FROM %i
+            "SELECT id, created_at, sent_at, failure, recipients, subject,
+             CASE WHEN failure = '' OR LOCATE('\"resent\":{', details) = 0 THEN ''
+                 WHEN LOCATE('\"resent\":{\"result\":\"queued\"', details) > 0 THEN 'queued' ELSE 'sent' END AS resent FROM %i
              WHERE created_at > %s AND erased = 0
              AND (%d = 0 OR (%d = 1 AND failure <> '') OR (%d = 2 AND failure = ''))
              AND (%s = '' OR subject LIKE %s OR recipients LIKE %s)

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.2
+
+- The message after saving stands next to the test email, where the page opens
+- A refused setup says that nothing was saved and keeps the entries in the form, except passwords and keys
+- The form for the test email remembers the last address for a day
+- Before a Google or Microsoft account is saved, the setup says that sending is off until the account is connected
+- On a phone the email log shows every email as a block with its status in view
+- The guide for people without SMTP access is folded away until it is needed
+- Before the first setup the header says “Not set up yet” instead of “Sending is off”
+- A failed email that was sent or queued again is marked in the log, with the time, and no longer asks to be sent again
+- Deleting entries asks with their number, an import asks before it replaces the settings
+- Selected entries stay selected when no bulk action was chosen
+- A failed connection names server and port and puts a typing error first
+- The check of the DNS records says when there is nothing to do, and warns about an SPF record that allows no server at all
+- Alerts say when they depend on the main connection
+- The reports explain the delivery numbers and show dates in the format of the website
+- The name is Mail by Schönfelder EDV on every screen. Only the menu uses the short form
+
 ## 1.0.1
 
 - Every help panel links to a short video tutorial, in German for a German dashboard and in English for all others. Nothing is loaded from YouTube before the click

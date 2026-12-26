@@ -96,7 +96,7 @@ final class Help
                 __('Set up a mail service', 's-edv-mail'),
                 __('A mail service sends over HTTPS. It needs a key and a sender domain that you have confirmed there.', 's-edv-mail'),
                 [
-                    __('Create an account at the service and confirm your sending domain there. The service shows the DNS entries for it.', 's-edv-mail'),
+                    __('Create an account at the service and confirm your sending domain there. The service shows the DNS records for it.', 's-edv-mail'),
                     __('Create a key with the right to send emails and paste it here. “Where to find the key” names the place.', 's-edv-mail'),
                     __('Use a sender address of the confirmed domain and send a test email.', 's-edv-mail'),
                 ],
@@ -144,7 +144,7 @@ final class Help
             ],
             'alerts' => [
                 __('How alerts work', 's-edv-mail'),
-                __('S-EDV Mail reports failed emails, the use of the backup connection and bounces reported by a mail service.', 's-edv-mail'),
+                __('Mail by Schönfelder EDV reports failed emails, the use of the backup connection and bounces reported by a mail service.', 's-edv-mail'),
                 [
                     __('Send alert emails through another connection than the main one, so they also arrive when the main server is down.', 's-edv-mail'),
                     __('Check every channel with “Send test alert” in the list of active channels.', 's-edv-mail'),
@@ -205,7 +205,7 @@ final class Help
             ],
             'tracking' => [
                 __('Opens and clicks', 's-edv-mail'),
-                __('Measuring needs the consent of the recipient. S-EDV Mail only measures emails that another plugin marks and confirms through the filters. It stores one signal per email, without IP address and without browser data. An open signal does not prove that somebody read the email.', 's-edv-mail'),
+                __('Measuring needs the consent of the recipient. Mail by Schönfelder EDV only measures emails that another plugin marks and confirms through the filters. It stores one signal per email, without IP address and without browser data. An open signal does not prove that somebody read the email.', 's-edv-mail'),
                 [],
             ],
             'transfer' => [
@@ -213,7 +213,7 @@ final class Help
                 __('The file is encrypted. Without the passphrase nobody can open it, keep it safe.', 's-edv-mail'),
                 [
                     __('Enter a passphrase of at least 12 characters and download the settings file.', 's-edv-mail'),
-                    __('On the other website, install S-EDV Mail, choose the file here and enter the passphrase.', 's-edv-mail'),
+                    __('On the other website, install Mail by Schönfelder EDV, choose the file here and enter the passphrase.', 's-edv-mail'),
                     __('Check the settings and connect a Google or Microsoft account again. Until you turn on sending in the Setup tab, WordPress sends emails in its own way.', 's-edv-mail'),
                 ],
             ],

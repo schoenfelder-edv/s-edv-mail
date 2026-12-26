@@ -6,6 +6,8 @@
 
 namespace SchoenfelderEDV\Mail\Tests;
 
+use SchoenfelderEDV\Mail\Connections;
+use SchoenfelderEDV\Mail\Flash;
 use SchoenfelderEDV\Mail\Settings;
 use SchoenfelderEDV\Mail\Vault;
 
@@ -25,10 +27,10 @@ foreach ([
     'an unknown sending method' => ['mailer' => 'pigeon'],
 ] as $what => $change) {
     $errors = Settings::save_setup($change + server_setup());
-    check("refused: $what", $errors !== [] && get_option(Settings::OPTION) === false, $errors);
+    check("refused: $what", $errors !== [] && Settings::$refused && get_option(Settings::OPTION) === false, $errors);
 }
 $errors = Settings::save_setup(['password' => ''] + server_setup());
-check('without a password sending stays off', $errors !== [] && !Settings::enabled(), $errors);
+check('without a password sending stays off, the rest is stored', $errors !== [] && !Settings::$refused && !Settings::enabled() && Settings::get()['host'] === 'smtp.example.test', $errors);
 $errors = Settings::save_setup(server_setup());
 check('a complete setup turns sending on', $errors === [] && Settings::enabled() && Settings::ready(), $errors);
 check('the password is stored encrypted', !str_contains(serialize(get_option(Settings::OPTION)), 'made-up-password') && Settings::password() === 'made-up-password');
@@ -36,6 +38,14 @@ $errors = Settings::save_setup(['password' => ''] + server_setup());
 check('an empty password field keeps the password', $errors === [] && Settings::password() === 'made-up-password', $errors);
 $errors = Settings::save_setup(['password' => '', 'host' => 'smtp.example.org'] + server_setup());
 check('the password does not go to another server', count($errors) === 1 && Settings::get()['host'] === 'smtp.example.test', $errors);
+
+// The entries of a refused form
+Flash::keep_form(1, ['host' => " bad\nhost! ", 'port' => ['70000'], 'client' => 'x', 'password' => 'made-up-password', 'api_key' => 'made-up-key-4711', 'oauth_client_secret' => 'made-up-secret'] + server_setup());
+$kept = Flash::take_form(1);
+check('a refused form keeps its entries without passwords and keys', $kept['host'] === 'badhost!' && $kept['port'] === '' && $kept['username'] === 'user@example.test' && $kept['enabled'] && !$kept['force_from'] && !isset($kept['api_domain']) && !str_contains(serialize($kept), 'made-up'), $kept);
+check('the entries are shown once', Flash::take_form(1) === []);
+$errors = Connections::promote('gone', server_setup());
+check('a saved connection that is gone counts as a refused form', count($errors) === 1 && Settings::$refused, $errors);
 
 // A mail service
 $errors = Settings::save_setup(service_setup());

@@ -78,7 +78,11 @@ final class LogPage
                             </td>
                             <td><?php echo esc_html($row['recipients']); ?></td>
                             <td><a href="<?php echo esc_url(Admin::url(Admin::LOG, ['entry' => (int) $row['id']])); ?>"><strong><?php echo esc_html($row['subject'] !== '' ? $row['subject'] : __('(no subject)', 's-edv-mail')); ?></strong></a></td>
-                            <td><span class="s-edv-mail-badge <?php echo $row['failure'] === '' ? 'is-good' : 'is-bad'; ?>"><?php echo esc_html(Log::status_label($row['failure'])); ?></span></td>
+                            <td><span class="s-edv-mail-badge <?php echo $row['failure'] === '' ? 'is-good' : 'is-bad'; ?>"><?php echo esc_html(Log::status_label($row['failure'])); ?></span>
+                                <?php if ($row['resent'] !== '') : ?>
+                                    <br><span class="s-edv-mail-muted"><?php echo esc_html($row['resent'] === 'queued' ? __('Queued again', 's-edv-mail') : __('Sent again', 's-edv-mail')); ?></span>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                     <?php if (!$rows) : ?>
@@ -235,8 +239,18 @@ final class LogPage
 
         if ($entry['failure'] !== '') {
             $problem = (array) ($data['problem'] ?? []);
+            $help = Guidance::explain($entry['failure'], $problem) + ['technical' => Guidance::technical($problem)];
             Fields::card_open(__('What happened', 's-edv-mail'), help: 'failure');
-            Admin::help(Guidance::explain($entry['failure'], $problem) + ['technical' => Guidance::technical($problem)]);
+            if (!empty($data['resent']['at'])) {
+                $text = ($data['resent']['result'] ?? '') === 'queued'
+                    /* translators: %s: date and time. */
+                    ? __('This email was put in the queue again on %s. Its result stands in a new entry of the email log. This entry shows the earlier attempt.', 's-edv-mail')
+                    /* translators: %s: date and time. */
+                    : __('This email was sent again on %s and accepted. This entry shows the earlier attempt.', 's-edv-mail');
+                echo '<p class="s-edv-mail-next">' . esc_html(sprintf($text, Admin::time((string) $data['resent']['at']))) . '</p>';
+                $help['steps'] = [];
+            }
+            Admin::help($help);
             Fields::card_close();
         }
         if (!empty($data['fallback']) && !empty($data['first_problem'])) {
@@ -293,7 +307,7 @@ final class LogPage
             self::action($id, 'resend', __('Send again to the original recipients', 's-edv-mail'));
             self::action($id, 'eml', __('Download as EML file', 's-edv-mail'));
         }
-        self::action($id, 'delete', __('Delete log entry', 's-edv-mail'), [], 's-edv-mail-confirm');
+        self::action($id, 'delete', __('Delete log entry', 's-edv-mail'), [], __('Delete this log entry with its archived content permanently?', 's-edv-mail'));
         echo '<button class="button" type="button" id="s-edv-mail-print">' . esc_html__('Print', 's-edv-mail') . '</button>';
         echo '</div>';
         if (!empty($private['replayable']) && Settings::get()['allow_forward']) {
@@ -310,12 +324,13 @@ final class LogPage
     }
 
     /**
-     * Prints a button for one operation on a log entry. Its nonce only fits this entry and this operation.
+     * Prints a button for one operation on a log entry. Its nonce only fits this entry and this operation. $confirm is the
+     * question the script asks before.
      */
-    private static function action(int $id, string $operation, string $label, array $hidden = [], string $class = ''): void
+    private static function action(int $id, string $operation, string $label, array $hidden = [], string $confirm = ''): void
     {
         Fields::form_open('s_edv_mail_entry', 's-edv-mail-entry-' . $id . '-' . $operation, ['entry' => $id, 'operation' => $operation] + $hidden);
-        submit_button($label, 'secondary ' . $class, 'submit', false);
+        submit_button($label, 'secondary', 'submit', false, $confirm !== '' ? ['data-confirm' => $confirm] : []);
         echo '</form>';
     }
 
@@ -378,6 +393,10 @@ final class LogPage
                 </div>
             <?php endforeach; ?>
         </div>
+        <p class="description s-edv-mail-numbers-note">
+            <?php esc_html_e('“Delivery confirmed” and “Undeliverable” only count when a mail service reports back, see “Delivery feedback” in the options. 0 is normal without it.', 's-edv-mail'); ?>
+            <?php esc_html_e('Emails whose personal data was erased still count here. Only their time and result are left, no address and no subject.', 's-edv-mail'); ?>
+        </p>
         <?php
         Fields::card_open(__('Emails per day', 's-edv-mail'), __('Days in UTC. Dark bars are accepted emails, red bars are failed ones.', 's-edv-mail'));
         self::chart($series);
@@ -443,7 +462,7 @@ final class LogPage
                 $accepted = round($day['accepted'] / $scale * ($height - 10), 2);
                 $failed = round($day['failed'] / $scale * ($height - 10), 2);
                 /* translators: 1: date, 2: accepted emails, 3: failed emails. */
-                $title = sprintf(__('%1$s: %2$d accepted, %3$d failed', 's-edv-mail'), $day['day'], $day['accepted'], $day['failed']);
+                $title = sprintf(__('%1$s: %2$d accepted, %3$d failed', 's-edv-mail'), Admin::day($day['day']), $day['accepted'], $day['failed']);
                 ?>
                 <g>
                     <title><?php echo esc_html($title); ?></title>
@@ -453,9 +472,9 @@ final class LogPage
             <?php endforeach; ?>
         </svg>
         <div class="s-edv-mail-chart-range">
-            <span><?php echo esc_html($series[0]['day']); ?></span>
+            <span><?php echo esc_html(Admin::day($series[0]['day'])); ?></span>
             <span><?php /* translators: %s: highest number of emails on one day. */ echo esc_html(sprintf(__('Peak: %s per day', 's-edv-mail'), number_format_i18n($peak))); ?></span>
-            <span><?php echo esc_html($series[$count - 1]['day']); ?></span>
+            <span><?php echo esc_html(Admin::day($series[$count - 1]['day'])); ?></span>
         </div>
         <table class="screen-reader-text">
             <caption><?php esc_html_e('Emails per day', 's-edv-mail'); ?></caption>
@@ -467,7 +486,7 @@ final class LogPage
             <tbody>
             <?php foreach ($series as $day) : ?>
                 <tr>
-                    <th scope="row"><?php echo esc_html($day['day']); ?></th>
+                    <th scope="row"><?php echo esc_html(Admin::day($day['day'])); ?></th>
                     <td><?php echo esc_html(number_format_i18n($day['accepted'])); ?></td>
                     <td><?php echo esc_html(number_format_i18n($day['failed'])); ?></td>
                 </tr>

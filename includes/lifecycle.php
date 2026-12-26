@@ -30,7 +30,7 @@ final class Lifecycle
     public static function register(): void
     {
         add_filter('cron_schedules', static function (array $schedules): array {
-            $schedules[INTERVAL] = ['interval' => MINUTE_IN_SECONDS, 'display' => 'Every minute (S-EDV Mail)'];
+            $schedules[INTERVAL] = ['interval' => MINUTE_IN_SECONDS, 'display' => 'Every minute (Mail by Schönfelder EDV)'];
             return $schedules;
         });
         add_action(CRON, [self::class, 'maintain']);

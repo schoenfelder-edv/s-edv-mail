@@ -669,7 +669,7 @@ final class Alerts
     {
         if ($event === 'test') {
             /* translators: %s: address of the website. */
-            return sprintf(__('S-EDV Mail test alert from %s. The alert channel works.', 's-edv-mail'), $site);
+            return sprintf(__('Mail by Schönfelder EDV test alert from %s. The alert channel works.', 's-edv-mail'), $site);
         }
         $count = (int) $data['event_count'];
         $kinds = '';
@@ -683,8 +683,8 @@ final class Alerts
         return sprintf(
             /* translators: 1: address of the website, 2: number of events, 3: first log number, 4: last log number. */
             _n(
-                'S-EDV Mail alert from %1$s: %2$d email event needs attention (log %3$d to %4$d).',
-                'S-EDV Mail alert from %1$s: %2$d email events need attention (log %3$d to %4$d).',
+                'Mail by Schönfelder EDV alert from %1$s: %2$d email event needs attention (log %3$d to %4$d).',
+                'Mail by Schönfelder EDV alert from %1$s: %2$d email events need attention (log %3$d to %4$d).',
                 $count,
                 's-edv-mail'
             ),
@@ -731,7 +731,7 @@ final class Alerts
             $mail->CharSet = 'UTF-8';
             $mail->setFrom($connection['from'] !== '' ? $connection['from'] : $mail->s_edv_mail_sender, 'Mail by Schönfelder EDV', false);
             $mail->addAddress($config['to']);
-            $mail->Subject = __('S-EDV Mail alert', 's-edv-mail');
+            $mail->Subject = __('Mail by Schönfelder EDV alert', 's-edv-mail');
             $mail->Body = $text;
             return $mail->send() ? 'delivered' : 'mail_error';
         } catch (\PHPMailer\PHPMailer\Exception $error) {

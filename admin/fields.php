@@ -242,7 +242,7 @@ final class Fields
             'row' => $row . ' hide-if-no-js',
             'class' => 's-edv-mail-pair',
             'help' => 'encryption',
-            'description' => __('With STARTTLS and SSL/TLS the certificate of the server is always verified.', 's-edv-mail'),
+            'description' => __('If your provider names no port, keep 587. With STARTTLS and SSL/TLS the server’s certificate is always checked.', 's-edv-mail'),
         ]);
         $row .= ' s-edv-mail-other-port';
         self::text($name . '[port]', __('Port', 's-edv-mail'), $port, ['row' => $row, 'type' => 'number', 'class' => 'small-text', 'min' => 1, 'max' => 65535, 'description' => $description]);
