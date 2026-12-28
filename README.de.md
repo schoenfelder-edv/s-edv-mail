@@ -33,9 +33,9 @@ Die englische [README.md](README.md) ist die maßgebliche Fassung. Diese Seite f
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/qjhsiepb2rM"><img src=".github/assets/video-de.png" alt="Vorstellungsvideo von Mail by Schönfelder EDV auf YouTube ansehen, 1:20 Minuten" width="80%"></a>
+  <a href="https://youtu.be/3DtYQ6B2kZE"><img src=".github/assets/video-de.png" alt="Vorstellungsvideo von Mail by Schönfelder EDV auf YouTube ansehen, 54 Sekunden" width="80%"></a>
   <br>
-  <sub>Vorstellung auf YouTube · <a href="https://youtu.be/Y6G7WC_lVZU">English</a> · <a href="https://youtu.be/qjhsiepb2rM">Deutsch</a></sub>
+  <sub>Vorstellung auf YouTube · <a href="https://youtu.be/RBj3oUb8K4w">English</a> · <a href="https://youtu.be/3DtYQ6B2kZE">Deutsch</a></sub>
   <br>
   <sub>20 kurze Videoanleitungen · <a href="https://www.youtube.com/playlist?list=PLdgkwAfJHDe8">English</a> · <a href="https://www.youtube.com/playlist?list=PLG3Moi9g_bB8">Deutsch</a></sub>
 </p>

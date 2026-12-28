@@ -32,9 +32,9 @@ Everything this plugin can do is part of the free plugin. There is no Pro versio
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/Y6G7WC_lVZU"><img src=".github/assets/video-en.png" alt="Watch the introduction video of Mail by Schönfelder EDV on YouTube, 1:20 minutes" width="80%"></a>
+  <a href="https://youtu.be/RBj3oUb8K4w"><img src=".github/assets/video-en.png" alt="Watch the introduction video of Mail by Schönfelder EDV on YouTube, 54 seconds" width="80%"></a>
   <br>
-  <sub>Introduction on YouTube · <a href="https://youtu.be/Y6G7WC_lVZU">English</a> · <a href="https://youtu.be/qjhsiepb2rM">Deutsch</a></sub>
+  <sub>Introduction on YouTube · <a href="https://youtu.be/RBj3oUb8K4w">English</a> · <a href="https://youtu.be/3DtYQ6B2kZE">Deutsch</a></sub>
   <br>
   <sub>20 short video tutorials · <a href="https://www.youtube.com/playlist?list=PLdgkwAfJHDe8">English</a> · <a href="https://www.youtube.com/playlist?list=PLG3Moi9g_bB8">Deutsch</a></sub>
 </p>
