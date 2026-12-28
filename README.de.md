@@ -57,7 +57,7 @@ Die englische [README.md](README.md) ist die maßgebliche Fassung. Diese Seite f
   </tr>
 </table>
 
-Die Bilder zeigen die englische Oberfläche. Das Plugin selbst ist vollständig auf Deutsch übersetzt.
+Die Bilder zeigen die deutsche Oberfläche mit Beispieldaten.
 
 ## Funktionen
 
