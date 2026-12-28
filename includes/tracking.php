@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -29,15 +30,16 @@ final class Tracking
     }
 
     /**
-     * Creates the table or brings it up to date.
+     * Creates the table or brings it up to date. Without $change it only names what is missing. Returns the list of dbDelta().
      */
-    public static function install(): void
+    public static function install(bool $change = true): array
     {
         global $wpdb;
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         $table = self::table();
         $charset = $wpdb->get_charset_collate();
-        dbDelta("CREATE TABLE $table (
+        return dbDelta(
+            "CREATE TABLE $table (
             id bigint(20) unsigned NOT NULL,
             token char(64) NOT NULL,
             created_at datetime NOT NULL,
@@ -47,7 +49,9 @@ final class Tracking
             PRIMARY KEY  (id),
             UNIQUE KEY token (token),
             KEY created_at (created_at)
-        ) $charset;");
+        ) $charset;",
+            $change,
+        );
     }
 
     /**
@@ -55,8 +59,9 @@ final class Tracking
      */
     public static function eligible(string $email): bool
     {
-        return Settings::get()['tracking'] && is_email($email)
-            && apply_filters('s_edv_mail_tracking_consent', false, $email, get_current_blog_id()) === true;
+        return Settings::get()['tracking'] &&
+            is_email($email) &&
+            apply_filters('s_edv_mail_tracking_consent', false, $email, get_current_blog_id()) === true;
     }
 
     /**
@@ -72,8 +77,14 @@ final class Tracking
             }
         }
         $addresses = $mailer->s_edv_mail_recipients();
-        if (!$opt_in || $mailer->s_edv_mail_sensitive || !$mailer->s_edv_mail_html() || count($addresses) !== 1
-            || !self::eligible((string) $addresses[0]) || wp_parse_url(home_url('/'), PHP_URL_SCHEME) !== 'https') {
+        if (
+            !$opt_in ||
+            $mailer->s_edv_mail_sensitive ||
+            !$mailer->s_edv_mail_html() ||
+            count($addresses) !== 1 ||
+            !self::eligible((string) $addresses[0]) ||
+            wp_parse_url(home_url('/'), PHP_URL_SCHEME) !== 'https'
+        ) {
             return;
         }
 
@@ -82,12 +93,17 @@ final class Tracking
         $html = new \WP_HTML_Tag_Processor($mailer->Body);
         while ($html->next_tag('A')) {
             $target = $html->get_attribute('href');
-            if (is_string($target) && self::valid_target($target) && self::survives($target)
-                && apply_filters('s_edv_mail_tracking_link_allowed', false, $target, get_current_blog_id()) === true) {
+            if (
+                is_string($target) &&
+                self::valid_target($target) &&
+                self::survives($target) &&
+                apply_filters('s_edv_mail_tracking_link_allowed', false, $target, get_current_blog_id()) === true
+            ) {
                 $html->set_attribute('href', self::link($token, $target));
             }
         }
-        $mailer->Body = $html->get_updated_html() . '<img src="' . esc_url(self::link($token)) . '" alt="" width="1" height="1" />';
+        $mailer->Body =
+            $html->get_updated_html() . '<img src="' . esc_url(self::link($token)) . '" alt="" width="1" height="1" />';
     }
 
     /**
@@ -118,11 +134,17 @@ final class Tracking
     {
         $parts = wp_parse_url($target);
         $site = wp_parse_url(home_url('/'));
-        return strlen($target) <= 1500 && !preg_match('/[\x00-\x20\\\\]/', $target)
-            && is_array($parts) && ($parts['scheme'] ?? '') === 'https' && isset($parts['host'], $site['host'])
-            && strtolower($parts['host']) === strtolower($site['host'])
-            && ($parts['port'] ?? 443) === ($site['port'] ?? 443)
-            && !isset($parts['user']) && !isset($parts['pass']) && !isset($parts['query']) && !isset($parts['fragment']);
+        return strlen($target) <= 1500 &&
+            !preg_match('/[\x00-\x20\\\\]/', $target) &&
+            is_array($parts) &&
+            ($parts['scheme'] ?? '') === 'https' &&
+            isset($parts['host'], $site['host']) &&
+            strtolower($parts['host']) === strtolower($site['host']) &&
+            ($parts['port'] ?? 443) === ($site['port'] ?? 443) &&
+            !isset($parts['user']) &&
+            !isset($parts['pass']) &&
+            !isset($parts['query']) &&
+            !isset($parts['fragment']);
     }
 
     /**
@@ -131,8 +153,9 @@ final class Tracking
     private static function survives(string $target): bool
     {
         $host = (string) wp_parse_url($target, PHP_URL_HOST);
-        return $host === strtolower($host) && esc_url_raw($target, ['https']) === $target
-            && preg_match('#^[A-Za-z0-9\-~+_.=&;,/:%!*()@\x80-\xff]+$#D', $target) === 1;
+        return $host === strtolower($host) &&
+            esc_url_raw($target, ['https']) === $target &&
+            preg_match('#^[A-Za-z0-9\-~+_.=&;,/:%!*()@\x80-\xff]+$#D', $target) === 1;
     }
 
     /**
@@ -142,9 +165,31 @@ final class Tracking
     public static function save(int $id, string $created, array $metadata): void
     {
         global $wpdb;
-        $wpdb->insert(self::table(), [
-            'id' => $id, 'token' => hash('sha256', $metadata[0]), 'created_at' => $created, 'recipient' => $metadata[1],
-        ], ['%d', '%s', '%s', '%s']);
+        $wpdb->insert(
+            self::table(),
+            [
+                'id' => $id,
+                'token' => hash('sha256', $metadata[0]),
+                'created_at' => $created,
+                'recipient' => $metadata[1],
+            ],
+            ['%d', '%s', '%s', '%s'],
+        );
+    }
+
+    /**
+     * Deletes the measuring data of all emails to an address. Returns the number of them, or false if the database refused it.
+     */
+    public static function erase(string $address)
+    {
+        global $wpdb;
+        return $wpdb->query(
+            $wpdb->prepare(
+                'DELETE FROM %i WHERE LOWER(recipient) = %s',
+                self::table(),
+                strtolower((string) Blocked::ascii($address)),
+            ),
+        );
     }
 
     /**
@@ -159,13 +204,21 @@ final class Tracking
         }
         $token = is_string($_GET[self::QUERY]) ? sanitize_text_field(wp_unslash($_GET[self::QUERY])) : '';
         $method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'])) : '';
-        $target = isset($_GET['destination']) && is_string($_GET['destination'])
-            ? esc_url_raw(wp_unslash($_GET['destination']), ['https']) : '';
-        $signature = isset($_GET['signature']) && is_string($_GET['signature'])
-            ? sanitize_text_field(wp_unslash($_GET['signature'])) : '';
+        $target =
+            isset($_GET['destination']) && is_string($_GET['destination'])
+                ? esc_url_raw(wp_unslash($_GET['destination']), ['https'])
+                : '';
+        $signature =
+            isset($_GET['signature']) && is_string($_GET['signature'])
+                ? sanitize_text_field(wp_unslash($_GET['signature']))
+                : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
-        if (!preg_match('/^[a-f0-9]{64}$/D', $token) || $method !== 'GET'
-            || ($target !== '' && (!self::valid_target($target) || !hash_equals(self::signature($token, $target), $signature)))) {
+        if (
+            !preg_match('/^[a-f0-9]{64}$/D', $token) ||
+            $method !== 'GET' ||
+            ($target !== '' &&
+                (!self::valid_target($target) || !hash_equals(self::signature($token, $target), $signature)))
+        ) {
             status_header(404);
             nocache_headers();
             exit;
@@ -190,10 +243,15 @@ final class Tracking
     private static function count_event(string $token, string $event): void
     {
         global $wpdb;
-        $row = $wpdb->get_row($wpdb->prepare(
-            'SELECT id, recipient FROM %i WHERE token = %s AND created_at > %s',
-            self::table(), hash('sha256', $token), Log::cutoff()
-        ), ARRAY_A);
+        $row = $wpdb->get_row(
+            $wpdb->prepare(
+                'SELECT id, recipient FROM %i WHERE token = %s AND created_at > %s',
+                self::table(),
+                hash('sha256', $token),
+                Log::cutoff(),
+            ),
+            ARRAY_A,
+        );
         if ($row && self::eligible($row['recipient'])) {
             $wpdb->update(self::table(), [$event => 1], ['id' => (int) $row['id']], ['%d'], ['%d']);
         }
@@ -205,13 +263,19 @@ final class Tracking
     public static function withdrawn($email): void
     {
         global $wpdb;
+        // Recipients are stored with the technical form of a domain with umlauts.
+        $email = Blocked::ascii($email);
         if (is_string($email) && is_email($email)) {
-            $wpdb->delete(self::table(), ['recipient' => strtolower($email)], ['%s']);
+            $delete = static fn() => $wpdb->delete(self::table(), ['recipient' => strtolower($email)], ['%s']);
+            // Nobody asks again, so a refusal of the database gets a second try and is noted.
+            if ($delete() === false && $delete() === false) {
+                update_option(Log::STORAGE_ERROR, time(), false);
+            }
         }
     }
 
     /**
-     * Deletes everything past the retention period.
+     * Deletes everything past the storage time.
      */
     public static function purge(): void
     {

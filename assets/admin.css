@@ -3,53 +3,75 @@
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
  */
 
+/* Colours and measures */
+
 .s-edv-mail {
     --sem-navy: #0b1f3a;
     --sem-navy-deep: #06142a;
+    --sem-navy-hover: #1b3252;
+    --sem-navy-light: #274468;
+    --sem-on-navy: #fff;
+    --sem-on-navy-muted: #a9b9cc;
     --sem-teal: #14b8a6;
     --sem-teal-ink: #0b7468;
+    --sem-teal-light: #5fe0d0;
     --sem-tint: #dff7f3;
-    --sem-ink: #0b1f3a;
+    --sem-ink: var(--sem-navy);
     --sem-ink-2: #27364d;
     --sem-muted: #5d6b80;
     --sem-line: #dde3ea;
+    --sem-field: #7d8b9d;
     --sem-bg: #f2f5f8;
     --sem-surface: #fff;
+    --sem-soft: #e6ebf1;
+    --sem-soft-hover: #d6dee7;
+    --sem-letter-second: #8fa3ba;
+    --sem-letter-third: #3b5474;
     --sem-bad: #b3261e;
     --sem-bad-tint: #fbe9e7;
+    --sem-warn: #7a4d00;
+    --sem-warn-tint: #fdf0d5;
+    --sem-lift: 0 1px 3px rgba(11, 31, 58, .14);
+    --sem-float: 0 8px 24px rgba(11, 31, 58, .14);
+    --sem-stage: 0 1px 2px rgba(11, 31, 58, .08), 0 14px 40px rgba(11, 31, 58, .07);
+    --sem-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sem-card-y: 24px;
+    --sem-card-x: 28px;
     max-width: 1100px;
     color: var(--sem-ink-2);
+    font-variant-numeric: tabular-nums;
 }
 
-/* Header */
+.s-edv-mail [hidden] {
+    display: none;
+}
+
+/* Header with state, view and tabs */
 
 .s-edv-mail-header {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin: 12px 0 18px;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0 22px;
 }
 
 .s-edv-mail-logo {
     flex: none;
 }
 
-.s-edv-mail-title {
+.s-edv-mail-header h1 {
     flex: 1;
-}
-
-.s-edv-mail-title h1 {
     padding: 0;
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.3;
     color: var(--sem-ink);
 }
 
-.s-edv-mail-title p {
-    margin: 2px 0 0;
-    color: var(--sem-muted);
+/* The screen in the network dashboard only has a plain heading. */
+.s-edv-mail > h1 {
+    padding-bottom: 14px;
 }
 
 .s-edv-mail-pill,
@@ -71,57 +93,129 @@
 
 .s-edv-mail-pill.is-off,
 .s-edv-mail-badge.is-off {
-    background: var(--sem-bg);
+    background: var(--sem-soft);
     color: var(--sem-muted);
 }
 
+.s-edv-mail-pill.is-bad,
 .s-edv-mail-badge.is-bad {
     background: var(--sem-bad-tint);
     color: var(--sem-bad);
 }
 
-/* Port and encryption are chosen as a pair, the single fields are only for another port */
-
-.s-edv-mail .has-pair .s-edv-mail-other-port {
-    display: none;
+.s-edv-mail-pill.is-warn,
+.s-edv-mail-badge.is-warn {
+    background: var(--sem-warn-tint);
+    color: var(--sem-warn);
 }
 
-/* Navigation */
+.s-edv-mail-views {
+    scroll-margin-top: 240px;
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--sem-soft);
+}
+
+.s-edv-mail-views button {
+    padding: 5px 15px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--sem-muted);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.s-edv-mail-views button[aria-pressed="true"] {
+    background: var(--sem-surface);
+    box-shadow: var(--sem-lift);
+    color: var(--sem-ink);
+    font-weight: 600;
+}
+
+.s-edv-mail-views button:focus-visible {
+    outline: 2px solid var(--sem-teal-ink);
+    outline-offset: 1px;
+}
 
 .s-edv-mail .s-edv-mail-tabs {
-    margin-bottom: 18px;
-    padding-top: 0;
-    border-bottom: 1px solid var(--sem-line);
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 6px 0 0;
+    padding: 0;
+    border: 0;
 }
 
 .s-edv-mail .s-edv-mail-tabs .nav-tab {
-    margin: 0 4px -1px 0;
-    padding: 8px 14px;
+    float: none;
+    margin: 0;
+    padding: 7px 14px;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-radius: 999px;
     background: none;
+    font-size: 14px;
     font-weight: 500;
+    line-height: 1.45;
     color: var(--sem-muted);
 }
 
-.s-edv-mail .s-edv-mail-tabs .nav-tab:hover,
-.s-edv-mail .s-edv-mail-tabs .nav-tab:focus {
+.s-edv-mail .s-edv-mail-tabs .nav-tab:hover {
+    background: var(--sem-soft);
     color: var(--sem-ink);
 }
 
-.s-edv-mail .s-edv-mail-tabs .nav-tab-active {
-    border-bottom-color: var(--sem-teal);
-    color: var(--sem-navy);
+.s-edv-mail .s-edv-mail-tabs .nav-tab:focus-visible {
+    outline: 2px solid var(--sem-teal-ink);
+    box-shadow: none;
+}
+
+.s-edv-mail .s-edv-mail-tabs .nav-tab-active,
+.s-edv-mail .s-edv-mail-tabs .nav-tab-active:hover {
+    background: var(--sem-surface);
+    box-shadow: var(--sem-lift);
+    color: var(--sem-ink);
+}
+
+/* A high contrast mode drops the background that marks the current tab and view, and shows this outline instead. */
+.s-edv-mail-tabs .nav-tab-active,
+.s-edv-mail-views button[aria-pressed="true"]:not(:focus-visible) {
+    outline: 1px solid transparent;
 }
 
 /* Cards */
 
 .s-edv-mail-card {
     margin: 0 0 18px;
-    padding: 20px 24px;
-    border: 1px solid var(--sem-line);
-    border-radius: 8px;
+    padding: var(--sem-card-y) var(--sem-card-x);
+    scroll-margin-top: 16px;
+    border-radius: 18px;
     background: var(--sem-surface);
+}
+
+.s-edv-mail-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+}
+
+.s-edv-mail-card > h2,
+.s-edv-mail-card > .s-edv-mail-head h2,
+.s-edv-mail-card > summary {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail .s-edv-mail-head h2 {
+    margin: 0;
 }
 
 .s-edv-mail-step {
@@ -130,38 +224,348 @@
     justify-content: center;
     width: 26px;
     height: 26px;
-    margin-right: 10px;
+    margin-right: 6px;
     border-radius: 50%;
     background: var(--sem-navy);
-    color: #fff;
+    color: var(--sem-on-navy);
     font-size: 14px;
     font-weight: 600;
     vertical-align: 1px;
 }
 
+.s-edv-mail-intro {
+    max-width: 640px;
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-note {
+    margin: 0;
+    max-width: 640px;
+    color: var(--sem-ink-2);
+}
+
 .s-edv-mail-next {
     margin: 0 0 12px;
     padding: 10px 14px;
-    border-left: 4px solid #22d3bd;
+    border-radius: 12px;
     background: var(--sem-tint);
     color: var(--sem-ink);
 }
 
-.s-edv-mail-card > h2,
-.s-edv-mail-card > summary {
-    margin: 0 0 6px;
-    font-size: 15px;
+.s-edv-mail-next.is-warn {
+    background: var(--sem-warn-tint);
+    color: var(--sem-warn);
+}
+
+.s-edv-mail-muted {
+    color: var(--sem-muted);
+    font-size: 12px;
+}
+
+/* Stands above a group of cards. */
+.s-edv-mail .s-edv-mail-group {
+    margin: 34px 0 12px;
+    font-size: 17px;
     font-weight: 600;
     color: var(--sem-ink);
 }
 
-.s-edv-mail-card > summary {
-    margin: 0;
+/* Folded cards and lines. The head shows the state, so they only have to be opened for a change. */
+
+.s-edv-mail-card > summary,
+.s-edv-mail-row > summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    list-style: none;
     cursor: pointer;
 }
 
+.s-edv-mail-card > summary::-webkit-details-marker,
+.s-edv-mail-row > summary::-webkit-details-marker {
+    display: none;
+}
+
+.s-edv-mail-card > summary::before,
+.s-edv-mail-row > summary::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: solid var(--sem-teal-ink);
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+}
+
+.s-edv-mail-card[open] > summary::before,
+.s-edv-mail-row[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+/* The whole head can be clicked, up to the edge of the card. */
+.s-edv-mail-card > summary {
+    margin: calc(-1 * var(--sem-card-y)) calc(-1 * var(--sem-card-x));
+    padding: 19px var(--sem-card-x);
+    border-radius: 18px;
+}
+
 .s-edv-mail-card[open] > summary {
-    margin-bottom: 6px;
+    margin-bottom: 0;
+    padding-bottom: 8px;
+}
+
+.s-edv-mail-card > summary h2 {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+}
+
+.s-edv-mail-card > summary:hover::before,
+.s-edv-mail-row > summary:hover::before {
+    border-color: var(--sem-navy);
+}
+
+.s-edv-mail-card > summary:focus-visible,
+.s-edv-mail-row > summary:focus-visible {
+    outline: 2px solid var(--sem-teal-ink);
+    outline-offset: -2px;
+}
+
+/* A card the simple view leaves out appears when a link leads to it. */
+.s-edv-mail [hidden]:has(> :target) {
+    display: block;
+}
+
+/* Without the script a closed card shows the field that keeps the browser from saving, also while it is being corrected. */
+.no-js .s-edv-mail details:has(:user-invalid, input:focus, select:focus)::details-content {
+    content-visibility: visible;
+}
+
+.s-edv-mail-row {
+    scroll-margin-top: 16px;
+    border-top: 1px solid var(--sem-line);
+}
+
+.form-table + .s-edv-mail-row {
+    margin-top: 12px;
+}
+
+.s-edv-mail-row > summary {
+    flex-wrap: wrap;
+    padding: 12px 4px;
+    font-weight: 600;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-row[open] {
+    padding-bottom: 16px;
+}
+
+.s-edv-mail-state {
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-state.is-bad {
+    font-weight: 600;
+    color: var(--sem-bad);
+}
+
+/* Links and buttons */
+
+.s-edv-mail a {
+    color: var(--sem-teal-ink);
+}
+
+.s-edv-mail a:hover {
+    color: var(--sem-navy);
+}
+
+.s-edv-mail a:not(.button):focus-visible {
+    outline: 2px solid var(--sem-teal-ink);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.s-edv-mail .button {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    font-weight: 600;
+    line-height: 42px;
+}
+
+.s-edv-mail .button-primary {
+    background: var(--sem-navy);
+    color: var(--sem-on-navy);
+}
+
+.s-edv-mail .button-primary:hover,
+.s-edv-mail .button-primary:focus {
+    background: var(--sem-navy-hover);
+    color: var(--sem-on-navy);
+}
+
+.s-edv-mail .button:not(.button-primary) {
+    background: var(--sem-soft);
+    color: var(--sem-navy);
+}
+
+.s-edv-mail .button:not(.button-primary):hover,
+.s-edv-mail .button:not(.button-primary):focus {
+    background: var(--sem-soft-hover);
+    color: var(--sem-navy-deep);
+}
+
+.s-edv-mail .button:focus {
+    box-shadow: 0 0 0 2px var(--sem-surface), 0 0 0 4px var(--sem-teal-ink);
+}
+
+.s-edv-mail .button.s-edv-mail-delete,
+.s-edv-mail .button.s-edv-mail-delete:hover,
+.s-edv-mail .button.s-edv-mail-delete:focus {
+    color: var(--sem-bad);
+}
+
+/* A button in the same line as its field */
+.s-edv-mail-card input.regular-text + .button {
+    margin-left: 6px;
+}
+
+/* A low button inside a list */
+.s-edv-mail .s-edv-mail-open {
+    min-height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+    line-height: 32px;
+    white-space: nowrap;
+}
+
+/* WordPress gives this text inside a button its full height. Broken into words it would lengthen the page. */
+.s-edv-mail-open .screen-reader-text {
+    white-space: nowrap;
+}
+
+.s-edv-mail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.s-edv-mail-actions form {
+    margin: 0;
+}
+
+/* While a form is being sent */
+.s-edv-mail form[aria-busy="true"] :is(.button, .s-edv-mail-providers button) {
+    cursor: progress;
+}
+
+.s-edv-mail form[aria-busy="true"] .button:not(.is-busy) {
+    opacity: .6;
+}
+
+.s-edv-mail-busy {
+    display: block;
+    margin-top: 10px;
+    color: var(--sem-muted);
+}
+
+/* Fields */
+
+.s-edv-mail input:not([type="checkbox"], [type="radio"], [type="file"], [type="submit"]),
+.s-edv-mail select {
+    min-height: 42px;
+    margin-inline: 0;
+    border-color: var(--sem-field);
+    border-radius: 12px;
+    background-color: var(--sem-bg);
+    color: var(--sem-ink);
+}
+
+.s-edv-mail input:not([type="checkbox"], [type="radio"], [type="file"], [type="submit"]) {
+    padding: 6px 14px;
+}
+
+.s-edv-mail ::placeholder {
+    color: var(--sem-muted);
+    opacity: 1;
+}
+
+.s-edv-mail select {
+    padding-left: 14px;
+}
+
+.s-edv-mail input:not([type="checkbox"], [type="radio"], [type="file"], [type="submit"]):focus,
+.s-edv-mail select:focus {
+    border-color: var(--sem-teal-ink);
+    background-color: var(--sem-surface);
+    box-shadow: 0 0 0 1px var(--sem-teal-ink);
+}
+
+/* A field whose entry the browser does not accept, once it was used */
+.s-edv-mail input:not([type="checkbox"], [type="radio"], [type="file"], [type="submit"]):user-invalid {
+    border-color: var(--sem-bad);
+    box-shadow: 0 0 0 1px var(--sem-bad);
+}
+
+/* It stays red while it is being corrected, so the focus shows around it. */
+.s-edv-mail input:user-invalid:focus {
+    outline: 2px solid var(--sem-teal-ink);
+    outline-offset: 2px;
+}
+
+.s-edv-mail input:is([type="checkbox"], [type="radio"]) {
+    border-color: var(--sem-field);
+}
+
+/* WordPress 7 fills a chosen box, older versions only colour the tick. High contrast mode would hide the white tick. */
+.s-edv-mail input:is([type="checkbox"], [type="radio"]):checked {
+    border-color: var(--sem-teal-ink);
+    background: var(--sem-teal-ink);
+    forced-color-adjust: none;
+}
+
+.s-edv-mail input[type="checkbox"]:checked::before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='m14.83 4.89 1.34.94-5.81 8.38H9.02L5.78 9.67l1.34-1.25 2.57 2.4z'/%3E%3C/svg%3E");
+}
+
+.s-edv-mail input[type="radio"]:checked::before {
+    background-color: var(--sem-surface);
+}
+
+.s-edv-mail input:is([type="checkbox"], [type="radio"]):focus {
+    border-color: var(--sem-teal-ink);
+    box-shadow: 0 0 0 2px var(--sem-surface), 0 0 0 4px var(--sem-teal-ink);
+}
+
+.s-edv-mail input[type="file"]::file-selector-button {
+    min-height: 40px;
+    margin-right: 12px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--sem-soft);
+    color: var(--sem-navy);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* A port has up to five digits. */
+.s-edv-mail input[type="number"].small-text {
+    width: 90px;
 }
 
 .s-edv-mail-label {
@@ -170,11 +574,60 @@
     font-weight: 500;
 }
 
-.s-edv-mail-intro {
-    max-width: 760px;
-    margin: 0 0 8px;
-    color: var(--sem-muted);
+.s-edv-mail .description {
+    margin-top: 8px;
 }
+
+/* A password with its button to show it */
+.s-edv-mail-secret {
+    display: flex;
+    gap: 10px;
+}
+
+.s-edv-mail-secret input {
+    flex: 0 1 25em;
+    min-width: 0;
+}
+
+.s-edv-mail-ask .s-edv-mail-secret input,
+.s-edv-mail-way .s-edv-mail-secret input {
+    flex: 1;
+}
+
+.s-edv-mail .s-edv-mail-reveal {
+    flex: none;
+    margin: 0;
+}
+
+.s-edv-mail-secret + .s-edv-mail-badge {
+    margin-top: 10px;
+}
+
+/* A long text wraps next to its field. In a list a badge stays on one line. */
+.s-edv-mail .form-table .s-edv-mail-badge {
+    border-radius: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail-inline {
+    margin-left: 10px;
+}
+
+/* A text to copy */
+.s-edv-mail-code {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid var(--sem-line);
+    border-radius: 9px;
+    background: var(--sem-bg);
+    font-family: var(--sem-mono);
+    font-size: 12px;
+    word-break: break-all;
+    user-select: all;
+}
+
+/* Forms */
 
 .s-edv-mail-card .form-table th {
     width: 210px;
@@ -187,221 +640,53 @@
     padding: 10px 0;
 }
 
+.s-edv-mail .form-table td > .description {
+    max-width: 640px;
+    color: var(--sem-muted);
+}
+
+/* The second line of a long text begins below the first one and not below the box. */
+.s-edv-mail .form-table td > label:has(> [type="checkbox"]):not(.s-edv-mail-inline) {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-top: 4px;
+}
+
+.s-edv-mail .form-table td > label:not(.s-edv-mail-inline) > [type="checkbox"] {
+    flex: none;
+    margin: 1px 0 0;
+}
+
 .s-edv-mail-card .submit {
     margin: 8px 0 0;
     padding: 0;
 }
 
-.s-edv-mail-card input.small-text {
-    width: 96px;
-}
-
-.s-edv-mail-note {
-    margin: 0;
-    max-width: 640px;
-    color: var(--sem-ink-2);
-}
-
-/* Explanation of a failure: steps of the attempt, what to do, technical answer */
-.s-edv-mail .notice.s-edv-mail-help {
-    padding-bottom: 12px;
-}
-
-.s-edv-mail-help-title {
-    font-size: 15px;
-}
-
-.s-edv-mail-help-lead {
-    margin-bottom: 4px;
-    font-weight: 600;
-}
-
-.s-edv-mail-steps {
-    margin: 0 0 12px 20px;
-    max-width: 720px;
-}
-
-.s-edv-mail-steps li {
-    margin-bottom: 4px;
-}
-
-.s-edv-mail-trail {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 10px 0 14px;
+/* The button for all cards of a form stands below the last one. */
+.s-edv-mail > form > .submit {
+    margin: 0 0 18px;
     padding: 0;
-    list-style: none;
 }
 
-.s-edv-mail-trail li {
-    margin: 0;
-    padding: 4px 10px 4px 8px;
-    border: 1px solid var(--sem-line);
-    border-radius: 4px;
-    background: var(--sem-surface);
-    color: var(--sem-muted);
-    font-size: 12px;
-    font-weight: 600;
+.s-edv-mail-card form + form {
+    margin-top: 18px;
 }
 
-.s-edv-mail-trail li::before {
-    content: "\2013";
-    display: inline-block;
-    width: 16px;
+.s-edv-mail-actions form + form {
+    margin-top: 0;
 }
 
-.s-edv-mail-trail li.is-done {
-    border-color: var(--sem-teal);
-    background: var(--sem-tint);
-    color: var(--sem-navy);
+/* A usual pair of port and encryption is one choice, the single fields are only for another port. */
+.s-edv-mail .has-pair .s-edv-mail-other-port {
+    display: none;
 }
 
-.s-edv-mail-trail li.is-done::before {
-    content: "\2713";
-}
-
-.s-edv-mail-trail li.is-failed {
-    border-color: var(--sem-bad);
-    background: var(--sem-bad-tint);
-    color: var(--sem-bad);
-}
-
-.s-edv-mail-trail li.is-failed::before {
-    content: "\2715";
-}
-
-.s-edv-mail-others {
-    margin: 0 0 14px;
-    color: var(--sem-muted);
-}
-
-.s-edv-mail-service {
-    padding: 10px 0;
-    border-top: 1px solid var(--sem-line);
-}
-
-.s-edv-mail-service summary {
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.s-edv-mail-technical summary {
-    cursor: pointer;
-    color: var(--sem-muted);
-}
-
-.s-edv-mail-technical .s-edv-mail-source {
-    margin-top: 8px;
-}
-
-.s-edv-mail-inline {
-    margin-left: 10px;
-}
-
-.s-edv-mail-code {
-    display: inline-block;
-    padding: 6px 10px;
-    border: 1px solid var(--sem-line);
-    border-radius: 4px;
-    background: var(--sem-bg);
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    word-break: break-all;
-    user-select: all;
-}
-
-/* Buttons and links */
-
-.s-edv-mail .button-primary {
-    border-color: var(--sem-navy);
-    background: var(--sem-navy);
-    color: #fff;
-}
-
-.s-edv-mail .button-primary:hover,
-.s-edv-mail .button-primary:focus {
-    border-color: var(--sem-navy-deep);
-    background: var(--sem-navy-deep);
-    color: #fff;
-}
-
-.s-edv-mail .button-primary:focus {
-    box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--sem-teal);
-}
-
-.s-edv-mail .button:not(.button-primary) {
-    border-color: var(--sem-navy);
-    background: var(--sem-surface);
-    color: var(--sem-navy);
-}
-
-.s-edv-mail .button:not(.button-primary):hover,
-.s-edv-mail .button:not(.button-primary):focus {
-    border-color: var(--sem-navy-deep);
-    background: var(--sem-bg);
-    color: var(--sem-navy-deep);
-}
-
-.s-edv-mail .button:not(.button-primary):focus {
-    box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--sem-teal);
-}
-
-.s-edv-mail a {
-    color: var(--sem-teal-ink);
-}
-
-.s-edv-mail a:hover {
-    color: var(--sem-navy);
-}
-
-.s-edv-mail .subsubsub a.current {
-    color: var(--sem-ink);
-    font-weight: 600;
-}
-
-/* Connections and rules */
-
-.s-edv-mail-connection {
-    margin: 14px 0 0;
-    padding: 6px 18px 12px;
-    border: 1px solid var(--sem-line);
-    border-radius: 6px;
-}
-
-.s-edv-mail-connection legend {
-    padding: 0 6px;
-    font-weight: 600;
-    color: var(--sem-ink);
-}
-
-.s-edv-mail-rules select,
-.s-edv-mail-rules input {
-    width: 100%;
-    max-width: none;
-}
-
-/* The name of the main connection has to fit in every language. */
-.s-edv-mail-rules th:last-child {
-    width: 230px;
-}
-
-.s-edv-mail-rules td {
-    vertical-align: top;
-}
-
-.s-edv-mail-rules .s-edv-mail-rule-hint {
-    margin: 4px 0 0;
-}
-
-.s-edv-mail-rule-problem {
-    margin: 4px 0 0;
-    color: var(--sem-bad);
-    font-weight: 600;
-}
+/* Lists and tables */
 
 .s-edv-mail .widefat {
-    border: 1px solid var(--sem-line);
+    border: 0;
+    border-radius: 18px;
     box-shadow: none;
 }
 
@@ -412,7 +697,10 @@
     color: var(--sem-ink);
 }
 
-/* Email log */
+.s-edv-mail :is(.s-edv-mail-sites, .s-edv-mail-channels) td {
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
 
 .s-edv-mail-toolbar {
     display: flex;
@@ -428,202 +716,52 @@
     margin: 0;
 }
 
-.s-edv-mail-log + .s-edv-mail-toolbar {
-    margin: 12px 0 0;
-}
-
-.s-edv-mail-search,
-.s-edv-mail-pages,
-.s-edv-mail-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-}
-
-.s-edv-mail .s-edv-mail-numbers-note {
-    margin-bottom: 18px;
-}
-
-.s-edv-mail-search input[type="search"] {
-    width: 240px;
-    max-width: 100%;
-}
-
-.s-edv-mail-pages {
-    color: var(--sem-muted);
-}
-
-.s-edv-mail-meta {
-    border-collapse: collapse;
-}
-
-.s-edv-mail-meta th {
-    width: 190px;
-    padding: 5px 10px 5px 0;
-    font-weight: 500;
-    text-align: left;
-    vertical-align: top;
-    color: var(--sem-muted);
-}
-
-.s-edv-mail-meta td {
-    padding: 5px 0;
+.s-edv-mail .subsubsub a.current {
     color: var(--sem-ink);
-    word-break: break-word;
-}
-
-.s-edv-mail-preview {
-    width: 100%;
-    height: 480px;
-    border: 1px solid var(--sem-line);
-    border-radius: 6px;
-    background: #fff;
-}
-
-.s-edv-mail-source {
-    max-height: 480px;
-    margin: 10px 0 0;
-    padding: 14px;
-    overflow: auto;
-    border: 1px solid var(--sem-line);
-    border-radius: 6px;
-    background: var(--sem-bg);
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.s-edv-mail-actions {
-    margin: 0 0 12px;
-}
-
-.s-edv-mail-actions form {
-    margin: 0;
-}
-
-/* Reports */
-
-.s-edv-mail-periods {
-    display: flex;
-    gap: 6px;
-    margin: 0 0 14px;
-}
-
-.s-edv-mail-tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    margin: 0 0 18px;
-}
-
-.s-edv-mail-card .s-edv-mail-tiles {
-    margin: 12px 0 0;
-}
-
-.s-edv-mail-tile {
-    padding: 16px 18px;
-    border: 1px solid var(--sem-line);
-    border-radius: 8px;
-    background: var(--sem-surface);
-}
-
-.s-edv-mail-tile strong {
-    display: block;
-    font-size: 26px;
     font-weight: 600;
-    line-height: 1.2;
-    color: var(--sem-ink);
 }
 
-.s-edv-mail-tile span {
-    color: var(--sem-muted);
-}
+/* Help panels next to headings and fields */
 
-.s-edv-mail-tile.is-bad strong {
-    color: var(--sem-bad);
-}
-
-.s-edv-mail-chart {
-    display: block;
-    width: 100%;
-    height: 220px;
-    margin-top: 12px;
-}
-
-.s-edv-mail-axis {
-    stroke: var(--sem-line);
-    stroke-width: 1;
-}
-
-.s-edv-mail-bar {
-    fill: var(--sem-navy);
-}
-
-.s-edv-mail-bar.is-bad {
-    fill: var(--sem-bad);
-}
-
-.s-edv-mail-chart-range {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--sem-muted);
-}
-
-/* Footer */
-
-.s-edv-mail-footer {
-    margin: 6px 0 0;
-    font-size: 12px;
-    color: var(--sem-muted);
-}
-
-.s-edv-mail-muted {
-    color: var(--sem-muted);
-    font-size: 12px;
-}
-
-.s-edv-mail-card .notice.inline {
-    margin: 0 0 12px;
-}
-
-/* Help panels next to cards and fields */
 .s-edv-mail-help-wrap {
     position: relative;
     display: inline-block;
-    margin-left: 8px;
+    margin-left: 6px;
     vertical-align: middle;
     font-size: 13px;
     font-weight: 400;
     line-height: 1.5;
 }
 
+.s-edv-mail-head .s-edv-mail-help-wrap {
+    flex: none;
+    margin-left: 0;
+}
+
 .s-edv-mail-info {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 1px solid var(--sem-teal-ink);
     border-radius: 50%;
     background: var(--sem-surface);
     color: var(--sem-teal-ink);
-    font: italic 700 12px/1 Georgia, serif;
+    font: italic 700 13px/1 Georgia, serif;
     cursor: pointer;
 }
 
 .s-edv-mail-info:hover,
 .s-edv-mail-info[aria-expanded="true"] {
     background: var(--sem-teal-ink);
-    color: #fff;
+    color: var(--sem-surface);
 }
 
 .s-edv-mail-info:focus-visible,
 .s-edv-mail-popover-close:focus-visible {
-    outline: 2px solid var(--sem-teal);
+    outline: 2px solid var(--sem-teal-ink);
     outline-offset: 2px;
 }
 
@@ -637,17 +775,12 @@
     max-width: calc(100vw - 48px);
     padding: 14px 16px 16px;
     border: 1px solid var(--sem-line);
-    border-top: 3px solid var(--sem-teal);
-    border-radius: 8px;
+    border-radius: 16px;
     background: var(--sem-surface);
-    box-shadow: 0 8px 24px rgba(11, 31, 58, .14);
+    box-shadow: var(--sem-float);
     color: var(--sem-ink-2);
     text-align: left;
     white-space: normal;
-}
-
-.s-edv-mail [hidden] {
-    display: none;
 }
 
 .s-edv-mail-popover.is-left {
@@ -721,24 +854,1689 @@
     gap: 8px;
     margin-top: 10px;
     padding: 6px 0;
-    color: var(--sem-teal-ink);
     font-weight: 600;
-}
-
-.s-edv-mail-popover-video:hover {
-    color: var(--sem-navy);
 }
 
 .s-edv-mail-popover-video:focus-visible {
     border-radius: 4px;
-    outline: 2px solid var(--sem-teal);
-    outline-offset: 2px;
-    box-shadow: none;
 }
 
 .s-edv-mail-popover-video svg {
     flex: none;
 }
+
+/* Notices and explanations of a failure */
+
+/* The border only shows in a high contrast mode, which drops the background. */
+.s-edv-mail .notice {
+    padding: 6px 18px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: var(--sem-soft);
+    box-shadow: none;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail .notice.is-dismissible {
+    padding-right: 42px;
+}
+
+.s-edv-mail .notice-success {
+    background: var(--sem-tint);
+}
+
+.s-edv-mail .notice-warning {
+    background: var(--sem-warn-tint);
+}
+
+.s-edv-mail .notice-error {
+    background: var(--sem-bad-tint);
+}
+
+/* The script moves the focus here for screen readers. Nothing can be done with these texts, so they need no mark. */
+.s-edv-mail-flash:focus,
+.s-edv-mail-ask h2:focus {
+    outline: none;
+}
+
+.s-edv-mail-card .notice.inline {
+    margin: 0 0 12px;
+}
+
+.s-edv-mail .notice.s-edv-mail-help {
+    padding-bottom: 12px;
+}
+
+.s-edv-mail-help-title {
+    font-size: 15px;
+}
+
+.s-edv-mail-help-lead {
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.s-edv-mail-steps {
+    margin: 0 0 12px 20px;
+    max-width: 720px;
+}
+
+.s-edv-mail-steps li {
+    margin-bottom: 4px;
+}
+
+.s-edv-mail-trail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.s-edv-mail-trail li {
+    margin: 0;
+    padding: 4px 10px 4px 8px;
+    border: 1px solid var(--sem-line);
+    border-radius: 4px;
+    background: var(--sem-surface);
+    color: var(--sem-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.s-edv-mail-trail li::before {
+    content: "\2013";
+    display: inline-block;
+    width: 16px;
+}
+
+.s-edv-mail-trail li.is-done {
+    border-color: var(--sem-teal);
+    background: var(--sem-tint);
+    color: var(--sem-navy);
+}
+
+.s-edv-mail-trail li.is-done::before {
+    content: "\2713";
+}
+
+.s-edv-mail-trail li.is-failed {
+    border-color: var(--sem-bad);
+    background: var(--sem-bad-tint);
+    color: var(--sem-bad);
+}
+
+.s-edv-mail-trail li.is-failed::before {
+    content: "\2715";
+}
+
+.s-edv-mail-trail li.is-off {
+    border-style: dashed;
+}
+
+.s-edv-mail-technical summary {
+    cursor: pointer;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-source {
+    max-height: 480px;
+    margin: 10px 0 0;
+    padding: 14px;
+    overflow: auto;
+    border: 1px solid var(--sem-line);
+    border-radius: 12px;
+    background: var(--sem-bg);
+    font-family: var(--sem-mono);
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Setup, simple view: one question on the left, the email on the right */
+
+.s-edv-mail-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    margin-bottom: 18px;
+    border-radius: 22px;
+    background: var(--sem-surface);
+    box-shadow: var(--sem-stage);
+}
+
+.s-edv-mail-ask {
+    padding: 38px 42px 42px;
+}
+
+.s-edv-mail-side {
+    padding: 38px 34px;
+    border-radius: 0 22px 22px 0;
+    background: var(--sem-navy);
+}
+
+/* The email stays in view while the questions scroll. */
+.s-edv-mail-side-in {
+    position: sticky;
+    top: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.s-edv-mail-side p:not(.s-edv-mail-subject) {
+    margin: 0;
+    color: var(--sem-on-navy-muted);
+    text-align: center;
+}
+
+.s-edv-mail-count {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+}
+
+.s-edv-mail-progress span {
+    flex: 1;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--sem-soft);
+}
+
+.s-edv-mail-progress .is-done::before {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--sem-teal);
+}
+
+.s-edv-mail-ask h2,
+.s-edv-mail-hero h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-ask .s-edv-mail-head {
+    margin-bottom: 8px;
+}
+
+.s-edv-mail-ask .s-edv-mail-intro {
+    margin-bottom: 22px;
+    font-size: 15px;
+}
+
+.s-edv-mail-ask .notice.inline {
+    margin: 0 0 18px;
+}
+
+.s-edv-mail-ask .s-edv-mail-steps {
+    margin-bottom: 22px;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+/* Every field stands below its label. */
+.s-edv-mail-ask .form-table,
+.s-edv-mail-ask .form-table tbody,
+.s-edv-mail-ask .form-table tr:not([hidden]),
+.s-edv-mail-ask .form-table th,
+.s-edv-mail-ask .form-table td {
+    display: block;
+    width: auto;
+}
+
+.s-edv-mail-ask .form-table {
+    margin: 0;
+}
+
+.s-edv-mail-ask .form-table th {
+    padding: 0 0 6px;
+    font-weight: 600;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-ask .form-table td {
+    padding: 0 0 18px;
+}
+
+.s-edv-mail-ask .has-pair .s-edv-mail-other-port:not([hidden]) {
+    display: none;
+}
+
+.s-edv-mail-ask .s-edv-mail-label {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-ask input.regular-text,
+.s-edv-mail-ask .form-table select {
+    width: 100%;
+    max-width: none;
+    min-height: 48px;
+    font-size: 16px;
+}
+
+.s-edv-mail-ask .s-edv-mail-badge {
+    margin-top: 10px;
+}
+
+.s-edv-mail #s-edv-mail-address + .button {
+    margin: 12px 0 24px;
+}
+
+.s-edv-mail-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.s-edv-mail-ask :is(input, p) + .s-edv-mail-buttons {
+    margin-top: 18px;
+}
+
+.s-edv-mail-ask p > label:has(> [type="checkbox"]) {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.s-edv-mail .s-edv-mail-ask p > label > [type="checkbox"] {
+    flex: none;
+    margin: 1px 0 0;
+}
+
+.s-edv-mail-ask .s-edv-mail-buttons + form {
+    margin-top: 26px;
+}
+
+/* A form below the first one is an action of its own. */
+.s-edv-mail-ask form + form {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--sem-line);
+}
+
+.s-edv-mail .s-edv-mail-buttons .button {
+    min-height: 46px;
+    padding: 0 24px;
+    font-size: 15px;
+    line-height: 44px;
+}
+
+.s-edv-mail-buttons a:not(.button) {
+    font-weight: 500;
+}
+
+.s-edv-mail-buttons .s-edv-mail-back {
+    padding: 6px 0;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-buttons .s-edv-mail-back:hover {
+    color: var(--sem-ink);
+}
+
+/* Mail providers to choose from. A letter in a tile or circle stands for a provider or a person. */
+
+.s-edv-mail-initial {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--sem-surface);
+    color: var(--sem-teal-ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.s-edv-mail-providers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+.s-edv-mail-providers li {
+    margin: 0;
+}
+
+.s-edv-mail-providers button {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 13px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--sem-bg);
+    color: var(--sem-ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.s-edv-mail-providers button > span {
+    box-shadow: var(--sem-lift);
+}
+
+.s-edv-mail-providers button:hover {
+    background: var(--sem-soft);
+}
+
+.s-edv-mail-providers button[aria-current] {
+    background: var(--sem-tint);
+    box-shadow: inset 0 0 0 2px var(--sem-teal);
+}
+
+.s-edv-mail .s-edv-mail-providers button:focus-visible {
+    outline-color: var(--sem-navy);
+}
+
+.s-edv-mail .s-edv-mail-providers button[aria-current]:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--sem-teal);
+}
+
+/* The tile that was chosen turns a ring in place of the letter. */
+.s-edv-mail-providers .is-busy .s-edv-mail-initial {
+    position: relative;
+    color: transparent;
+}
+
+.s-edv-mail-providers .is-busy .s-edv-mail-initial::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 14px;
+    height: 14px;
+    margin: auto;
+    border: 2.5px solid var(--sem-teal-ink);
+    border-right-color: transparent;
+    border-radius: 50%;
+}
+
+.s-edv-mail-more summary {
+    margin-bottom: 12px;
+    color: var(--sem-teal-ink);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* The line that opens it already names the only field. */
+.s-edv-mail-more .form-table th {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.s-edv-mail-service {
+    padding: 10px 0;
+    border-top: 1px solid var(--sem-line);
+}
+
+.s-edv-mail-service summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* The email as a mailbox shows it, with two more behind it */
+
+.s-edv-mail-stack {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    padding-bottom: 22px;
+}
+
+.s-edv-mail-stack::before,
+.s-edv-mail-stack::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    bottom: 11px;
+    left: 18px;
+    height: 60px;
+    border-radius: 18px;
+    background: var(--sem-letter-second);
+}
+
+.s-edv-mail-stack::after {
+    right: 36px;
+    bottom: 0;
+    left: 36px;
+    z-index: -1;
+    background: var(--sem-letter-third);
+}
+
+.s-edv-mail-preview-card {
+    position: relative;
+    z-index: 1;
+    padding: 22px 22px 0;
+    border-radius: 18px;
+    background: var(--sem-surface);
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-preview-card small {
+    display: block;
+    color: var(--sem-muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail-preview-card [data-empty]:empty::before {
+    content: attr(data-empty);
+}
+
+.s-edv-mail-person {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.s-edv-mail-person > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail-person .s-edv-mail-initial {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--sem-teal);
+    color: var(--sem-navy-deep);
+    font-size: 16px;
+}
+
+.s-edv-mail-person strong {
+    font-size: 15px;
+}
+
+.s-edv-mail .s-edv-mail-subject {
+    margin: 16px 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail-lines {
+    display: grid;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.s-edv-mail-lines span {
+    width: 92%;
+    height: 8px;
+    border-radius: 8px;
+    background: var(--sem-soft);
+}
+
+.s-edv-mail-lines span + span {
+    width: 74%;
+}
+
+.s-edv-mail-result {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin: 20px -22px 0;
+    padding: 13px 22px;
+    border-top: 1px solid var(--sem-soft);
+    border-radius: 0 0 18px 18px;
+    color: var(--sem-muted);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* While the test email is on its way the last line says so. */
+.s-edv-mail-result .s-edv-mail-sending {
+    display: none;
+}
+
+.s-edv-mail-guide:has(form[aria-busy="true"] #s-edv-mail-test-to) .s-edv-mail-result > :not(.s-edv-mail-sending) {
+    display: none;
+}
+
+.s-edv-mail-guide:has(form[aria-busy="true"] #s-edv-mail-test-to) .s-edv-mail-sending {
+    display: block;
+}
+
+.s-edv-mail-guide:has(form[aria-busy="true"] #s-edv-mail-test-to) .s-edv-mail-result {
+    position: relative;
+    overflow: hidden;
+    border-color: var(--sem-soft);
+    background: none;
+    color: var(--sem-teal-ink);
+}
+
+.s-edv-mail-result.is-good {
+    border-color: var(--sem-tint);
+    background: var(--sem-tint);
+    color: var(--sem-teal-ink);
+}
+
+.s-edv-mail-result.is-good span::before {
+    content: "\2713\00a0\00a0";
+}
+
+.s-edv-mail-result.is-warn {
+    border-color: var(--sem-warn-tint);
+    background: var(--sem-warn-tint);
+    color: var(--sem-warn);
+}
+
+.s-edv-mail-result.is-bad {
+    border-color: var(--sem-bad-tint);
+    background: var(--sem-bad-tint);
+    color: var(--sem-bad);
+}
+
+/* Overview: state with the latest email, numbers, summary and latest emails */
+
+.s-edv-mail-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: 44px;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 38px 42px;
+    border-radius: 22px;
+    background: var(--sem-navy);
+}
+
+.s-edv-mail-hero h2 {
+    color: var(--sem-on-navy);
+}
+
+.s-edv-mail-hero > div > p {
+    margin: 0 0 22px;
+    color: var(--sem-on-navy-muted);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail .s-edv-mail-hero a:focus-visible,
+.s-edv-mail .s-edv-mail-hero .button:focus-visible {
+    outline: 2px solid var(--sem-teal-light);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.s-edv-mail .s-edv-mail-hero .button-primary {
+    background: var(--sem-teal);
+    color: var(--sem-navy-deep);
+}
+
+.s-edv-mail .s-edv-mail-hero .button-primary:hover,
+.s-edv-mail .s-edv-mail-hero .button-primary:focus {
+    background: var(--sem-teal-light);
+}
+
+.s-edv-mail .s-edv-mail-hero .button:not(.button-primary) {
+    background: var(--sem-navy-hover);
+    color: var(--sem-on-navy);
+}
+
+.s-edv-mail .s-edv-mail-hero .button:not(.button-primary):hover,
+.s-edv-mail .s-edv-mail-hero .button:not(.button-primary):focus {
+    background: var(--sem-navy-light);
+}
+
+.s-edv-mail-others {
+    margin: 0 0 14px;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0 0 18px;
+}
+
+.s-edv-mail-card .s-edv-mail-tiles {
+    margin: 12px 0 0;
+}
+
+.s-edv-mail-tile {
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: var(--sem-surface);
+}
+
+.s-edv-mail-card .s-edv-mail-tile {
+    background: var(--sem-bg);
+}
+
+.s-edv-mail-tile strong {
+    display: block;
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-tile span {
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-tile.is-bad strong {
+    color: var(--sem-bad);
+}
+
+a.s-edv-mail-tile {
+    text-decoration: none;
+}
+
+a.s-edv-mail-tile:hover {
+    background: var(--sem-tint);
+}
+
+a.s-edv-mail-tile span {
+    color: var(--sem-teal-ink);
+    text-decoration: underline;
+}
+
+.s-edv-mail-glance {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.s-edv-mail-glance tr + tr {
+    border-top: 1px solid var(--sem-soft);
+}
+
+.s-edv-mail-glance th {
+    width: 210px;
+    padding: 12px 10px 12px 0;
+    font-weight: 500;
+    text-align: left;
+    vertical-align: top;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-glance td {
+    padding: 12px 0;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail-glance td + td {
+    padding-left: 20px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.s-edv-mail-recent ul {
+    margin: 0;
+}
+
+.s-edv-mail-recent li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto auto auto;
+    gap: 14px;
+    align-items: center;
+    margin: 0;
+    padding: 12px 0;
+}
+
+.s-edv-mail-recent li + li {
+    border-top: 1px solid var(--sem-soft);
+}
+
+.s-edv-mail-recent .s-edv-mail-initial {
+    border-radius: 50%;
+    background: var(--sem-tint);
+}
+
+.s-edv-mail-recent .is-bad .s-edv-mail-initial {
+    background: var(--sem-bad-tint);
+    color: var(--sem-bad);
+}
+
+.s-edv-mail-recent a:not(.button) {
+    color: var(--sem-ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail-recent a:not(.button):hover {
+    text-decoration: underline;
+}
+
+.s-edv-mail-recent small {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.s-edv-mail-recent small,
+.s-edv-mail-recent time {
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-recent .s-edv-mail-badge {
+    justify-self: start;
+}
+
+/* Connections and routing rules */
+
+/* The main connection has nothing to unfold. Its name stands level with the others. */
+.s-edv-mail-fixed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 12px 4px 12px 25px;
+    font-weight: 600;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-fixed a {
+    font-weight: 400;
+}
+
+/* A second line of marks starts below the name. */
+.s-edv-mail-marked {
+    flex: 1;
+    line-height: 2;
+}
+
+/* The name of the main connection has to fit in every language. */
+.s-edv-mail-rules th:last-child {
+    width: 230px;
+}
+
+.s-edv-mail-rules td {
+    vertical-align: top;
+}
+
+.s-edv-mail-rules select,
+.s-edv-mail-rules input {
+    width: 100%;
+    max-width: none;
+}
+
+/* A narrow window would cut off the chosen condition. */
+.s-edv-mail-rules .s-edv-mail-rule-type {
+    min-width: 190px;
+}
+
+.s-edv-mail-rules .s-edv-mail-rule-hint {
+    margin: 4px 0 0;
+}
+
+.s-edv-mail .s-edv-mail-rule-problem {
+    margin: 4px 0 0;
+    color: var(--sem-bad);
+    font-weight: 600;
+}
+
+/* The colour schemes of WordPress colour a link button on hover and focus. */
+.s-edv-mail .s-edv-mail-rules .s-edv-mail-rule-up {
+    min-height: 24px;
+    margin-top: 6px;
+    color: var(--sem-teal-ink);
+}
+
+/* The first rule cannot move up. */
+.s-edv-mail-rules tbody tr:first-child .s-edv-mail-rule-up {
+    display: none;
+}
+
+/* Export and import: two ways side by side, each with numbered steps */
+
+.s-edv-mail-ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 20px;
+    margin-top: 18px;
+}
+
+.s-edv-mail-way {
+    padding: 22px 24px;
+    border: 1px solid var(--sem-line);
+    border-radius: 16px;
+}
+
+.s-edv-mail-way h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-way > p,
+.s-edv-mail-way details p {
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-way ol {
+    margin: 20px 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: way;
+}
+
+.s-edv-mail-way li {
+    position: relative;
+    margin: 0 0 20px;
+    padding-left: 40px;
+    counter-increment: way;
+}
+
+.s-edv-mail-way li::before {
+    content: counter(way);
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--sem-tint);
+    color: var(--sem-teal-ink);
+    font-weight: 700;
+    line-height: 26px;
+    text-align: center;
+}
+
+/* Next to a button the number stands at half its height. */
+.s-edv-mail-way li:has(> .button)::before {
+    top: 8px;
+}
+
+.s-edv-mail-way label[for] {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-way summary {
+    color: var(--sem-teal-ink);
+    cursor: pointer;
+}
+
+/* A single way in its card needs no border of its own. */
+details.s-edv-mail-card > .s-edv-mail-way {
+    max-width: 480px;
+    padding: 0;
+    border: 0;
+}
+
+/* Email log */
+
+.s-edv-mail-search,
+.s-edv-mail-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.s-edv-mail-search input[type="search"] {
+    width: 280px;
+    max-width: 100%;
+}
+
+.s-edv-mail-pages {
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-log tbody th,
+.s-edv-mail-log tbody td {
+    vertical-align: middle;
+}
+
+.s-edv-mail .s-edv-mail-log tbody .check-column {
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: middle;
+}
+
+/* WordPress lays a label of this column over the whole cell. */
+.s-edv-mail .s-edv-mail-all {
+    position: static;
+    height: auto;
+    background: none;
+}
+
+.s-edv-mail-log td:nth-child(2) {
+    white-space: nowrap;
+}
+
+/* A list of recipients or a subject can be very long and without a space. */
+.s-edv-mail .s-edv-mail-clamp {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.s-edv-mail .s-edv-mail-clamp,
+.s-edv-mail .s-edv-mail-clamp strong {
+    overflow-wrap: anywhere;
+}
+
+/* Keeps an address in one line next to a long subject or reason. */
+.s-edv-mail-log thead th:nth-child(3),
+.s-edv-mail-upcoming th:nth-child(2),
+#s-edv-mail-blocked th:first-child {
+    width: 30%;
+}
+
+.s-edv-mail-log td:last-child {
+    text-align: right;
+}
+
+.s-edv-mail-log + .s-edv-mail-toolbar {
+    margin: 12px 0 0;
+}
+
+.s-edv-mail-toolbar + p {
+    margin: 12px 0 0;
+}
+
+.s-edv-mail-toolbar.s-edv-mail-list-end {
+    flex-wrap: nowrap;
+    gap: 24px;
+    margin: 20px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--sem-line);
+}
+
+.s-edv-mail-list-end .description {
+    margin: 0;
+}
+
+/* Entry of the email log */
+
+p.s-edv-mail-back ~ .s-edv-mail-card :is(h2, p) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* The label contains the name of a file. */
+p.s-edv-mail-back ~ .s-edv-mail-card .s-edv-mail-open {
+    height: auto;
+    max-width: 100%;
+    padding: 6px 14px;
+    line-height: 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+p.s-edv-mail-back ~ .s-edv-mail-card > :is(form, .description) + .s-edv-mail-actions {
+    margin-top: 12px;
+}
+
+p.s-edv-mail-back ~ .s-edv-mail-card > :is(p, .s-edv-mail-actions):last-child {
+    margin-bottom: 0;
+}
+
+/* Without scripts nothing is left in this card if the email cannot be sent again. */
+.no-js #s-edv-mail-entry-actions:not(:has(form)) {
+    display: none;
+}
+
+.s-edv-mail-meta {
+    border-collapse: collapse;
+}
+
+.s-edv-mail-meta th {
+    width: 190px;
+    padding: 5px 10px 5px 0;
+    font-weight: 500;
+    text-align: left;
+    vertical-align: top;
+    color: var(--sem-muted);
+}
+
+.s-edv-mail-meta td {
+    padding: 5px 0;
+    color: var(--sem-ink);
+    word-break: break-word;
+}
+
+.s-edv-mail-preview {
+    box-sizing: border-box;
+    width: 100%;
+    height: 320px;
+    resize: vertical;
+    border: 1px solid var(--sem-line);
+    border-radius: 12px;
+    background: var(--sem-surface);
+}
+
+/* Reports */
+
+.s-edv-mail-periods {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 14px;
+}
+
+.s-edv-mail .s-edv-mail-numbers-note {
+    margin-bottom: 18px;
+}
+
+.s-edv-mail-chart {
+    display: block;
+    width: 100%;
+    height: 220px;
+    margin-top: 12px;
+}
+
+.s-edv-mail-axis {
+    stroke: var(--sem-line);
+    stroke-width: 1;
+}
+
+.s-edv-mail-bar {
+    fill: var(--sem-navy);
+}
+
+.s-edv-mail-bar.is-bad {
+    fill: var(--sem-bad);
+}
+
+.s-edv-mail-chart-range {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--sem-muted);
+}
+
+/* Motion. It answers a click or shows where something went, and stays off if the device asks for less motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+    /* From version 7.0 on WordPress blends from one page to the next. These parts then move to their new place. */
+    .s-edv-mail-stack {
+        view-transition-name: s-edv-mail-letter;
+    }
+
+    .s-edv-mail-tabs .nav-tab-active {
+        view-transition-name: s-edv-mail-tab;
+    }
+
+    .s-edv-mail-views button[aria-pressed="true"] {
+        view-transition-name: s-edv-mail-view;
+    }
+
+    .s-edv-mail :is(.button, .nav-tab, .s-edv-mail-views button, .s-edv-mail-providers button, .s-edv-mail-info, input, select, a.s-edv-mail-tile) {
+        transition: background-color .15s, border-color .15s, box-shadow .15s, color .15s, opacity .15s, transform .15s;
+    }
+
+    .s-edv-mail :is(.button, .s-edv-mail-providers button):active {
+        transform: scale(.98);
+    }
+
+    .s-edv-mail summary::before {
+        transition: transform .15s;
+    }
+
+    .s-edv-mail details[open] > :not(summary) {
+        animation: s-edv-mail-appear .2s ease-out;
+    }
+
+    .s-edv-mail-popover {
+        animation: s-edv-mail-appear .15s ease-out;
+    }
+
+    /* The step just reached fills up. */
+    .s-edv-mail-progress .is-done:not(:has(+ .is-done))::before {
+        transform-origin: left;
+        animation: s-edv-mail-fill .4s ease-out;
+    }
+
+    /* The button that was used turns a ring while the server works, the line below it says so in any case. WordPress prints the
+       button as a field, which has no ::before. */
+    .s-edv-mail form[aria-busy="true"] .button.is-busy {
+        padding-left: 44px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%230b7468' stroke-width='2.5'%3E%3Ccircle cx='9' cy='9' r='7' opacity='.25'/%3E%3Cpath d='M9 2a7 7 0 0 1 7 7' stroke-linecap='round'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 9 9' to='360 9 9' dur='.8s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
+        background-position: 17px center;
+        background-size: 18px;
+        background-repeat: no-repeat;
+    }
+
+    .s-edv-mail form[aria-busy="true"] .button-primary.is-busy {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%235fe0d0' stroke-width='2.5'%3E%3Ccircle cx='9' cy='9' r='7' opacity='.35'/%3E%3Cpath d='M9 2a7 7 0 0 1 7 7' stroke-linecap='round'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 9 9' to='360 9 9' dur='.8s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
+    }
+
+    .s-edv-mail-providers .is-busy .s-edv-mail-initial::after {
+        animation: s-edv-mail-turn .8s linear infinite;
+    }
+
+    .s-edv-mail-guide:has(form[aria-busy="true"] #s-edv-mail-test-to) .s-edv-mail-result::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 40%;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--sem-teal);
+        animation: s-edv-mail-pass 1.2s ease-in-out infinite;
+    }
+
+    /* The result of a test comes in on the email: a tick for an accepted one, a short shake for a failed one. */
+    [data-step="sent"] .s-edv-mail-result.is-good {
+        animation: s-edv-mail-reveal .4s ease-out backwards;
+    }
+
+    [data-step="sent"] .s-edv-mail-result.is-good span::before {
+        display: inline-block;
+        animation: s-edv-mail-pop .3s .3s backwards;
+    }
+
+    [data-step="test"] .s-edv-mail-stack:has(.is-bad) {
+        animation: s-edv-mail-shake .35s .15s;
+    }
+
+    .s-edv-mail-card:target {
+        animation: s-edv-mail-mark 1.4s ease-out;
+    }
+}
+
+@keyframes s-edv-mail-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes s-edv-mail-fill {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes s-edv-mail-turn {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@keyframes s-edv-mail-pass {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}
+
+@keyframes s-edv-mail-reveal {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes s-edv-mail-pop {
+    from {
+        opacity: 0;
+        transform: scale(.3);
+    }
+
+    60% {
+        transform: scale(1.3);
+    }
+}
+
+@keyframes s-edv-mail-shake {
+    20%,
+    60% {
+        transform: translateX(-5px);
+    }
+
+    40%,
+    80% {
+        transform: translateX(5px);
+    }
+}
+
+@keyframes s-edv-mail-mark {
+    from {
+        box-shadow: 0 0 0 3px var(--sem-teal);
+    }
+}
+
+/* Footer */
+
+.s-edv-mail-footer {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--sem-muted);
+}
+
+/* Narrow windows: the email moves below the question */
+
+@media (max-width: 1100px) {
+    .s-edv-mail-guide,
+    .s-edv-mail-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .s-edv-mail-side {
+        border-radius: 0 0 22px 22px;
+    }
+
+    .s-edv-mail-side-in {
+        position: static;
+    }
+
+    /* Time and status of the email log take two lines, so that address and subject have room. */
+    .s-edv-mail-log td:nth-child(2) {
+        min-width: 80px;
+        white-space: normal;
+    }
+
+    .s-edv-mail-log .s-edv-mail-badge {
+        border-radius: 12px;
+        white-space: normal;
+    }
+}
+
+/* Computers and tablets */
+
+@media (min-width: 783px) {
+    /* The header stays in view when the address leads to the question, so the page does not jump from step to step. */
+    .s-edv-mail-ask {
+        scroll-margin-top: 190px;
+    }
+
+    /* The label stands level with the text in its field. */
+    .s-edv-mail-card .form-table th:has(> label) {
+        padding-top: 21px;
+    }
+
+    .s-edv-mail-card .form-table select {
+        width: 350px;
+        max-width: 100%;
+    }
+
+    /* The heading of the column is only read out, on a phone it is shown. */
+    .s-edv-mail-all span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .s-edv-mail-recent ul {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr) auto auto auto;
+        column-gap: 14px;
+    }
+
+    .s-edv-mail-recent li {
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+    }
+}
+
+/* Phones */
+
+@media (max-width: 782px) {
+    .s-edv-mail {
+        --sem-card-y: 20px;
+        --sem-card-x: 20px;
+    }
+
+    /* The name takes the first line, state and view share the second one. */
+    .s-edv-mail-header h1 {
+        flex-basis: calc(100% - 48px);
+    }
+
+    .s-edv-mail-header form {
+        margin-left: auto;
+    }
+
+    .s-edv-mail-pill {
+        white-space: normal;
+    }
+
+    .s-edv-mail-card > summary {
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 16px var(--sem-card-x);
+    }
+
+    .s-edv-mail-card > summary h2 {
+        flex: 1;
+    }
+
+    /* The state moves below the title, level with it. */
+    .s-edv-mail-card > summary .s-edv-mail-state,
+    .s-edv-mail-row > summary .s-edv-mail-state {
+        flex-basis: 100%;
+        margin-left: 21px;
+        text-align: left;
+    }
+
+    .s-edv-mail-fixed .s-edv-mail-state {
+        flex-basis: 100%;
+        margin-left: 0;
+        text-align: left;
+    }
+
+    /* Long translations break instead of widening the page. */
+    .s-edv-mail .button {
+        height: auto;
+        padding-top: 11px;
+        padding-bottom: 11px;
+        line-height: 20px;
+        white-space: normal;
+    }
+
+    .s-edv-mail .s-edv-mail-open {
+        padding: 6px 12px;
+    }
+
+    .s-edv-mail .s-edv-mail-buttons .button {
+        padding: 13px 20px;
+        line-height: 20px;
+    }
+
+    .s-edv-mail select,
+    .s-edv-mail-card .form-table select {
+        height: auto;
+        min-height: 46px;
+    }
+
+    .s-edv-mail .form-table select {
+        padding-left: 14px;
+    }
+
+    .s-edv-mail input.regular-text + .button:not(.s-edv-mail-reveal) {
+        margin-top: 12px;
+        margin-left: 0;
+    }
+
+    .s-edv-mail-card .form-table th {
+        width: auto;
+        padding-bottom: 4px;
+    }
+
+    /* The button text of a file field is long in some browser languages and would widen the page. */
+    .s-edv-mail input[type="file"] {
+        width: 100%;
+    }
+
+    /* Wide lists scroll inside themselves instead of moving the whole page sideways. */
+    .s-edv-mail .widefat {
+        display: block;
+        overflow-x: auto;
+        max-width: 100%;
+    }
+
+    .s-edv-mail-ask {
+        padding: 26px 20px 28px;
+    }
+
+    .s-edv-mail-side {
+        padding: 22px 20px 16px;
+    }
+
+    .s-edv-mail-side p:not(.s-edv-mail-subject),
+    .s-edv-mail-side .s-edv-mail-lines {
+        display: none;
+    }
+
+    .s-edv-mail-ask h2,
+    .s-edv-mail-hero h2 {
+        font-size: 24px;
+    }
+
+    /* One column on a very narrow screen, so no name breaks inside a word. */
+    .s-edv-mail-providers {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+
+    .s-edv-mail-providers .s-edv-mail-initial {
+        width: 30px;
+        height: 30px;
+    }
+
+    .s-edv-mail-providers button {
+        gap: 8px;
+        padding: 10px;
+        font-size: 14px;
+        hyphens: none;
+        overflow-wrap: anywhere;
+    }
+
+    .s-edv-mail-preview-card {
+        padding: 16px 16px 0;
+    }
+
+    .s-edv-mail-result {
+        margin: 14px -16px 0;
+        padding: 11px 16px;
+    }
+
+    .s-edv-mail-hero {
+        gap: 28px;
+        padding: 26px 20px;
+    }
+
+    .s-edv-mail-tile.is-text {
+        grid-column: 1 / -1;
+    }
+
+    .s-edv-mail-glance,
+    .s-edv-mail-glance tbody,
+    .s-edv-mail-glance tr,
+    .s-edv-mail-glance th,
+    .s-edv-mail-glance td {
+        display: block;
+        width: auto;
+    }
+
+    .s-edv-mail-glance tr {
+        padding: 10px 0;
+    }
+
+    /* Room for a finger */
+    .s-edv-mail-glance a,
+    .s-edv-mail-back a {
+        display: inline-block;
+        padding: 6px 12px 6px 0;
+    }
+
+    .s-edv-mail-more summary {
+        padding: 10px 0;
+        margin-bottom: 4px;
+    }
+
+    .s-edv-mail-glance th,
+    .s-edv-mail-glance td,
+    .s-edv-mail-glance td + td {
+        padding: 2px 0;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .s-edv-mail-recent li {
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: 4px 12px;
+    }
+
+    .s-edv-mail-recent .s-edv-mail-badge {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .s-edv-mail-recent .s-edv-mail-open {
+        grid-column: 2;
+        grid-row: 3;
+        justify-self: start;
+        margin-top: 6px;
+    }
+
+    /* The hint in a field for a saved password has to fit in every language. */
+    .s-edv-mail ::placeholder {
+        font-size: 12px;
+    }
+
+    /* A rule, a channel and a website become a block, with their fields below each other. */
+    .s-edv-mail-rules thead,
+    .s-edv-mail-channels thead,
+    .s-edv-mail-sites thead {
+        display: none;
+    }
+
+    :is(.s-edv-mail-rules, .s-edv-mail-channels, .s-edv-mail-sites) :is(tbody, tr, td) {
+        display: block;
+    }
+
+    :is(.s-edv-mail-rules, .s-edv-mail-channels, .s-edv-mail-sites) tr {
+        padding: 10px 0;
+    }
+
+    :is(.s-edv-mail-rules, .s-edv-mail-channels, .s-edv-mail-sites) tr + tr {
+        border-top: 1px solid var(--sem-line);
+    }
+
+    :is(.s-edv-mail-channels, .s-edv-mail-sites) td {
+        padding: 2px 10px;
+    }
+
+    :is(.s-edv-mail-rules, .s-edv-mail-sites) td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        font-weight: 600;
+        color: var(--sem-ink);
+    }
+
+    /* Every email becomes a block as well, so its status is in view. */
+    .s-edv-mail .s-edv-mail-log {
+        overflow-x: visible;
+    }
+
+    .s-edv-mail-log thead,
+    .s-edv-mail-log tbody {
+        display: block;
+    }
+
+    .s-edv-mail-log thead th {
+        display: none;
+    }
+
+    .s-edv-mail-log tr {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        padding: 8px 0;
+    }
+
+    .s-edv-mail .s-edv-mail-log thead td.check-column {
+        grid-column: 1 / -1;
+        width: auto;
+        border: 0;
+    }
+
+    .s-edv-mail .s-edv-mail-all {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .s-edv-mail .s-edv-mail-all input {
+        margin-bottom: 0;
+    }
+
+    .s-edv-mail-log tbody .check-column {
+        grid-row: 1 / span 4;
+    }
+
+    .s-edv-mail-log td:not(.check-column) {
+        grid-column: 2 / -1;
+        padding: 2px 10px 2px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .s-edv-mail-log td:not(.check-column):nth-last-child(2) {
+        grid-column: 2;
+    }
+
+    .s-edv-mail-log td:not(.check-column):last-child {
+        grid-column: 3;
+    }
+
+    .s-edv-mail-toolbar .subsubsub {
+        text-align: left;
+    }
+
+    .s-edv-mail-toolbar.s-edv-mail-list-end {
+        flex-wrap: wrap;
+    }
+
+    .s-edv-mail-search,
+    .s-edv-mail-search input[type="search"] {
+        width: 100%;
+    }
+
+    .s-edv-mail-meta th {
+        width: 40%;
+    }
+}
+
+/* On small screens the help panel sits at the bottom of the screen, like a sheet, so it never leaves the visible area. */
+
+@media (max-width: 600px) {
+    .s-edv-mail-popover,
+    .s-edv-mail-popover.is-left {
+        position: fixed;
+        top: auto;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        max-height: 70vh;
+        overflow-y: auto;
+        z-index: 100000;
+    }
+}
+
+/* Printing an entry of the email log */
 
 .s-edv-mail-print-hint {
     display: none;
@@ -758,100 +2556,26 @@
         height: 240mm;
     }
 
-    .s-edv-mail-tabs,
-    .s-edv-mail-actions,
-    .s-edv-mail-footer,
+    .s-edv-mail .s-edv-mail-tabs,
+    .s-edv-mail-views,
     .s-edv-mail-pill,
+    .s-edv-mail-back,
+    #s-edv-mail-entry-actions,
+    p.s-edv-mail-back ~ .s-edv-mail-card form,
+    .s-edv-mail-help-wrap,
+    .s-edv-mail-muted,
+    .s-edv-mail-footer,
+    .s-edv-mail .button,
+    .s-edv-mail .notice,
+    .s-edv-mail .submit,
     #adminmenumain,
     #wpadminbar,
     #wpfooter {
         display: none;
     }
-}
 
-@media (max-width: 782px) {
-    .s-edv-mail-card {
-        padding: 16px;
-    }
-
-    /* Long translations break instead of widening the page. */
-    .s-edv-mail .button {
-        height: auto;
-        white-space: normal;
-    }
-
-    .s-edv-mail-pill {
-        white-space: normal;
-    }
-
-    .s-edv-mail-card .form-table th {
-        width: auto;
-        padding-bottom: 4px;
-    }
-
-    /* The button text of a file field is long in some browser languages and would widen the page. */
-    .s-edv-mail input[type="file"] {
-        width: 100%;
-    }
-
-    /* Wide lists scroll inside themselves instead of moving the whole page sideways. */
-    .s-edv-mail .widefat {
-        display: block;
-        overflow-x: auto;
-        max-width: 100%;
-    }
-}
-
-/* On small screens the help panel sits at the bottom of the screen, like a sheet, so it never leaves the visible area. */
-@media (max-width: 782px) {
-    /* On a phone every email is a block with its fields below each other, so the status is in view. */
-    .s-edv-mail .s-edv-mail-log {
-        overflow-x: visible;
-    }
-
-    .s-edv-mail-log thead,
-    .s-edv-mail-log tbody {
-        display: block;
-    }
-
-    .s-edv-mail-log thead th {
-        display: none;
-    }
-
-    .s-edv-mail-log tr {
-        display: grid;
-        grid-template-columns: 40px minmax(0, 1fr);
-        padding: 8px 0;
-    }
-
-    .s-edv-mail-log tbody .check-column {
-        grid-row: 1 / span 4;
-    }
-
-    .s-edv-mail-log td:not(.check-column) {
-        grid-column: 2;
-        padding: 2px 10px 2px 0;
-        overflow-wrap: anywhere;
-    }
-
-    .s-edv-mail-log td[colspan] {
-        grid-column: 1 / -1;
-        padding-left: 10px;
-    }
-}
-
-@media (max-width: 600px) {
-    .s-edv-mail-popover,
-    .s-edv-mail-popover.is-left {
-        position: fixed;
-        top: auto;
-        right: 12px;
-        bottom: 12px;
-        left: 12px;
-        width: auto;
-        max-width: none;
-        max-height: 70vh;
-        overflow-y: auto;
-        z-index: 100000;
+    #wpcontent {
+        margin-left: 0;
+        padding-left: 0;
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -19,7 +20,23 @@ final class Flash
     /**
      * Fields of the setup form that may be kept. Passwords and keys are not among them.
      */
-    private const FORM_FIELDS = ['mailer', 'host', 'port', 'encryption', 'auth', 'username', 'from', 'from_name', 'oauth_client_id', 'oauth_tenant', 'api_domain', 'api_region'];
+    private const FORM_FIELDS = [
+        'mailer',
+        'host',
+        'port',
+        'encryption',
+        'auth',
+        'username',
+        'from',
+        'from_name',
+        'reply_to',
+        'bcc',
+        'bounce_to',
+        'oauth_client_id',
+        'oauth_tenant',
+        'api_domain',
+        'api_region',
+    ];
     private const FORM_BOXES = ['enabled', 'force_from', 'force_from_name'];
 
     /**
@@ -78,5 +95,19 @@ final class Flash
     {
         $messages = get_transient(self::PREFIX . $user);
         return is_array($messages) ? $messages : [];
+    }
+
+    /**
+     * Leads the browser to a screen of the dashboard, which shows the messages, and ends the request. The dashboard may
+     * answer under another host name than the website, which is the only one WordPress accepts by default.
+     *
+     * @return never
+     */
+    public static function show_on(string $url): void
+    {
+        $dashboard = (string) wp_parse_url(admin_url(), PHP_URL_HOST);
+        add_filter('allowed_redirect_hosts', static fn(array $hosts): array => array_merge($hosts, [$dashboard]));
+        wp_safe_redirect($url);
+        exit;
     }
 }

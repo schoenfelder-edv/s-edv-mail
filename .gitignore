@@ -1,5 +1,6 @@
 .DS_Store
 /dist/
+/vendor/
 *.zip
 .env*
 *.key

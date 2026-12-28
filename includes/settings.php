@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -24,8 +25,13 @@ final class Settings
     public const AUTH = ['password', 'none', 'google', 'microsoft'];
     public const ROUTE_TYPES = ['subject', 'body', 'source', 'sender', 'recipient', 'domain'];
     public const MUTED = [
-        'mute_comment_author', 'mute_comment_moderator', 'mute_new_user_admin', 'mute_password_change',
-        'mute_core_updates', 'mute_plugin_updates', 'mute_theme_updates',
+        'mute_comment_author',
+        'mute_comment_moderator',
+        'mute_new_user_admin',
+        'mute_password_change',
+        'mute_core_updates',
+        'mute_plugin_updates',
+        'mute_theme_updates',
     ];
 
     /**
@@ -44,13 +50,15 @@ final class Settings
     ];
 
     /**
-     * Every setting with its initial value. Only these keys are ever stored.
+     * Every setting with its initial value. Only these keys are ever stored. In way_since save_setup() notes the UTC time of
+     * the last change of sending method, server or user name. It is empty while no such change is known.
      */
     public static function defaults(): array
     {
         return [
             'enabled' => false,
             'mailer' => self::SMTP,
+            'way_since' => '',
             'api_key' => '',
             'api_secret' => '',
             'api_region' => '',
@@ -69,10 +77,15 @@ final class Settings
             'from_name' => '',
             'force_from' => true,
             'force_from_name' => false,
+            'reply_to' => '',
+            'bcc' => '',
+            'bounce_to' => '',
             'backup' => '',
             'routes' => [],
             'store_body' => false,
             'store_files' => false,
+            'keep_failed' => false,
+            'hide_subject' => false,
             'retention' => 30,
             'queue' => false,
             'rate' => 0,
@@ -148,8 +161,29 @@ final class Settings
      */
     private static function saved(): array
     {
-        $saved = get_option(self::OPTION, []);
+        $saved = self::current(self::OPTION);
         return is_array($saved) ? $saved : [];
+    }
+
+    /**
+     * Format for a date on the website. WordPress stores the English format when it is installed in English and keeps it
+     * after a change of language. Then the format that is common in the current language counts.
+     */
+    public static function date_format(): string
+    {
+        $format = (string) get_option('date_format');
+        /* translators: date format for PHP, see https://www.php.net/manual/datetime.format.php */
+        return $format === 'F j, Y' ? __('F j, Y', 's-edv-mail') : $format;
+    }
+
+    /**
+     * Format for a time of day on the website, chosen like the one for a date.
+     */
+    public static function time_format(): string
+    {
+        $format = (string) get_option('time_format');
+        /* translators: time format for PHP, see https://www.php.net/manual/datetime.format.php */
+        return $format === 'g:i a' ? __('g:i a', 's-edv-mail') : $format;
     }
 
     /**
@@ -168,14 +202,18 @@ final class Settings
     {
         $settings = self::stored();
         if ($settings['from_name'] === '') {
-            $settings['from_name'] = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+            $settings['from_name'] = trim(wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES));
         }
         if (self::fixed_host() !== '') {
             // A password saved for another server must not go to the one from wp-config.php.
             $settings['password'] = $settings['host'] === self::fixed_host() ? $settings['password'] : '';
             $settings['host'] = self::fixed_host();
             // The setting "no encryption" of a local server must not send a password to another one in plain text.
-            if ($settings['encryption'] === 'none' && $settings['auth'] !== 'none' && !Host::loopback($settings['host'])) {
+            if (
+                $settings['encryption'] === 'none' &&
+                $settings['auth'] !== 'none' &&
+                !Host::loopback($settings['host'])
+            ) {
                 $settings['encryption'] = 'tls';
             }
         }
@@ -247,9 +285,9 @@ final class Settings
     /**
      * The password from wp-config.php belongs to the operator of the server. Where other people
      * save the settings, it is only sent to the server the operator named: S_EDV_MAIL_HOST,
-     * or the server of the network defaults.
+     * or the server of the network defaults. True if it applies to this host.
      */
-    private static function password_bound_to(string $host): bool
+    public static function password_bound_to(string $host): bool
     {
         if (self::from_config('S_EDV_MAIL_PASSWORD') === '') {
             return false;
@@ -276,8 +314,11 @@ final class Settings
     public static function password_unused(): bool
     {
         $settings = self::get();
-        return self::from_config('S_EDV_MAIL_PASSWORD') !== '' && !self::fixed_password()
-            && self::mailer() === self::SMTP && $settings['auth'] === 'password' && $settings['password'] === '';
+        return self::from_config('S_EDV_MAIL_PASSWORD') !== '' &&
+            !self::fixed_password() &&
+            self::mailer() === self::SMTP &&
+            $settings['auth'] === 'password' &&
+            $settings['password'] === '';
     }
 
     /**
@@ -285,7 +326,9 @@ final class Settings
      */
     public static function password(): string
     {
-        return self::fixed_password() ? self::from_config('S_EDV_MAIL_PASSWORD') : Vault::unlock((string) self::get()['password']);
+        return self::fixed_password()
+            ? self::from_config('S_EDV_MAIL_PASSWORD')
+            : Vault::unlock((string) self::get()['password']);
     }
 
     /**
@@ -310,8 +353,9 @@ final class Settings
      * The key from wp-config.php belongs to the operator of the server and is only sent to the service the
      * operator named. Only on a self-managed website may the name be missing: the key then goes to the chosen
      * service. In a network it may not, because the service can date from a time when others saved the settings.
+     * True if it applies to this service.
      */
-    private static function api_key_bound_to(string $service): bool
+    public static function api_key_bound_to(string $service): bool
     {
         if (self::from_config('S_EDV_MAIL_API_KEY') === '') {
             return false;
@@ -331,14 +375,26 @@ final class Settings
     }
 
     /**
-     * Constants in wp-config.php whose value cannot be used, for example because of a typing error.
+     * Constants in wp-config.php whose value cannot be used, for example because of a typing error or missing quotation marks.
      */
     public static function unusable_constants(): array
     {
-        return array_keys(array_filter([
-            'S_EDV_MAIL_HOST' => self::from_config('S_EDV_MAIL_HOST') !== '' && self::fixed_host() === '',
-            'S_EDV_MAIL_API_SERVICE' => self::from_config('S_EDV_MAIL_API_SERVICE') !== '' && self::fixed_service() === '',
-        ]));
+        $no_text = static fn(string $name): bool => defined($name) &&
+            !empty(constant($name)) &&
+            !is_string(constant($name));
+        return array_keys(
+            array_filter([
+                'S_EDV_MAIL_HOST' =>
+                    $no_text('S_EDV_MAIL_HOST') ||
+                    (self::from_config('S_EDV_MAIL_HOST') !== '' && self::fixed_host() === ''),
+                'S_EDV_MAIL_USERNAME' => $no_text('S_EDV_MAIL_USERNAME'),
+                'S_EDV_MAIL_PASSWORD' => $no_text('S_EDV_MAIL_PASSWORD'),
+                'S_EDV_MAIL_API_SERVICE' =>
+                    $no_text('S_EDV_MAIL_API_SERVICE') ||
+                    (self::from_config('S_EDV_MAIL_API_SERVICE') !== '' && self::fixed_service() === ''),
+                'S_EDV_MAIL_API_KEY' => $no_text('S_EDV_MAIL_API_KEY'),
+            ]),
+        );
     }
 
     /**
@@ -349,17 +405,25 @@ final class Settings
     public static function overriding_constant(array $connection): string
     {
         $signs_in = ($connection['auth'] ?? '') === 'password';
-        $replaces = static fn(string $constant, string $saved): bool => self::restricted() || self::from_config($constant) !== $saved;
+        $replaces = static fn(string $constant, string $saved): bool => self::restricted() ||
+            self::from_config($constant) !== $saved;
         if ($connection['mailer'] === self::SMTP) {
             return match (true) {
                 self::fixed_host() !== '' && self::fixed_host() !== $connection['host'] => 'S_EDV_MAIL_HOST',
-                $signs_in && self::fixed_username() !== '' && self::fixed_username() !== $connection['username'] => 'S_EDV_MAIL_USERNAME',
-                $signs_in && self::password_bound_to($connection['host']) && $replaces('S_EDV_MAIL_PASSWORD', $connection['password']) => 'S_EDV_MAIL_PASSWORD',
+                $signs_in && self::fixed_username() !== '' && self::fixed_username() !== $connection['username']
+                    => 'S_EDV_MAIL_USERNAME',
+                $signs_in &&
+                    self::password_bound_to($connection['host']) &&
+                    $replaces('S_EDV_MAIL_PASSWORD', $connection['password'])
+                    => 'S_EDV_MAIL_PASSWORD',
                 default => '',
             };
         }
-        return $connection['mailer'] !== self::WEBSERVER && self::api_key_bound_to($connection['mailer'])
-            && $replaces('S_EDV_MAIL_API_KEY', $connection['api']['key']) ? 'S_EDV_MAIL_API_KEY' : '';
+        return $connection['mailer'] !== self::WEBSERVER &&
+            self::api_key_bound_to($connection['mailer']) &&
+            $replaces('S_EDV_MAIL_API_KEY', $connection['api']['key'])
+            ? 'S_EDV_MAIL_API_KEY'
+            : '';
     }
 
     /**
@@ -368,8 +432,9 @@ final class Settings
      */
     public static function api_key_unused(): bool
     {
-        return self::from_config('S_EDV_MAIL_API_KEY') !== '' && !self::fixed_api_key()
-            && Providers::known(self::mailer());
+        return self::from_config('S_EDV_MAIL_API_KEY') !== '' &&
+            !self::fixed_api_key() &&
+            Providers::known(self::mailer());
     }
 
     /**
@@ -380,7 +445,9 @@ final class Settings
         $settings = self::get();
         return [
             'provider' => self::mailer(),
-            'key' => self::fixed_api_key() ? self::from_config('S_EDV_MAIL_API_KEY') : Vault::unlock((string) $settings['api_key']),
+            'key' => self::fixed_api_key()
+                ? self::from_config('S_EDV_MAIL_API_KEY')
+                : Vault::unlock((string) $settings['api_key']),
             'secret' => Vault::unlock((string) $settings['api_secret']),
             'region' => (string) $settings['api_region'],
             'domain' => (string) $settings['api_domain'],
@@ -405,9 +472,12 @@ final class Settings
             'username' => $settings['username'],
             'refresh_token' => Vault::unlock($settings['oauth_refresh_token']),
         ];
-        if ($config['client_id'] === '' || $config['client_secret'] === ''
-            || ($provider === 'microsoft' && !self::valid_tenant($config['tenant']))
-            || ($connected && $config['refresh_token'] === '')) {
+        if (
+            $config['client_id'] === '' ||
+            $config['client_secret'] === '' ||
+            ($provider === 'microsoft' && !self::valid_tenant($config['tenant'])) ||
+            ($connected && $config['refresh_token'] === '')
+        ) {
             return [];
         }
         return $config;
@@ -444,6 +514,24 @@ final class Settings
     }
 
     /**
+     * True if the main connection would be complete with these changes. Nothing is stored for it.
+     */
+    private static function ready_with(array $changes): bool
+    {
+        $changed = array_replace(self::saved(), $changes);
+        $preview = static fn(): array => $changed;
+        // The preview says nothing about the database, so together() must not compare it.
+        $seen = self::$seen;
+        add_filter('pre_option_' . self::OPTION, $preview, PHP_INT_MAX);
+        try {
+            return self::ready();
+        } finally {
+            remove_filter('pre_option_' . self::OPTION, $preview, PHP_INT_MAX);
+            self::$seen = $seen;
+        }
+    }
+
+    /**
      * Ports a connection may use. Without a list every port is accepted.
      */
     public static function ports(): array
@@ -472,8 +560,11 @@ final class Settings
         $ports = self::ports();
         return $ports === []
             ? __('The port must be a number between 1 and 65535.', 's-edv-mail')
-            /* translators: %s: list of port numbers. */
-            : sprintf(__('This website accepts only these ports for mail servers: %s.', 's-edv-mail'), implode(', ', $ports));
+            : sprintf(
+                /* translators: %s: list of port numbers. */
+                __('This website accepts only these ports for mail servers: %s.', 's-edv-mail'),
+                implode(', ', $ports),
+            );
     }
 
     /**
@@ -484,7 +575,7 @@ final class Settings
     public static function sealing_problem(): string
     {
         return Vault::key_invalid()
-            ? __('S_EDV_MAIL_KEY in wp-config.php is not a valid key, so passwords and keys cannot be encrypted. Nothing was changed. Correct the key and try again.', 's-edv-mail')
+            ? __('S_EDV_MAIL_KEY in wp-config.php is not a valid encryption key, so passwords and keys cannot be encrypted. Nothing was changed. Correct the encryption key and try again.', 's-edv-mail')
             : '';
     }
 
@@ -493,8 +584,8 @@ final class Settings
      */
     public static function valid_tenant(string $tenant): bool
     {
-        return in_array($tenant, ['common', 'organizations', 'consumers'], true)
-            || preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/Di', $tenant) === 1;
+        return in_array($tenant, ['common', 'organizations', 'consumers'], true) ||
+            preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/Di', $tenant) === 1;
     }
 
     /**
@@ -512,20 +603,28 @@ final class Settings
      */
     public static function mask(string $text): string
     {
-        $named = '(?:one[ -]?time|log[ -]?in|sign[ -]?in|security|verification|confirmation|authentication|access|activation)[ -]?(?:code|pin|passcode|password)'
-            . '|(?:einmal|anmelde|login|sicherheits|bestätigungs|verifizierungs|zugangs|aktivierungs)[ -]?(?:code|pin|passwort|kennwort)'
-            . '|(?:code|código|codice) d[ei] (?:vérification|connexion|confirmation|sécurité|verificación|confirmación|acceso|seguridad|verifica|conferma|accesso|sicurezza)'
-            . '|(?:verificatie|inlog|beveiligings|bevestigings|toegangs)code|otp|tan|pin|passcode';
+        $named =
+            '(?:one[ -]?time|log[ -]?in|sign[ -]?in|security|verification|confirmation|authentication|access|activation)[ -]?(?:code|pin|passcode|password)' .
+            '|(?:einmal|anmelde|login|sicherheits|bestätigungs|verifizierungs|zugangs|aktivierungs)[ -]?(?:code|pin|passwort|kennwort)' .
+            '|(?:code|código|codice) d[ei] (?:vérification|connexion|confirmation|sécurité|verificación|confirmación|acceso|seguridad|verifica|conferma|accesso|sicurezza)' .
+            '|(?:verificatie|inlog|beveiligings|bevestigings|toegangs)code|otp|tan|pin|passcode';
         $code = '(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{3,11}\b';
-        return preg_replace([
-            // An encoded word that readable() could not decode.
-            '~=\?[^?\s]+\?[bq]\?[^?]*\?=~i',
-            '~([?&;](?:[a-z0-9]+[_-])*(?:key|token|code|hash|otp|password|secret|signature|plt)=)[^\s&"\'<>]{4,}~i',
-            '~\b((?:password|passwort|kennwort|api[ _-]?key|client[ _-]?secret|access[ _-]?token)\s*[:=]\s*)\S+~iu',
-            '~\b((?:bearer|basic)\s+)[a-z0-9+/_.=-]{16,}~i',
-            '~\b((?:' . $named . ')(?:\s+(?:is|ist|lautet|est|es|è))?\s*[:=#–-]?\s*)' . $code . '~iu',
-            '~\b\d{4,8}(?=\s+(?:is|ist)\s+(?:your|the|ihr|dein|der)\s+(?:\S+\s+){0,3}?\S*(?:code|pin|passcode|password|passwort)\b)~iu',
-        ], ['***', '$1***', '$1***', '$1***', '$1***', '***'], self::readable($text)) ?? '***';
+        return preg_replace(
+            [
+                // An encoded word that readable() could not decode.
+                '~=\?[^?\s]+\?[bq]\?[^?]*\?=~i',
+                '~([?&;](?:[a-z0-9]+[_-])*(?:key|token|code|hash|otp|password|secret|signature|plt)=)[^\s&"\'<>]{4,}~i',
+                '~\b((?:password|passwort|kennwort|api[ _-]?key|client[ _-]?secret|access[ _-]?token)\s*[:=]\s*)\S+~iu',
+                '~\b((?:bearer|basic)\s+)[a-z0-9+/_.=-]{16,}~i',
+                // No letter may follow the name, so words such as “Tanzkurs” or “Pinguin” stay as they are.
+                '~\b((?:' . $named . ')(?!\p{L})(?:\s+(?:is|ist|lautet|est|es|è))?\s*[:=#–-]?\s*)' . $code . '~iu',
+                // Only digits, because “your code” also announces vouchers.
+                '~\b((?:your|ihr|dein)\s+code(?:\s+(?:is|ist|lautet))?\s*[:=]?\s*)\d{4,8}\b~iu',
+                '~\b\d{4,8}(?=\s+(?:is|ist)\s+(?:your|the|ihr|dein|der)\s+(?:\S+\s+){0,3}?\S*(?:code|pin|passcode|password|passwort)\b)~iu',
+            ],
+            ['***', '$1***', '$1***', '$1***', '$1***', '$1***', '***'],
+            self::readable($text),
+        ) ?? '***';
     }
 
     /**
@@ -538,14 +637,25 @@ final class Settings
             // Only the encoded words, because the decoder would damage umlauts next to them. Spaces between two of them do not count.
             // Older PHP versions leave the underscores that stand for spaces.
             $word = '=\?[^?\s]+\?[bq]\?[^?]*\?=';
-            $text = preg_replace_callback("/$word(?:\s+$word)*/i", static fn(array $words): string => mb_decode_mimeheader(
-                (string) preg_replace_callback('/\?q\?[^?]*\?=/i', static fn(array $quoted): string => str_replace('_', '=20', $quoted[0]), $words[0])
-            ), $text) ?? $text;
+            $text =
+                preg_replace_callback(
+                    "/$word(?:\s+$word)*/i",
+                    static fn(array $words): string => mb_decode_mimeheader(
+                        (string) preg_replace_callback(
+                            '/\?q\?[^?]*\?=/i',
+                            static fn(array $quoted): string => str_replace('_', '=20', $quoted[0]),
+                            $words[0],
+                        ),
+                    ),
+                    $text,
+                ) ?? $text;
         }
         if (preg_match('//u', $text) === 1) {
             return $text;
         }
-        return function_exists('mb_convert_encoding') ? (string) mb_convert_encoding($text, 'UTF-8', 'Windows-1252') : self::utf8($text, PHP_INT_MAX);
+        return function_exists('mb_convert_encoding')
+            ? (string) mb_convert_encoding($text, 'UTF-8', 'Windows-1252')
+            : self::utf8($text, PHP_INT_MAX);
     }
 
     /**
@@ -553,7 +663,9 @@ final class Settings
      */
     public static function utf8(string $text, int $max): string
     {
-        $valid = static fn(string $value, int $mode): string => (string) json_decode((string) wp_json_encode($value, $mode));
+        $valid = static fn(string $value, int $mode): string => (string) json_decode(
+            (string) wp_json_encode($value, $mode),
+        );
         return $valid(substr($valid($text, JSON_INVALID_UTF8_SUBSTITUTE), 0, $max), JSON_INVALID_UTF8_IGNORE);
     }
 
@@ -568,27 +680,486 @@ final class Settings
 
     /**
      * Changes single settings and leaves all others as they are stored at this moment. What was never stored stays out,
-     * so the network defaults still reach it when they change later.
+     * so the network defaults still reach it when they change later. False if the database did not store them or another
+     * request could have changed them at the same moment.
      */
-    public static function update(array $changes): void
+    public static function update(array $changes): bool
     {
-        // A long request, such as the maintenance task, must not write back what it read before somebody saved the settings.
+        // A long request, such as the background task, must not write back what it read before somebody saved the settings.
+        // Another request cannot store the settings between reading and writing here.
+        return self::together(static function () use ($changes): bool {
+            return self::store(
+                self::OPTION,
+                array_intersect_key(array_replace(self::saved(), $changes), self::defaults()),
+            );
+        }, true);
+    }
+
+    /**
+     * Runs one query that reads or changes nothing the second time, and once more if the database refuses it. Returns false if it refused both, so nobody takes a
+     * missing answer for an empty one.
+     */
+    public static function read(callable $query)
+    {
+        global $wpdb;
+        for ($try = 0; $try < 2; $try++) {
+            $wpdb->last_error = '';
+            $answer = $query();
+            if ($wpdb->last_error === '') {
+                return $answer;
+            }
+            // WordPress takes an option for missing now, with a shared cache also in the next request.
+            wp_cache_delete('notoptions', 'options');
+        }
+        return false;
+    }
+
+    /**
+     * Waits until no other request changes the settings. Returns 1 if this one may, 0 if the other one takes too long or nothing
+     * would keep it away, and an empty string if there is no such lock but the table locks the row of the settings.
+     */
+    private static function lock(): string
+    {
+        global $wpdb;
+        $previous = $wpdb->suppress_errors(true);
+        $lock = self::read(static fn() => $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 10)', self::lock_name())));
+        $wpdb->suppress_errors($previous);
+        return $lock === false || $lock === null ? (self::locks_rows() ? '' : '0') : (string) $lock;
+    }
+
+    /**
+     * True if the table of the options locks single rows, so that SELECT FOR UPDATE keeps other requests away.
+     */
+    private static function locks_rows(): bool
+    {
+        global $wpdb;
+        $table = self::read(
+            static fn() => $wpdb->get_row(
+                $wpdb->prepare('SHOW TABLE STATUS LIKE %s', $wpdb->esc_like($wpdb->options)),
+                ARRAY_A,
+            ),
+        );
+        return strcasecmp((string) ($table['Engine'] ?? ''), 'InnoDB') === 0;
+    }
+
+    /**
+     * Lets the next request change the settings. $lock is what lock() has returned.
+     */
+    private static function unlock(string $lock): void
+    {
+        global $wpdb;
+        if ($lock === '1') {
+            self::read(static fn() => $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', self::lock_name())));
+        }
+    }
+
+    /**
+     * Name of the lock. All websites of a database server share these names.
+     */
+    private static function lock_name(): string
+    {
+        global $wpdb;
+        return 's_edv_mail_' . md5(DB_NAME . '.' . $wpdb->options);
+    }
+
+    /**
+     * Changes single settings with one statement, if $valid accepts the stored ones and nobody else stores any meanwhile.
+     * Unlike update() it starts no transaction, so it can run while an email is sent inside the transaction of another
+     * plugin.
+     */
+    public static function exchange(array $changes, callable $valid): bool
+    {
+        // The condition of the statement is enough here. The lock keeps this change from being overwritten by update().
+        $lock = self::lock();
+        if ($lock === '0' && !self::locks_rows()) {
+            return false;
+        }
+        try {
+            return self::exchange_now($changes, $valid);
+        } finally {
+            self::unlock($lock);
+        }
+    }
+
+    /**
+     * Does the work of exchange().
+     */
+    private static function exchange_now(array $changes, callable $valid): bool
+    {
+        global $wpdb;
+        // FOR UPDATE makes the database show the newest settings, also inside an older transaction. The checksum is built by the
+        // database, because the table can store letters in another encoding.
+        $row = $wpdb->get_row(
+            $wpdb->prepare(
+                'SELECT option_value, SHA2(option_value, 256) AS checksum FROM %i WHERE option_name = %s FOR UPDATE',
+                $wpdb->options,
+                self::OPTION,
+            ),
+            ARRAY_A,
+        );
+        $settings = maybe_unserialize($row['option_value'] ?? '');
+        if (!is_array($settings) || !$valid($settings)) {
+            return false;
+        }
+        $done = $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE %i SET option_value = %s WHERE option_name = %s AND SHA2(option_value, 256) = %s',
+                $wpdb->options,
+                serialize(array_replace($settings, $changes)),
+                self::OPTION,
+                $row['checksum'],
+            ),
+        );
         wp_cache_delete(self::OPTION, 'options');
         wp_cache_delete('alloptions', 'options');
-        update_option(self::OPTION, array_intersect_key(array_replace(self::saved(), $changes), self::defaults()));
+        return $done === 1;
+    }
+
+    /**
+     * Stores an option, or deletes it with the value false, and reads it back, because WordPress reports an unchanged value
+     * like a failure. True if the option has this value now.
+     */
+    public static function store(string $option, array|bool $value): bool
+    {
+        // Until the update of the tables is done the emails that wait get their end from the settings of now.
+        if (
+            $option === self::OPTION &&
+            (int) get_option(Lifecycle::SCHEMA) !== Lifecycle::VERSION &&
+            !Queue::complete_ends()
+        ) {
+            return false;
+        }
+        self::$written[$option] = $value;
+        // Only the settings are needed on every page.
+        $value === false
+            ? delete_option($option)
+            : update_option($option, $value, $option === self::OPTION ? null : false);
+        wp_cache_delete($option, 'options');
+        wp_cache_delete('alloptions', 'options');
+        if (get_option($option) !== $value) {
+            return false;
+        }
+        if (self::$together) {
+            self::$held[$option] = $value;
+        }
+        return true;
+    }
+
+    /**
+     * An option in RELATED. During together() it is the value read under the lock, or the one stored since, because a refused
+     * query in the middle of a change would look like an option that is gone. Outside of it such a query is repeated, and
+     * together() compares what somebody has entered with the database before it stores a change that may build on it.
+     */
+    public static function current(string $option): mixed
+    {
+        global $wpdb;
+        $value = self::$held[$option] ?? get_option($option);
+        $error = $wpdb->last_error;
+        if ($value === false && $error !== '') {
+            // WordPress takes the option for missing now, with a shared cache also in the next request.
+            wp_cache_delete('notoptions', 'options');
+            $value = self::read(static fn(): array => [get_option($option)])[0] ?? false;
+            // The error can belong to an earlier query whose caller still looks for it.
+            $wpdb->last_error = $error;
+        }
+        $blog = get_current_blog_id();
+        // What an import only tries out says nothing about the database.
+        if (
+            self::$held === [] &&
+            !Transfer::rehearsing() &&
+            !in_array($value, self::$seen[$blog][$option] ?? [], true)
+        ) {
+            self::$seen[$blog][$option][] = $value;
+        }
+        return $value === false ? [] : $value;
+    }
+
+    /**
+     * Makes changes that belong together: if $change returns false or breaks off, all of them are taken back. A table without
+     * transactions gets its earlier options back one by one, which can fail and is then named by not_stored(). Inside another
+     * call it belongs to that one. Changes of other tables than the settings go last in $change, because only a transaction can
+     * take them back. Only one request at a time gets this far: without a lock of the database or of the table nothing is
+     * stored. The same holds if something is not as current() has given it since the last call, because another request has
+     * changed it or the database gave no answer, unless $current says that $change reads everything itself.
+     */
+    public static function together(callable $change, bool $current = false): bool
+    {
+        // An import first tries its changes in memory.
+        if (self::$together || Transfer::rehearsing()) {
+            return $change();
+        }
+        self::$partial = false;
+        self::$outdated = false;
+        self::$written = [];
+        $seen = self::$seen[get_current_blog_id()] ?? [];
+        unset(self::$seen[get_current_blog_id()]);
+        $before = [];
+        $done = false;
+        // Tables without transactions have no row locks either.
+        $lock = self::lock();
+        if ($lock === '0') {
+            self::$outdated = true;
+            return false;
+        }
+        try {
+            $done = self::transaction(static function () use ($change, $current, $seen, &$before): bool {
+                global $wpdb;
+                $locked = $wpdb->query(
+                    $wpdb->prepare(
+                        'SELECT option_id FROM %i WHERE option_name = %s FOR UPDATE',
+                        $wpdb->options,
+                        self::OPTION,
+                    ),
+                );
+                $stored = self::related();
+                $before = $stored ?? [];
+                // Without an answer $change would take what is stored for empty and overwrite it.
+                self::$outdated = $stored === null || (!$current && self::changed($seen, $stored));
+                if ($locked === false || self::$outdated) {
+                    return false;
+                }
+                self::$together = true;
+                self::$held = $before;
+                return $change() && self::still_written();
+            });
+        } finally {
+            self::$together = false;
+            self::$held = [];
+            if (!$done) {
+                self::$partial = !self::take_back($before);
+            }
+            self::refresh();
+            self::unlock($lock);
+        }
+        return $done;
+    }
+
+    /**
+     * Runs $change as a whole: if it returns false or breaks off, the database takes everything back, unless a table knows no
+     * transactions. True only if all of it is stored. If the answer to COMMIT gets lost the result is false, although the change
+     * may be stored. WordPress opens a new connection when the old one breaks and repeats just the last query, so what came
+     * before is lost then without an error. Its handle tells that without another query, which could fail as well.
+     */
+    public static function transaction(callable $change): bool
+    {
+        global $wpdb;
+        if ($wpdb->query('START TRANSACTION') === false) {
+            return false;
+        }
+        self::$handle = $wpdb->dbh;
+        $done = false;
+        try {
+            $done = $change() && $wpdb->query('COMMIT') !== false;
+        } finally {
+            if (!$done) {
+                $wpdb->query('ROLLBACK');
+            }
+        }
+        return $done && self::unbroken();
+    }
+
+    /**
+     * True if the connection to the database is still the one on which the last transaction began. On another one a change could
+     * not be taken back.
+     */
+    public static function unbroken(): bool
+    {
+        global $wpdb;
+        return $wpdb->dbh === self::$handle;
+    }
+
+    /**
+     * The options in RELATED, as the database holds them now. They do not come from the cache, because another request can put
+     * former values there at any moment. Filters of the website change them as in get_option(). Null if the database gives no
+     * answer.
+     */
+    private static function related(): ?array
+    {
+        global $wpdb;
+        foreach ([...self::RELATED, 'alloptions', 'notoptions'] as $name) {
+            wp_cache_delete($name, 'options');
+        }
+        $rows = self::read(
+            static fn() => $wpdb->get_results(
+                $wpdb->prepare(
+                    'SELECT option_name, option_value FROM %i WHERE option_name IN (%s, %s, %s, %s)',
+                    $wpdb->options,
+                    self::OPTION,
+                    Connections::OPTION,
+                    Alerts::OPTION,
+                    Alerts::STATE,
+                ),
+            ),
+        );
+        if (!is_array($rows)) {
+            return null;
+        }
+        $values = [];
+        foreach ($rows as $row) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the filter of WordPress for this option.
+            $values[$row->option_name] = apply_filters(
+                "option_$row->option_name",
+                maybe_unserialize($row->option_value),
+                $row->option_name,
+            );
+        }
+        foreach (array_diff(self::RELATED, array_keys($values)) as $name) {
+            // As in WordPress false stands for an option that does not exist, unless the website has a default for it.
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the filter of WordPress for this option.
+            $values[$name] = apply_filters("default_option_$name", false, $name, false);
+        }
+        foreach ($values as $name => $value) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the filter of WordPress for this option.
+            $fixed = apply_filters("pre_option_$name", false, $name, false);
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the filter of WordPress for every option.
+            $fixed = apply_filters('pre_option', $fixed, $name, false);
+            self::$fixed[$name] = $fixed !== false;
+            $values[$name] = $fixed === false ? $value : $fixed;
+        }
+        return $values;
+    }
+
+    /**
+     * Lets WordPress put the current values into the cache again. Another request has read the former ones until now and may put
+     * them into a shared cache first, so they are compared with the database.
+     */
+    private static function refresh(): void
+    {
+        for ($try = 0; $try < 5; $try++) {
+            $stored = self::related();
+            // WordPress returns what it has read, even if the cache kept a former value. The second time shows that.
+            array_map('get_option', self::RELATED);
+            if ($stored !== null && $stored === array_combine(self::RELATED, array_map('get_option', self::RELATED))) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * True if an option that somebody has entered differs from any value that current() has given. One from the code of the
+     * website is none that another request could change, and an encrypted one differs each time.
+     */
+    private static function changed(array $seen, array $stored): bool
+    {
+        foreach ([self::OPTION, Connections::OPTION, Alerts::OPTION] as $name) {
+            foreach (self::$fixed[$name] ? [] : $seen[$name] ?? [] as $value) {
+                if ($value !== $stored[$name]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * True if every option still has the value that store() has written. After a lost connection an earlier change can be gone
+     * while a later one is there.
+     */
+    private static function still_written(): bool
+    {
+        $now = self::related();
+        if ($now === null) {
+            return false;
+        }
+        foreach (self::$written as $name => $value) {
+            if ($now[$name] !== $value) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Restores what a rollback has left behind, because the table knows no transactions or another plugin ended this one early.
+     * What another request has stored since stays. Returns whether nothing of the change is left.
+     */
+    private static function take_back(array $before): bool
+    {
+        if (self::$written === []) {
+            return true;
+        }
+        $done = true;
+        $now = self::related();
+        if ($now === null) {
+            return false;
+        }
+        foreach (self::$written as $name => $value) {
+            if ($now[$name] === $value && $value !== $before[$name]) {
+                $done = self::store($name, $before[$name]) && $done;
+            }
+        }
+        return $done;
+    }
+
+    /**
+     * Text for a form whose data the database did not take.
+     */
+    public static function not_stored(): string
+    {
+        if (self::$outdated) {
+            return __('Nothing was changed, because the settings have changed in the meantime or could not be read. Check them and save again.', 's-edv-mail');
+        }
+        return self::$partial
+            ? __('The database stored only a part of the change. Check the settings and save them again.', 's-edv-mail')
+            : __('Nothing was changed, because the database did not store the settings. Try again.', 's-edv-mail');
     }
 
     /**
      * True if the last save_setup() or Connections::promote() of this request stored nothing because of a problem in the
-     * entered data.
+     * entered data or because the database refused it.
      */
     public static bool $refused = false;
 
     /**
+     * The options that are changed together.
+     */
+    private const RELATED = [self::OPTION, Connections::OPTION, Alerts::OPTION, Alerts::STATE];
+
+    private static bool $together = false;
+
+    /**
+     * The options in RELATED as they are during together(), otherwise empty.
+     */
+    private static array $held = [];
+
+    /**
+     * What current() has given since the last together(), by website and option.
+     */
+    private static array $seen = [];
+
+    /**
+     * The connection to the database on which the last transaction began.
+     */
+    private static mixed $handle = null;
+
+    /**
+     * The options in RELATED whose value came from the code of the website when they were read last.
+     */
+    private static array $fixed = [];
+
+    /**
+     * True if the last together() stored nothing, because the settings had changed meanwhile or could not be read.
+     */
+    private static bool $outdated = false;
+
+    /**
+     * What store() has written last, by the name of the option.
+     */
+    private static array $written = [];
+
+    /**
+     * True if the last together() failed and could not take everything back.
+     */
+    public static bool $partial = false;
+
+    /**
      * Validates and stores the main connection. Returns the list of problems found. With a problem in the entered data
-     * nothing is stored and $refused is set. If only the setup is still incomplete, the data is stored and sending stays off.
-     * Data from a settings file may name another server without bringing its password. The saved one is dropped then.
-     * Changed access data lets postponed emails go out with the next run, and the access of an account that is no longer used
+     * nothing is stored and $refused is set. The same holds for incomplete data while sending is on, because it would stop.
+     * Only an account at Google or Microsoft has to be saved before it can be connected. If sending is off and the setup is still
+     * incomplete, the data is stored and sending stays off.
+     * Data from a settings file or another plugin may name another server or mailbox without bringing its password. The saved
+     * one is dropped then. The time of a change of sending method, server or user name is stored in way_since.
+     * Changed sign-in details lets postponed emails go out with the next run, and the access of an account that is no longer used
      * is forgotten.
      */
     public static function save_setup(array $input, bool $imported = false): array
@@ -601,38 +1172,19 @@ final class Settings
         $before = Connections::access();
         $errors = [];
         $mailer = self::clean_line($input['mailer'] ?? self::SMTP);
-        $from = self::clean_line($input['from'] ?? '');
         if ($mailer !== self::SMTP && $mailer !== self::WEBSERVER && !Providers::known($mailer)) {
             return [__('Choose a valid sending method.', 's-edv-mail')];
         }
-        if ($from !== '' && !is_email($from)) {
-            $errors[] = __('The sender address is not a valid email address.', 's-edv-mail');
-        }
-        $from_name = sanitize_text_field((string) ($input['from_name'] ?? ''));
-        // The name of the website is not stored, so it follows when the website is renamed.
-        if ($from_name === sanitize_text_field(wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES))) {
-            $from_name = '';
-        }
-        if (mb_strlen($from_name) > self::MAX_NAME) {
-            /* translators: %d: number of characters. */
-            $errors[] = sprintf(__('The sender name can have at most %d characters.', 's-edv-mail'), self::MAX_NAME);
-        }
-        $changes = [
-            'mailer' => $mailer,
-            'from' => $from,
-            'from_name' => $from_name,
-            'force_from' => !empty($input['force_from']),
-            'force_from_name' => !empty($input['force_from_name']),
-        ];
+        $changes = ['mailer' => $mailer] + self::sender_changes($input, $current, $errors);
         if ($mailer === self::SMTP) {
             $changes += self::smtp_changes($input, $current, $imported, $errors);
         } elseif ($mailer !== self::WEBSERVER) {
-            $changes += Providers::changes($mailer, $input, $mailer === $current['mailer'] ? $current : [], $errors);
+            $same = $mailer === $current['mailer'] && (!$imported || Providers::same_domain($input, $current));
+            $changes += Providers::changes($mailer, $input, $same ? $current : [], $errors);
         }
         if ($errors) {
             return $errors;
         }
-        self::$refused = false;
 
         // Access data of a sending method that is no longer used does not stay behind.
         if ($mailer !== self::SMTP) {
@@ -641,31 +1193,105 @@ final class Settings
         if ($mailer === self::SMTP || $mailer === self::WEBSERVER) {
             $changes += array_fill_keys(['api_key', 'api_secret'], '');
         }
-        if ($current['oauth_refresh_token'] !== '' && ($changes['oauth_refresh_token'] ?? $current['oauth_refresh_token']) === '') {
+        $oauth = $mailer === self::SMTP && isset(self::OAUTH_HOSTS[$changes['auth']]);
+        if (
+            !empty($input['enabled']) &&
+            self::enabled() &&
+            !$imported &&
+            !$oauth &&
+            self::ready() &&
+            !self::ready_with($changes)
+        ) {
+            return [
+                Providers::known($mailer)
+                    ? __('Nothing was changed, and sending goes on as before. Enter the sender address and the sign-in details of the mail service, then save again.', 's-edv-mail')
+                    : __('Nothing was changed, and sending goes on as before. Enter server, sender address and sign-in details, then save again.', 's-edv-mail'),
+            ];
+        }
+        self::$refused = false;
+        if (
+            $current['oauth_refresh_token'] !== '' &&
+            ($changes['oauth_refresh_token'] ?? $current['oauth_refresh_token']) === ''
+        ) {
             OAuthFlow::forget();
+        }
+
+        $way = array_intersect_key($changes, ['mailer' => '', 'host' => '', 'username' => '']);
+        if (array_diff_assoc($way, $current) !== []) {
+            $changes['way_since'] = gmdate('Y-m-d H:i:s');
         }
 
         // Sending that is already on stays on while the new data is stored, so no email of another request slips past the plugin.
         $changes['enabled'] = !empty($input['enabled']) && $current['enabled'];
-        self::update($changes);
-        if (!empty($input['enabled'])) {
-            $ready = self::ready();
-            if ($ready !== $changes['enabled']) {
-                self::update(['enabled' => $ready]);
+        $wanted = !empty($input['enabled']);
+        $ready = false;
+        $stored = self::together(static function () use ($changes, $wanted, $before, &$ready): bool {
+            if (!self::update($changes)) {
+                return false;
             }
-            if ($ready) {
-                Connections::retry_changed($before);
-                return $errors;
-            }
-            if ($mailer === self::SMTP && isset(self::OAUTH_HOSTS[$changes['auth']])) {
+            $ready = $wanted && self::ready();
+            return ($ready === $changes['enabled'] || self::update(['enabled' => $ready])) &&
+                (!$ready || Connections::retry_changed($before));
+        });
+        if (!$stored) {
+            self::$refused = true;
+            return [self::not_stored()];
+        }
+        if ($wanted && !$ready) {
+            if ($oauth) {
                 $errors[] = __('The settings are saved. Sending stays off until the account is connected.', 's-edv-mail');
             } elseif ($mailer === self::SMTP) {
-                $errors[] = __('The settings are saved. Sending stays off until server, sender address and sign-in data are complete.', 's-edv-mail');
+                $errors[] = __('The settings are saved. Sending stays off until server, sender address and sign-in details are complete.', 's-edv-mail');
             } else {
-                $errors[] = __('The settings are saved. Sending stays off until the sender address and the access data of the mail service are complete.', 's-edv-mail');
+                $errors[] = __('The settings are saved. Sending stays off until the sender address and the sign-in details of the mail service are complete.', 's-edv-mail');
             }
         }
         return $errors;
+    }
+
+    /**
+     * Checks the sender, the reply address, the copy and the address for bounces and returns the values to store. Adds the
+     * problems found to $errors, and with any problem the caller stores nothing.
+     */
+    private static function sender_changes(array $input, array $current, array &$errors): array
+    {
+        $from = self::clean_line($input['from'] ?? '');
+        if ($from !== '' && !is_email($from)) {
+            $errors[] = __('The sender address is not a valid email address.', 's-edv-mail');
+        }
+        $further = [];
+        foreach (
+            [
+                'reply_to' => __('Reply address', 's-edv-mail'),
+                'bcc' => __('Copy of every email', 's-edv-mail'),
+                'bounce_to' => __('Address for undeliverable emails', 's-edv-mail'),
+            ] as $name => $label
+        ) {
+            // The guide does not show these fields, so a missing one keeps its value.
+            $further[$name] = isset($input[$name]) ? self::clean_line($input[$name]) : (string) $current[$name];
+            if ($further[$name] !== '' && !is_email($further[$name])) {
+                $errors[] = sprintf(
+                    /* translators: %s: name of a field. */
+                    __('%s: enter one valid email address or leave the field empty.', 's-edv-mail'),
+                    $label,
+                );
+            }
+        }
+        $from_name = sanitize_text_field(self::clean_line($input['from_name'] ?? ''));
+        // The name of the website is not stored, so it follows when the website is renamed.
+        if ($from_name === sanitize_text_field(wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES))) {
+            $from_name = '';
+        }
+        if (mb_strlen($from_name) > self::MAX_NAME) {
+            /* translators: %d: number of characters. */
+            $errors[] = sprintf(__('The sender name can have at most %d characters.', 's-edv-mail'), self::MAX_NAME);
+        }
+        return [
+            'from' => $from,
+            'from_name' => $from_name,
+            'force_from' => !empty($input['force_from']),
+            'force_from_name' => !empty($input['force_from_name']),
+        ] + $further;
     }
 
     /**
@@ -674,18 +1300,22 @@ final class Settings
      */
     private static function smtp_changes(array $input, array $current, bool $imported, array &$errors): array
     {
-        $host = self::fixed_host() !== '' ? self::fixed_host() : strtolower(self::clean_line($input['host'] ?? ''));
-        $port = self::port($input['port'] ?? null, self::mailer() === self::SMTP && $host === $current['host'] ? (int) $current['port'] : 0);
+        $host = self::fixed_host() !== '' ? self::fixed_host() : Host::ascii(self::clean_line($input['host'] ?? ''));
+        $port = self::port(
+            $input['port'] ?? null,
+            self::mailer() === self::SMTP && $host === $current['host'] ? (int) $current['port'] : 0,
+        );
         $encryption = self::clean_line($input['encryption'] ?? '');
         $auth = self::clean_line($input['auth'] ?? '');
         $tenant = strtolower(self::clean_line($input['oauth_tenant'] ?? ''));
         $client_id = self::clean_line($input['oauth_client_id'] ?? '');
 
         if ($host !== '' && !Host::valid($host)) {
-            $errors[] = filter_var($host, FILTER_VALIDATE_IP) !== false
-                /* translators: %s: address of the mail server. */
-                ? sprintf(__('“%s” is a reserved address and cannot be a mail server.', 's-edv-mail'), $host)
-                : __('The SMTP server is not a valid host name.', 's-edv-mail');
+            $errors[] =
+                filter_var($host, FILTER_VALIDATE_IP) !== false
+/* translators: %s: address of the mail server. */
+                    ? sprintf(__('“%s” is a reserved address and cannot be a mail server.', 's-edv-mail'), $host)
+                    : __('The SMTP server is not a valid host name.', 's-edv-mail');
         } elseif ($host !== $current['host'] && !Host::allowed($host)) {
             $errors[] = Host::problem($host)[1];
         }
@@ -699,14 +1329,14 @@ final class Settings
             return [];
         }
         if ($encryption === 'none' && $auth !== 'none' && !Host::loopback($host)) {
-            $errors[] = __('Without encryption the sign-in data would travel in plain text. Choose STARTTLS or SSL/TLS, or turn off the sign-in for a local relay.', 's-edv-mail');
+            $errors[] = __('Without encryption the sign-in details would travel in plain text. Choose STARTTLS or SSL/TLS, or turn off the sign-in for a local relay.', 's-edv-mail');
         } elseif (isset(self::OAUTH_HOSTS[$auth]) && !Connections::oauth_available()) {
             $errors[] = __('Signing in with a Google or Microsoft account needs WordPress 6.9 or newer.', 's-edv-mail');
         } elseif (isset(self::OAUTH_HOSTS[$auth]) && !in_array($host, self::OAUTH_HOSTS[$auth], true)) {
             $errors[] = sprintf(
                 /* translators: %s: list of host names. */
                 __('This sign-in method only works with the server %s.', 's-edv-mail'),
-                implode(' / ', self::OAUTH_HOSTS[$auth])
+                implode(' / ', self::OAUTH_HOSTS[$auth]),
             );
         } elseif ($auth === 'microsoft' && $tenant !== '' && !self::valid_tenant($tenant)) {
             $errors[] = __('The tenant must be a directory ID or one of common, organizations, consumers.', 's-edv-mail');
@@ -722,17 +1352,24 @@ final class Settings
             'port' => $port,
             'encryption' => $encryption,
             'auth' => $auth,
-            'username' => self::fixed_username() !== '' ? self::fixed_username() : self::clean_line($input['username'] ?? ''),
+            'username' =>
+                self::fixed_username() !== '' ? self::fixed_username() : self::clean_line($input['username'] ?? ''),
             'oauth_client_id' => $client_id,
             'oauth_tenant' => $tenant,
         ];
         $password = self::secret($input['password'] ?? '');
         $saved = self::stored();
-        if ($auth !== 'password' || ($imported && self::fixed_host() !== '' && $host !== strtolower(self::clean_line($input['host'] ?? '')))) {
+        if (
+            $auth !== 'password' ||
+            ($imported && self::fixed_host() !== '' && $host !== strtolower(self::clean_line($input['host'] ?? '')))
+        ) {
             // The password of an imported file belongs to the server the file names, not to the one from wp-config.php.
             $changes['password'] = '';
         } elseif ($password !== '') {
             $changes['password'] = Vault::lock($password);
+        } elseif ($imported && strcasecmp($changes['username'], (string) $current['username']) !== 0) {
+            // A saved password belongs to the mailbox it was entered for.
+            $changes['password'] = '';
         } elseif ($saved['password'] !== '' && $host !== '' && $host !== $saved['host']) {
             // A saved password belongs to the server it was entered for.
             if (!$imported && !self::password_bound_to($host)) {
@@ -741,48 +1378,131 @@ final class Settings
             }
             $changes['password'] = '';
         }
-        $secret = self::secret($input['oauth_client_secret'] ?? '');
-        if (!isset(self::OAUTH_HOSTS[$auth])) {
-            $changes['oauth_client_id'] = '';
-            $changes['oauth_client_secret'] = '';
-            $changes['oauth_tenant'] = '';
-            $changes['oauth_refresh_token'] = '';
-        } else {
-            if ($secret !== '') {
-                $changes['oauth_client_secret'] = Vault::lock($secret);
-            } elseif ($auth !== $current['auth']) {
-                $changes['oauth_client_secret'] = '';
-            }
-            $new_secret = $secret !== '' && $secret !== Vault::unlock((string) $current['oauth_client_secret']);
-            $account_changed = $auth !== $current['auth'] || $client_id !== $current['oauth_client_id']
-                || $tenant !== $current['oauth_tenant'] || $new_secret || $host !== $current['host'];
-            if ($account_changed) {
-                $changes['oauth_refresh_token'] = '';
-            }
+        return array_replace(
+            $changes,
+            self::oauth_changes($changes, self::secret($input['oauth_client_secret'] ?? ''), $current, $imported),
+        );
+    }
+
+    /**
+     * What a save changes in the stored data of a Google or Microsoft account. $changes are the checked SMTP values to store and
+     * $secret the entered client secret, empty to keep the saved one. Another account, app or server ends the connection. Any
+     * other sign-in method clears all four values. An imported file without a secret keeps the saved one only for the same app.
+     */
+    private static function oauth_changes(
+        array $changes,
+        #[\SensitiveParameter] string $secret,
+        array $current,
+        bool $imported,
+    ): array {
+        if (!isset(self::OAUTH_HOSTS[$changes['auth']])) {
+            return array_fill_keys(
+                ['oauth_client_id', 'oauth_client_secret', 'oauth_tenant', 'oauth_refresh_token'],
+                '',
+            );
         }
-        return $changes;
+        $account = [];
+        if ($secret !== '') {
+            $account['oauth_client_secret'] = Vault::lock($secret);
+        } elseif (
+            $changes['auth'] !== $current['auth'] ||
+            ($imported && $changes['oauth_client_id'] !== $current['oauth_client_id'])
+        ) {
+            $account['oauth_client_secret'] = '';
+        }
+        $new_secret = $secret !== '' && $secret !== Vault::unlock((string) $current['oauth_client_secret']);
+        if (
+            $new_secret ||
+            $changes['auth'] !== $current['auth'] ||
+            $changes['host'] !== $current['host'] ||
+            $changes['oauth_client_id'] !== $current['oauth_client_id'] ||
+            $changes['oauth_tenant'] !== $current['oauth_tenant'] ||
+            strcasecmp($changes['username'], (string) $current['username']) !== 0
+        ) {
+            $account['oauth_refresh_token'] = '';
+        }
+        return $account;
+    }
+
+    /**
+     * Validates and stores only the address for the weekly report, empty to turn the report off. If the address was blocked
+     * before, it is released. Returns the list of problems found, and with an invalid address the saved one stays.
+     */
+    public static function save_summary(string $address): array
+    {
+        $address = self::clean_line($address);
+        if (!self::summary_valid($address)) {
+            return [self::summary_invalid()];
+        }
+        if (!self::update(['summary_to' => $address])) {
+            return [
+                __('The address for the weekly report was not saved, because the database did not store it. Try again.', 's-edv-mail'),
+            ];
+        }
+        return self::release_summary();
+    }
+
+    /**
+     * True if this can be the address for the weekly report. Without one there is no report.
+     */
+    private static function summary_valid(string $address): bool
+    {
+        return $address === '' || is_email($address);
+    }
+
+    /**
+     * Text about an address that cannot get the weekly report.
+     */
+    private static function summary_invalid(): string
+    {
+        return __('The address for the weekly report is not a valid email address.', 's-edv-mail');
+    }
+
+    /**
+     * Releases the saved address for the weekly report if it was blocked. Returns the list of problems.
+     */
+    public static function release_summary(): array
+    {
+        return Transfer::rehearsing() || Blocked::erase((string) self::get()['summary_to']) !== false
+            ? []
+            : [
+                __('The address for the weekly report is saved but still blocked, because the database did not delete the block. Save the address once more.', 's-edv-mail'),
+            ];
+    }
+
+    /**
+     * Turns on or off that the content of failed emails is kept while the archive is off. False if the
+     * database refused it.
+     */
+    public static function keep_failed(bool $on): bool
+    {
+        return self::update(['keep_failed' => $on]);
     }
 
     /**
      * Validates and stores archive, queue, report and notification options. Returns the list of problems found. An invalid
-     * report address, send limit or retention period keeps the saved value, an unknown time window becomes an hour. A changed
-     * retention period deletes old entries at once. If that would delete emails that still wait, the period only changes when
-     * retention_confirmed holds their exact number.
+     * report address, send limit or storage time keeps the saved value, an unknown time window becomes an hour. The time
+     * window belongs to the limit, so both stay with an invalid number. A changed storage time deletes old entries at once. If
+     * that would delete emails that still wait, the period only changes when retention_confirmed holds their exact number.
+     * Without summary_to or keep_failed the saved value stays, because other forms store them too. A form with the box for
+     * keep_failed sends an empty value along, so it can be turned off there.
      */
     public static function save_options(array $input): array
     {
-        $errors = [];
         $current = self::get();
-        $summary = self::clean_line($input['summary_to'] ?? '');
-        if ($summary !== '' && !is_email($summary)) {
-            $errors[] = __('The address for the weekly report is not a valid email address.', 's-edv-mail');
-            $summary = $current['summary_to'];
-        }
-        $rate = filter_var($input['rate'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => self::MAX_RATE]]);
+        $errors = [];
+        $rate = filter_var($input['rate'] ?? 0, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0, 'max_range' => self::MAX_RATE],
+        ]);
+        $period = self::clean_line($input['rate_period'] ?? '');
         if ($rate === false) {
-            /* translators: %d: highest number. */
-            $errors[] = sprintf(__('The send limit must be a whole number between 0 and %d. The previous value was kept.', 's-edv-mail'), self::MAX_RATE);
+            $errors[] = sprintf(
+                /* translators: %d: highest number. */
+                __('The send limit must be a whole number between 0 and %d. The previous value was kept.', 's-edv-mail'),
+                self::MAX_RATE,
+            );
             $rate = (int) $current['rate'];
+            $period = (string) $current['rate_period'];
         }
         $retention = (int) ($input['retention'] ?? 0);
         $retention = in_array($retention, self::RETENTION, true) ? $retention : self::retention();
@@ -790,27 +1510,43 @@ final class Settings
         if ($lost < 0) {
             $errors[] = __('The storage time was not changed, because the number of waiting emails could not be read. Check the database.', 's-edv-mail');
             $retention = self::retention();
-        } elseif ($lost > 0 && (string) ($input['retention_confirmed'] ?? '') !== (string) $lost) {
-            $errors[] = Queue::lost_text($lost) . ' ' . __('The storage time was not changed. To shorten it, choose it again and confirm the number.', 's-edv-mail');
+        } elseif ($lost > 0 && self::clean_line($input['retention_confirmed'] ?? '') !== (string) $lost) {
+            $errors[] =
+                Queue::lost_text($lost) .
+                ' ' .
+                __('The storage time was not changed. To shorten it, choose it again and confirm the number.', 's-edv-mail');
             $retention = self::retention();
         }
-        $period = self::clean_line($input['rate_period'] ?? '');
         $changes = [
             'store_body' => !empty($input['store_body']),
             'store_files' => !empty($input['store_files']),
+            'keep_failed' => (bool) ($input['keep_failed'] ?? $current['keep_failed']),
+            'hide_subject' => !empty($input['hide_subject']),
             'retention' => $retention,
             'queue' => !empty($input['queue']),
             'rate' => $rate,
             'rate_period' => isset(Queue::periods()[$period]) ? $period : 'hour',
             'allow_forward' => !empty($input['allow_forward']),
-            'summary_to' => $summary,
             'tracking' => !empty($input['tracking']),
             'mainwp' => !empty($input['mainwp']),
         ];
         foreach (self::MUTED as $key) {
             $changes[$key] = !empty($input[$key]);
         }
-        Queue::keep_deadline($current, $changes, static fn() => self::update($changes));
+        if (isset($input['summary_to'])) {
+            $address = self::clean_line($input['summary_to']);
+            if (self::summary_valid($address)) {
+                $changes['summary_to'] = $address;
+            } else {
+                array_unshift($errors, self::summary_invalid());
+            }
+        }
+        if (!self::update($changes)) {
+            return [...$errors, self::not_stored()];
+        }
+        if (isset($changes['summary_to'])) {
+            $errors = [...$errors, ...self::release_summary()];
+        }
         if ($changes['retention'] !== (int) $current['retention']) {
             Lifecycle::purge();
         }
@@ -822,18 +1558,26 @@ final class Settings
      */
     public static function save_network(array $input): array
     {
-        $host = strtolower(self::clean_line($input['host'] ?? ''));
-        $port = filter_var($input['port'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]]);
+        $host = Host::ascii(self::clean_line($input['host'] ?? ''));
+        $port = filter_var($input['port'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 65535],
+        ]);
         $encryption = self::clean_line($input['encryption'] ?? '');
         $from = self::clean_line($input['from'] ?? '');
-        if (($host !== '' && !Host::valid($host)) || $port === false
-            || !in_array($encryption, self::ENCRYPTION, true) || ($from !== '' && !is_email($from))) {
+        if (
+            ($host !== '' && !Host::valid($host)) ||
+            $port === false ||
+            !in_array($encryption, self::ENCRYPTION, true) ||
+            ($from !== '' && !is_email($from))
+        ) {
             return [__('Check server, port, encryption and sender address.', 's-edv-mail')];
         }
         if ($encryption === 'none' && self::clean_line($input['username'] ?? '') !== '' && !Host::loopback($host)) {
-            return [__('Without encryption the sign-in data would travel in plain text. Choose STARTTLS or SSL/TLS, or leave the user name empty for a local relay.', 's-edv-mail')];
+            return [
+                __('Without encryption the sign-in details would travel in plain text. Choose STARTTLS or SSL/TLS, or leave the user name empty for a local relay.', 's-edv-mail'),
+            ];
         }
-        update_site_option(self::NETWORK, [
+        $changes = [
             'host' => $host,
             'port' => $port,
             'encryption' => $encryption,
@@ -841,7 +1585,14 @@ final class Settings
             'from' => $from,
             'site_admins' => !empty($input['site_admins']),
             'delegated_before' => self::delegated() || !empty(self::network()['delegated_before']),
-        ]);
-        return [];
+        ];
+        update_site_option(self::NETWORK, $changes);
+        // Read back, because WordPress reports an unchanged value like a failure.
+        wp_cache_delete(get_current_network_id() . ':' . self::NETWORK, 'site-options');
+        return get_site_option(self::NETWORK) == $changes
+            ? []
+            : [
+                __('The network defaults were not saved, because the database did not store them. Try again.', 's-edv-mail'),
+            ];
     }
 }

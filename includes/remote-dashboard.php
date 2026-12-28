@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -26,9 +27,12 @@ final class RemoteDashboard
     public static function register(): void
     {
         // MainWP stores this list in the database, so the callback has to be a name and not a closure.
-        add_filter('mainwp_getextensions', static fn($extensions): array => array_merge(is_array($extensions) ? $extensions : [], [
-            ['plugin' => PLUGIN_FILE, 'name' => 'Mail by Schönfelder EDV', 'callback' => [self::class, 'render']],
-        ]));
+        add_filter(
+            'mainwp_getextensions',
+            static fn($extensions): array => array_merge(is_array($extensions) ? $extensions : [], [
+                ['plugin' => PLUGIN_FILE, 'name' => 'Mail by Schönfelder EDV', 'callback' => [self::class, 'render']],
+            ]),
+        );
         add_action('wp_ajax_' . self::ACTION, [self::class, 'run']);
         add_action('admin_enqueue_scripts', [self::class, 'assets']);
         add_action('mainwp_delete_site', static function ($site): void {
@@ -46,7 +50,9 @@ final class RemoteDashboard
     private static function key(): string
     {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
-        $access = has_filter('mainwp_extension_enabled_check') ? apply_filters('mainwp_extension_enabled_check', PLUGIN_FILE) : null;
+        $access = has_filter('mainwp_extension_enabled_check')
+            ? apply_filters('mainwp_extension_enabled_check', PLUGIN_FILE)
+            : null;
         return is_array($access) ? (string) ($access['key'] ?? '') : '';
     }
 
@@ -56,7 +62,9 @@ final class RemoteDashboard
     private static function allowed(): bool
     {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
-        return current_user_can('manage_options') && self::key() !== '' && (bool) apply_filters('mainwp_currentusercan', true, 'extension', self::EXTENSION);
+        return current_user_can('manage_options') &&
+            self::key() !== '' &&
+            (bool) apply_filters('mainwp_currentusercan', true, 'extension', self::EXTENSION);
     }
 
     /**
@@ -107,15 +115,28 @@ final class RemoteDashboard
             if ($preview['state'] === 'ok' && $preview['lost'] > 0 && $preview['lost'] !== $request['confirmed']) {
                 /* translators: 1: name of a website, 2: number of emails. */
                 $question = _n('%1$s: the shorter storage time deletes %2$s waiting email without sending it. Transfer the options to this website?', '%1$s: the shorter storage time deletes %2$s waiting emails without sending them. Transfer the options to this website?', $preview['lost'], 's-edv-mail');
-                wp_send_json_success(['question' => sprintf($question, $sites[$site], number_format_i18n($preview['lost'])), 'lost' => $preview['lost']]);
+                wp_send_json_success([
+                    'question' => sprintf($question, $sites[$site], number_format_i18n($preview['lost'])),
+                    'lost' => $preview['lost'],
+                ]);
             }
-            $request = in_array($preview['state'], ['ok', 'locked'], true) ? $request : null;
+            $request = $preview['state'] === 'ok' ? $request : null;
         }
-        $state = $request !== null ? self::read(self::ask($site, $request)) : ['state' => $preview['state'] === 'invalid' ? 'unknown' : $preview['state']] + $preview;
+        $state =
+            $request !== null
+                ? self::read(self::ask($site, $request))
+                : ['state' => $preview['state'] === 'invalid' ? 'unknown' : $preview['state']] + $preview;
         $state['transferred'] = $command === 'options' && $state['state'] === 'ok';
+        global $wpdb;
         $stored = self::stored();
-        $stored[$site] = $state;
-        update_option(self::STORED, $stored, false);
+        // Without the list of the other websites it would only hold this one afterwards.
+        if ($wpdb->last_error === '') {
+            $stored[$site] = $state;
+            update_option(self::STORED, $stored, false);
+        } else {
+            // WordPress takes the list for missing now, with a shared cache also in the next request.
+            wp_cache_delete('notoptions', 'options');
+        }
         wp_send_json_success(self::texts($state));
     }
 
@@ -126,7 +147,9 @@ final class RemoteDashboard
     {
         try {
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
-            $reply = apply_filters('mainwp_fetchurlauthed', PLUGIN_FILE, self::key(), $site, 'extra_execution', [RemoteChild::REQUEST => wp_json_encode($request)]);
+            $reply = apply_filters('mainwp_fetchurlauthed', PLUGIN_FILE, self::key(), $site, 'extra_execution', [
+                RemoteChild::REQUEST => wp_json_encode($request),
+            ]);
         } catch (\Throwable $error) {
             $reply = null;
         }
@@ -141,7 +164,10 @@ final class RemoteDashboard
         $answer = is_array($reply[RemoteChild::ANSWER] ?? null) ? $reply[RemoteChild::ANSWER] : [];
         $state = is_string($answer['state'] ?? null) ? $answer['state'] : '';
         $number = static fn(string $key): int => is_numeric($answer[$key] ?? null) ? max(0, (int) $answer[$key]) : 0;
-        $last = is_string($answer['last'] ?? null) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/D', $answer['last']) ? $answer['last'] : '';
+        $last =
+            is_string($answer['last'] ?? null) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/D', $answer['last'])
+                ? $answer['last']
+                : '';
         return [
             'time' => time(),
             'state' => match (true) {
@@ -149,8 +175,16 @@ final class RemoteDashboard
                 in_array($state, ['ok', 'locked', 'invalid', 'changed'], true) => $state,
                 default => 'silent',
             },
-            'active' => !empty($answer['active']), 'copy' => !empty($answer['copy']),
-            'sent' => $number('sent'), 'failed' => $number('failed'), 'unclear' => $number('unclear'), 'waiting' => $number('waiting'), 'problems' => $number('problems'), 'lost' => $number('lost'),
+            'active' => !empty($answer['active']),
+            'copy' => !empty($answer['copy']),
+            'marked' => !empty($answer['marked']),
+            'uncounted' => !empty($answer['uncounted']),
+            'sent' => $number('sent'),
+            'failed' => $number('failed'),
+            'unclear' => $number('unclear'),
+            'waiting' => $number('waiting'),
+            'problems' => $number('problems'),
+            'lost' => $number('lost'),
             'last' => $last,
             'test' => isset($answer['accepted']) ? (empty($answer['accepted']) ? 'failed' : 'sent') : '',
         ];
@@ -167,24 +201,46 @@ final class RemoteDashboard
         $state = match (true) {
             $data['state'] === 'unreachable' => __('Website not reachable', 's-edv-mail'),
             $data['state'] === 'silent' => __('Mail by Schönfelder EDV is not active there', 's-edv-mail'),
-            $data['state'] === 'locked' => __('Not allowed there. Turn on “MainWP” in the options of Mail by Schönfelder EDV on that website.', 's-edv-mail'),
+            $data['state'] === 'locked' => __('Not allowed there. On that website, open the “Options” tab of Mail by Schönfelder EDV in expert view and turn on “Allow the connected MainWP dashboard”.', 's-edv-mail'),
             $data['state'] === 'invalid' => __('The website refused the command', 's-edv-mail'),
             $data['state'] === 'unknown' => __('Nothing was changed: that website cannot tell how many waiting emails would be deleted. Update Mail by Schönfelder EDV there.', 's-edv-mail'),
-            /* translators: %s: number of emails. */
-            $data['state'] === 'changed' => sprintf(__('Nothing was changed: the number of waiting emails is now %s. Start the transfer again.', 's-edv-mail'), number_format_i18n($data['lost'])),
+            $data['state'] === 'changed' => sprintf(
+                /* translators: %s: number of emails. */
+                __('Nothing was changed: the number of waiting emails is now %s. Start the transfer again.', 's-edv-mail'),
+                number_format_i18n($data['lost']),
+            ),
             !$data['active'] => __('Sending is off', 's-edv-mail'),
+            !empty($data['marked']) => __('Marked as a test copy, emails are stopped', 's-edv-mail'),
             $data['copy'] => __('Emails are held back, possible test copy', 's-edv-mail'),
-            /* translators: %s: number of notices. */
-            $data['problems'] > 0 => sprintf(_n('Sending is on, %s notice', 'Sending is on, %s notices', $data['problems'], 's-edv-mail'), number_format_i18n($data['problems'])),
+            $data['problems'] > 0 => sprintf(
+                /* translators: %s: number of notices. */
+                _n('Sending is on, %s notice', 'Sending is on, %s notices', $data['problems'], 's-edv-mail'),
+                number_format_i18n($data['problems']),
+            ),
             default => __('Sending is on', 's-edv-mail'),
         };
-        $test = ['sent' => __('Test email accepted', 's-edv-mail'), 'failed' => __('Test email failed', 's-edv-mail')][$data['test']] ?? (!empty($data['transferred']) ? __('Options transferred', 's-edv-mail') : '');
+        $test =
+            ['sent' => __('Test email accepted', 's-edv-mail'), 'failed' => __('Test email failed', 's-edv-mail')][
+                $data['test']
+            ] ?? (!empty($data['transferred']) ? __('Options transferred', 's-edv-mail') : '');
         $known = $data['state'] === 'ok';
+        $counted = $known && empty($data['uncounted']);
         return [
             $test !== '' ? $state . ' · ' . $test : $state,
-            /* translators: 1: number of accepted emails, 2: number of failed emails, 3: number of waiting emails. */
-            $known ? sprintf(__('%1$s accepted, %2$s failed, %3$s waiting', 's-edv-mail'), number_format_i18n($data['sent']), number_format_i18n($data['failed']), number_format_i18n($data['waiting']))
-                . (($data['unclear'] ?? 0) > 0 ? ' · ' . Log::status_label('uncertain') . ': ' . number_format_i18n($data['unclear']) : '') : '',
+            $counted
+                ? sprintf(
+                        /* translators: 1: number of accepted emails, 2: number of failed emails, 3: number of waiting emails. */
+                    __('%1$s accepted, %2$s failed, %3$s waiting', 's-edv-mail'),
+                    number_format_i18n($data['sent']),
+                    number_format_i18n($data['failed']),
+                    number_format_i18n($data['waiting']),
+                ) .
+                    (($data['unclear'] ?? 0) > 0
+                        ? ' · ' . Log::status_label('uncertain') . ': ' . number_format_i18n($data['unclear'])
+                        : '')
+                : ($known
+                    ? __('numbers not available', 's-edv-mail')
+                    : ''),
             $known && $data['last'] !== '' ? Admin::time($data['last']) : '',
             Admin::time(gmdate('Y-m-d H:i:s', (int) $data['time'])),
         ];
@@ -199,7 +255,13 @@ final class RemoteDashboard
         if (!isset($_GET['page']) || $_GET['page'] !== self::PAGE || !self::allowed()) {
             return;
         }
-        wp_enqueue_script('s-edv-mail-mainwp', plugins_url('assets/mainwp.js', PLUGIN_FILE), [], Admin::file_version('mainwp.js'), true);
+        wp_enqueue_script(
+            's-edv-mail-mainwp',
+            plugins_url('assets/mainwp.js', PLUGIN_FILE),
+            [],
+            Admin::file_version('mainwp.js'),
+            true,
+        );
         wp_localize_script('s-edv-mail-mainwp', 'sEdvMailRemote', [
             'address' => admin_url('admin-ajax.php'),
             'action' => self::ACTION,
@@ -207,6 +269,7 @@ final class RemoteDashboard
             'working' => __('working …', 's-edv-mail'),
             'cancelled' => __('Not transferred', 's-edv-mail'),
             'error' => __('The request failed. Reload the page and try again.', 's-edv-mail'),
+            'none' => __('Select at least one website.', 's-edv-mail'),
         ]);
     }
 
@@ -234,12 +297,18 @@ final class RemoteDashboard
         $stored = self::stored();
         $buttons = [
             'status' => [__('Check state', 's-edv-mail'), ''],
-            'test' => [__('Send test email', 's-edv-mail'), __('Send a test email to the administrator address of every selected website?', 's-edv-mail')],
-            'options' => [__('Transfer options', 's-edv-mail'), __('Replace the retention period and the WordPress notifications on every selected website with those of this website? With a shorter period, older log entries there are deleted at once. If waiting emails are affected, you are asked for each website.', 's-edv-mail')],
+            'test' => [
+                __('Send test email', 's-edv-mail'),
+                __('Send a test email to the administrator address of every selected website?', 's-edv-mail'),
+            ],
+            'options' => [
+                __('Transfer options', 's-edv-mail'),
+                __('Replace the storage time and the WordPress notifications on every selected website with those of this website? With a shorter storage time, older log entries there are deleted at once. If waiting emails are affected, you are asked for each website.', 's-edv-mail'),
+            ],
         ];
         ?>
         <div class="ui segment" id="s-edv-mail-remote">
-            <p><?php esc_html_e('State of the emails on your websites. Each website must allow this in its Mail by Schönfelder EDV options. “Transfer options” hands out the retention period and the WordPress notifications set in the Mail by Schönfelder EDV options of this website. Access data, recipients and email content are never transferred.', 's-edv-mail'); ?></p>
+            <p><?php esc_html_e('This page shows the state of the emails on your websites. Each website must allow this in its Mail by Schönfelder EDV options. “Transfer options” copies the storage time and the WordPress notifications from the Mail by Schönfelder EDV options of this website to the selected websites. Sign-in details, recipients and email content are never transferred.', 's-edv-mail'); ?></p>
             <p>
                 <?php foreach ($buttons as $command => [$label, $question]) : ?>
                     <button type="button" class="ui button" data-command="<?php echo esc_attr($command); ?>" data-question="<?php echo esc_attr($question); ?>"><?php echo esc_html($label); ?></button>

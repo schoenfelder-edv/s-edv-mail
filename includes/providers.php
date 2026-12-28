@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -26,6 +27,15 @@ final class Providers
     private const CONTROL_HEADER = '/^x-(?:(?:mailjet|mj|sg|pm|mailgun|sib|mailin|smtp2go)-|smtpapi(?::|$))/i';
 
     /**
+     * Headers that keep an answer in its conversation, with the services whose documentation names them or leaves them out of
+     * its list of forbidden headers. Brevo takes no standard headers, and Postmark names only one of the two.
+     */
+    private const CONVERSATION = [
+        'in-reply-to' => ['sendgrid', 'mailjet', 'smtp2go', 'resend'],
+        'references' => ['sendgrid', 'postmark', 'mailjet', 'smtp2go', 'resend'],
+    ];
+
+    /**
      * Network errors that happen before any part of the message left the web server.
      */
     private const NOT_SENT = [5, 6, 7, 35, 51, 58, 59, 60, 77];
@@ -33,14 +43,57 @@ final class Providers
     /**
      * Words in an answer that point to an account which may not send yet.
      */
-    private const ACCOUNT = ['pending approval', 'not approved', 'under validation', 'under_validation', 'activate your', 'requires activation', 'suspended', 'temporarily blocked', 'not yet activated'];
+    private const ACCOUNT = [
+        'pending approval',
+        'not approved',
+        'under validation',
+        'under_validation',
+        'activate your',
+        'requires activation',
+        'suspended',
+        'temporarily blocked',
+        'not yet activated',
+    ];
     private const LIMIT = ['rate limit', 'ratelimit', 'rate_limit', 'quota', 'credits', 'too many requests'];
     /**
      * Words in an answer that point to a used up amount. Such a limit does not end within the next minutes.
      */
-    private const USED_UP = ['quota', 'credit', 'balance', 'billing', 'payment', 'daily', 'monthly', 'per day', 'per month'];
-    private const SENDER = ['sender', 'from address', "'from'", 'not verified', 'signature', 'not allowed to send', 'not authorized', 'testing emails', 'send-0008', '`from`', 'from.email'];
-    private const RECIPIENT = ['recipient', "'to'", 'inactive', 'not a valid address', 'invalid email', 'mj-0013', '`to`', '.to.', '.cc.', '.bcc.'];
+    private const USED_UP = [
+        'quota',
+        'credit',
+        'balance',
+        'billing',
+        'payment',
+        'daily',
+        'monthly',
+        'per day',
+        'per month',
+    ];
+    private const SENDER = [
+        'sender',
+        'from address',
+        "'from'",
+        'not verified',
+        'signature',
+        'not allowed to send',
+        'not authorized',
+        'testing emails',
+        'send-0008',
+        '`from`',
+        'from.email',
+    ];
+    private const RECIPIENT = [
+        'recipient',
+        "'to'",
+        'inactive',
+        'not a valid address',
+        'invalid email',
+        'mj-0013',
+        '`to`',
+        '.to.',
+        '.cc.',
+        '.bcc.',
+    ];
 
     /**
      * True if the plugin supports this mail service.
@@ -51,68 +104,96 @@ final class Providers
     }
 
     /**
-     * The services with the fields their access data needs and a note on where to find the key.
+     * The services with the fields their sign-in details needs and a note on where to find the key.
      */
     public static function all(): array
     {
         return [
             'brevo' => [
                 'label' => 'Brevo',
-                'secret' => false, 'domain' => false, 'regions' => false,
-                'hint' => __('In your Brevo account, open “SMTP & API” and create a key on the tab “API keys”. The sender address must be a confirmed sender in Brevo.', 's-edv-mail'),
+                'secret' => false,
+                'domain' => false,
+                'regions' => false,
+                'hint' => __('In your Brevo account, open “SMTP & API” and create a key on the tab “API keys”. The sender address must be a confirmed sender in Brevo. Images embedded in an email arrive as attachments, because Brevo does not support them.', 's-edv-mail'),
             ],
             'mailgun' => [
                 'label' => 'Mailgun',
-                'secret' => false, 'domain' => true, 'regions' => true,
+                'secret' => false,
+                'domain' => true,
+                'regions' => true,
                 'hint' => __('In your Mailgun account, open the settings of the sending domain and add a sending key under “Sending API keys”. Choose the region in which the domain was created.', 's-edv-mail'),
             ],
             'sendgrid' => [
                 'label' => 'SendGrid',
-                'secret' => false, 'domain' => false, 'regions' => true,
+                'secret' => false,
+                'domain' => false,
+                'regions' => true,
                 'hint' => __('In your SendGrid account, open “Settings”, “API Keys” and create a key with the permission “Mail Send”. Choose the European Union only for an EU subuser.', 's-edv-mail'),
             ],
             'postmark' => [
                 'label' => 'Postmark',
-                'secret' => false, 'domain' => false, 'regions' => false,
+                'secret' => false,
+                'domain' => false,
+                'regions' => false,
                 'hint' => __('In your Postmark account, open the server and copy the Server API token from the tab “API Tokens”. The sender address must be a confirmed sender signature.', 's-edv-mail'),
             ],
             'mailjet' => [
                 'label' => 'Mailjet',
-                'secret' => true, 'domain' => false, 'regions' => false,
+                'secret' => true,
+                'domain' => false,
+                'regions' => false,
                 'hint' => __('In your Mailjet account, open “Account settings”, “API keys”. Enter the API key and the secret key. The sender address must be a confirmed sender in Mailjet.', 's-edv-mail'),
             ],
             'smtp2go' => [
                 'label' => 'SMTP2GO',
-                'secret' => false, 'domain' => false, 'regions' => true,
+                'secret' => false,
+                'domain' => false,
+                'regions' => true,
                 'hint' => __('In your SMTP2GO account, open “Sending”, “API Keys” and add a key. The sender address or its domain must be confirmed there. Choose the European Union to keep the data on servers in the EU.', 's-edv-mail'),
             ],
             'resend' => [
                 'label' => 'Resend',
-                'secret' => false, 'domain' => false, 'regions' => false,
+                'secret' => false,
+                'domain' => false,
+                'regions' => false,
                 'hint' => __('In your Resend account, open “API Keys” and create a key with sending access. The domain of the sender address must be confirmed in Resend.', 's-edv-mail'),
             ],
         ];
     }
 
     /**
-     * Reports whether the access data is enough to send.
+     * Reports whether the sign-in details is enough to send.
      */
     public static function complete(array $api): bool
     {
         $service = self::all()[$api['provider'] ?? ''] ?? null;
-        return $service !== null
-            && ($api['key'] ?? '') !== ''
-            && (!$service['secret'] || ($api['secret'] ?? '') !== '')
-            && (!$service['domain'] || Host::valid((string) ($api['domain'] ?? '')));
+        return $service !== null &&
+            ($api['key'] ?? '') !== '' &&
+            (!$service['secret'] || ($api['secret'] ?? '') !== '') &&
+            (!$service['domain'] || Host::valid((string) ($api['domain'] ?? '')));
     }
 
     /**
-     * Checks the access data from a form and returns the values to store. Adds the problems found to $errors, and with any
+     * Whether a settings file names the same sending domain as the saved connection. A key of Mailgun can belong to one domain,
+     * so the saved one does not fit another.
+     */
+    public static function same_domain(array $row, array $saved): bool
+    {
+        return strtolower(Settings::clean_line($row['api_domain'] ?? '')) === ($saved['api_domain'] ?? '');
+    }
+
+    /**
+     * Checks the sign-in details from a form and returns the values to store. Adds the problems found to $errors, and with any
      * problem the caller stores nothing.
      * Saved keys stay in place while their field is left empty.
      */
-    public static function changes(string $provider, array $row, array $saved, array &$errors, bool $required = false): array
-    {
+    public static function changes(
+        string $provider,
+        array $row,
+        array $saved,
+        array &$errors,
+        bool $required = false,
+    ): array {
         $service = self::all()[$provider] ?? null;
         if ($service === null) {
             $errors[] = __('Choose a valid sending method.', 's-edv-mail');
@@ -123,7 +204,11 @@ final class Providers
         $domain = strtolower(Settings::clean_line($row['api_domain'] ?? ''));
         $changes = [
             'api_key' => $key !== '' ? Vault::lock($key) : (string) ($saved['api_key'] ?? ''),
-            'api_secret' => !$service['secret'] ? '' : ($secret !== '' ? Vault::lock($secret) : (string) ($saved['api_secret'] ?? '')),
+            'api_secret' => !$service['secret']
+                ? ''
+                : ($secret !== ''
+                    ? Vault::lock($secret)
+                    : (string) ($saved['api_secret'] ?? '')),
             'api_region' => $service['regions'] && Settings::clean_line($row['api_region'] ?? '') === 'eu' ? 'eu' : '',
             'api_domain' => $service['domain'] ? $domain : '',
         ];
@@ -150,18 +235,39 @@ final class Providers
     {
         $provider = (string) ($api['provider'] ?? '');
         if (!self::complete($api)) {
-            return self::failure('configuration', __('The access data of the mail service is not complete.', 's-edv-mail'));
+            return self::failure(
+                'configuration',
+                __('The sign-in details of the mail service are not complete.', 's-edv-mail'),
+            );
         }
-        // Mailgun gets the finished message, so its files are only measured.
-        $message = $provider === 'mailgun' ? self::measured($mailer) : self::message($mailer);
+        // Mailgun gets the finished message, so its structure stays and its files are only measured.
+        $boundary = $provider === 'mailgun' ? '' : $mailer->s_edv_mail_boundary();
+        $parts = $boundary !== '' ? self::parts((string) $mailer->Body, $boundary) : [];
+        if ($parts === null) {
+            return ['reason' => 'structure'] +
+                self::failure(
+                    'message',
+                    __('This email already has a file or several texts inside its content. A mail service would lose a part of it, so the email was not handed over.', 's-edv-mail'),
+                );
+        }
+        $message = $provider === 'mailgun' ? self::measured($mailer) : self::message($mailer, $provider, $parts);
         if ($message === null) {
-            return ['reason' => 'unreadable'] + self::failure('message', __('An attachment could not be read.', 's-edv-mail'));
+            return ['reason' => 'unreadable'] +
+                self::failure('message', __('An attachment could not be read.', 's-edv-mail'));
         }
         if ($message === []) {
-            return ['reason' => 'too_large'] + self::failure('message', __('The attachments are larger than 25 MB. Mail services do not take emails of that size.', 's-edv-mail'));
+            return ['reason' => 'too_large'] +
+                self::failure(
+                    'message',
+                    __('The attachments are larger than 25 MB. Mail services do not take emails of that size.', 's-edv-mail'),
+                );
         }
         if ($provider !== 'mailgun' && $message['to'] === []) {
-            return ['reason' => 'no_to'] + self::failure('recipient', __('This mail service needs at least one recipient in the “To” field.', 's-edv-mail'));
+            return ['reason' => 'no_to'] +
+                self::failure(
+                    'recipient',
+                    __('This mail service needs at least one recipient in the “To” field.', 's-edv-mail'),
+                );
         }
         $request = match ($provider) {
             'brevo' => self::brevo($api, $message),
@@ -173,7 +279,10 @@ final class Providers
             'resend' => self::resend($api, $message),
         };
         if (!is_string($request['body'])) {
-            return self::failure('message', __('The email contains characters that could not be prepared for the mail service.', 's-edv-mail'));
+            return self::failure(
+                'message',
+                __('The email contains characters that could not be prepared for the mail service.', 's-edv-mail'),
+            );
         }
 
         $response = wp_remote_post($request['url'], [
@@ -185,18 +294,22 @@ final class Providers
             'limit_response_size' => self::MAX_ANSWER,
         ]);
         if (is_wp_error($response)) {
-            return self::failure('connection', self::redact($response->get_error_message(), $api), 0, !self::sent_nothing($response));
+            return self::failure(
+                'connection',
+                self::redact($response->get_error_message(), $api),
+                0,
+                !self::sent_nothing($response),
+            );
         }
 
         $status = (int) wp_remote_retrieve_response_code($response);
         $raw = (string) wp_remote_retrieve_body($response);
         $data = json_decode($raw, true, 32, JSON_BIGINT_AS_STRING);
         $data = is_array($data) ? $data : [];
-        if ($status >= 200 && $status < 300 && self::accepted($provider, $data)) {
-            return [
-                'ok' => true,
-                'id' => Settings::clean_line(self::message_id($provider, $data, $response)),
-            ];
+        $success = $status >= 200 && $status < 300;
+        $id = Settings::clean_line($request['id'] ?? self::message_id($provider, $data, $response));
+        if ($success && self::accepted($provider, $data, $raw, $id, $status)) {
+            return ['ok' => true, 'id' => $id];
         }
 
         $answer = $data !== [] ? self::answer_text($data) : '';
@@ -204,22 +317,34 @@ final class Providers
             $answer = Settings::clean_line(wp_strip_all_tags($raw));
         }
         $answer = Settings::utf8(self::redact($answer, $api), self::MAX_TEXT);
-        // An address in the answer says nothing about the reason.
-        $plain = (string) preg_replace('/\S+@\S+/', '', strtolower($answer));
-        $category = self::category($provider, $status, $plain);
+        // An address in the answer and the domain of the sender say nothing about the reason.
+        $domains = array_filter([
+            strtolower((string) ($api['domain'] ?? '')),
+            strtolower(substr((string) strrchr($mailer->From, '@'), 1)),
+        ]);
+        $plain = str_replace($domains, '', (string) preg_replace('/\S+@\S+/', '', strtolower($answer)));
+        // The words of a page that does not come from the service give no reason.
+        $unclear = $success && !self::refused($provider, $data);
+        $category = $unclear ? 'mail_error' : self::category($provider, $status, $plain);
         // Status 429 means that the service has not worked on the request. Only then is another attempt safe.
-        // The service can name the domain of the sender, which says nothing about the limit either.
-        $domains = array_filter([strtolower((string) ($api['domain'] ?? '')), strtolower(substr((string) strrchr($mailer->From, '@'), 1))]);
-        $throttled = $status === 429 && $category === 'limit' && !self::mentions(str_replace($domains, '', $plain), self::USED_UP);
-        return ['temporary' => $throttled, 'retry_after' => $throttled ? self::retry_after($response) : 0] + self::failure(
-            $category,
-            /* translators: 1: name of a mail service, 2: answer of the service. */
-            sprintf(__('%1$s did not accept the email: %2$s', 's-edv-mail'), self::all()[$provider]['label'], $answer !== '' ? $answer : 'HTTP ' . $status),
-            $status,
-            // A success status without a readable answer does not say whether the service took the email. SMTP2GO counts what it
-            // sent. If that is not zero, another attempt could reach someone twice.
-            $status >= 500 || ($status >= 200 && $status < 300 && $data === []) || (int) ($data['data']['succeeded'] ?? 0) > 0
-        );
+        $throttled = $status === 429 && $category === 'limit' && !self::mentions($plain, self::USED_UP);
+        return ['temporary' => $throttled, 'retry_after' => $throttled ? self::retry_after($response) : 0] +
+            self::failure(
+                $category,
+                sprintf(
+                    $unclear
+                    /* translators: 1: name of a mail service, 2: answer of the service. */
+                        ? __('It is unclear whether %1$s accepted the email. The answer was: %2$s', 's-edv-mail')
+                    /* translators: 1: name of a mail service, 2: answer of the service. */
+                        : __('%1$s did not accept the email: %2$s', 's-edv-mail'),
+                    self::all()[$provider]['label'],
+                    $answer !== '' ? $answer : 'HTTP ' . $status,
+                ),
+                $status,
+                // A success status without the usual answer does not say whether the service took the email. SMTP2GO counts what it
+                // sent. If that is not zero, another attempt could reach someone twice.
+                $status >= 500 || $unclear || (int) ($data['data']['succeeded'] ?? 0) > 0,
+            );
     }
 
     /**
@@ -228,10 +353,14 @@ final class Providers
     public static function sent_nothing(\WP_Error $error): bool
     {
         $text = $error->get_error_message();
-        return $error->get_error_code() === 'http_request_not_executed'
-            || (preg_match('/cURL error (\d+)/', $text, $found) === 1 && in_array((int) $found[1], self::NOT_SENT, true))
+        return $error->get_error_code() === 'http_request_not_executed' ||
+            (preg_match('/cURL error (\d+)/', $text, $found) === 1 &&
+                in_array((int) $found[1], self::NOT_SENT, true)) ||
             // Error 28 is any time limit. Only these texts say that it ended before the connection was open.
-            || preg_match('/cURL error 28: (?:Connection time|Resolving timed out|Failed to connect|SSL connection timeout)/i', $text) === 1;
+            preg_match(
+                '/cURL error 28: (?:Connection time|Resolving timed out|Failed to connect|SSL connection timeout)/i',
+                $text,
+            ) === 1;
     }
 
     /**
@@ -244,7 +373,8 @@ final class Providers
         $value = trim((string) (is_array($value) ? end($value) : $value));
         $seconds = match (true) {
             preg_match('/^\d{1,9}$/D', $value) === 1 => (int) $value,
-            preg_match('/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/D', $value) === 1 => (int) strtotime($value) - time(),
+            preg_match('/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/D', $value) === 1
+                => (int) strtotime($value) - time(),
             default => 0,
         };
         return max(0, min($seconds, 5 * WEEK_IN_SECONDS));
@@ -256,8 +386,12 @@ final class Providers
     private static function failure(string $failure, string $message, int $status = 0, bool $uncertain = false): array
     {
         return [
-            'ok' => false, 'id' => '', 'failure' => $failure, 'message' => $message,
-            'status' => $status, 'uncertain' => $uncertain,
+            'ok' => false,
+            'id' => '',
+            'failure' => $failure,
+            'message' => $message,
+            'status' => $status,
+            'uncertain' => $uncertain,
         ];
     }
 
@@ -271,21 +405,41 @@ final class Providers
         // Mailgun and Mailjet sign in with a Base64 value built from the key, which an answer could repeat as well.
         $secrets = array_filter(
             [$key, $secret, base64_encode('api:' . $key), base64_encode($key . ':' . $secret)],
-            static fn(string $value): bool => strlen($value) >= 6
+            static fn(string $value): bool => strlen($value) >= 6,
         );
         return str_replace($secrets, '***', $text);
     }
 
     /**
-     * Some services answer with a success status although they refused the message.
+     * True if the answer to a success status confirms the message in the way of this service. Any other answer can come from a
+     * proxy or firewall in between. $id is the number the service gave the email.
      */
-    private static function accepted(string $provider, array $data): bool
+    private static function accepted(string $provider, array $data, string $raw, string $id, int $status): bool
     {
         return match ($provider) {
-            'postmark' => (int) ($data['ErrorCode'] ?? 0) === 0,
-            'mailjet' => strtolower((string) ($data['Messages'][0]['Status'] ?? '')) === 'success',
-            'smtp2go' => !isset($data['data']['error']) && !isset($data['error']) && (int) ($data['data']['failed'] ?? 0) === 0,
-            default => true,
+            // SendGrid answers without content, so only its own status tells.
+            'sendgrid' => $status === 202 && in_array(trim($raw), ['', '{}'], true),
+            'postmark' => ($data['ErrorCode'] ?? null) === 0 && $id !== '',
+            'mailjet' => ($data['Messages'][0]['Status'] ?? '') === 'success',
+            'smtp2go' => is_int($data['data']['succeeded'] ?? null) &&
+                $data['data']['succeeded'] > 0 &&
+                !self::refused($provider, $data),
+            default => $id !== '' && !isset($data['error']),
+        };
+    }
+
+    /**
+     * True if the service says with a success status that it did not take the message, or not for all recipients.
+     */
+    private static function refused(string $provider, array $data): bool
+    {
+        return match ($provider) {
+            'postmark' => (int) ($data['ErrorCode'] ?? 0) !== 0,
+            'mailjet' => ($data['Messages'][0]['Status'] ?? '') === 'error',
+            'smtp2go' => isset($data['data']['error']) ||
+                isset($data['error']) ||
+                (int) ($data['data']['failed'] ?? 0) > 0,
+            default => false,
         };
     }
 
@@ -299,10 +453,9 @@ final class Providers
             'mailgun', 'resend' => $data['id'] ?? '',
             'sendgrid' => wp_remote_retrieve_header($response, 'x-message-id'),
             'postmark' => $data['MessageID'] ?? '',
-            'mailjet' => $data['Messages'][0]['To'][0]['MessageUUID'] ?? ($data['Messages'][0]['To'][0]['MessageID'] ?? ''),
             'smtp2go' => $data['data']['email_id'] ?? '',
         };
-        return is_scalar($id) ? (string) $id : '';
+        return is_string($id) ? $id : '';
     }
 
     /**
@@ -310,7 +463,20 @@ final class Providers
      */
     private static function answer_text(array $data, bool $inside = false): string
     {
-        $names = ['code', 'message', 'error', 'errors', 'error_code', 'errorcode', 'errormessage', 'errorrelatedto', 'name', 'failures', 'field', 'fieldname'];
+        $names = [
+            'code',
+            'message',
+            'error',
+            'errors',
+            'error_code',
+            'errorcode',
+            'errormessage',
+            'errorrelatedto',
+            'name',
+            'failures',
+            'field',
+            'fieldname',
+        ];
         $parts = [];
         foreach ($data as $key => $value) {
             $named = is_string($key) ? in_array(strtolower($key), $names, true) : $inside;
@@ -377,7 +543,11 @@ final class Providers
     {
         $remaining = self::MAX_FILES;
         foreach ($mailer->getAttachments() as $file) {
-            $size = $file[5] ? strlen((string) $file[0]) : (is_readable((string) $file[0]) ? filesize((string) $file[0]) : false);
+            $size = $file[5]
+                ? strlen((string) $file[0])
+                : (is_readable((string) $file[0])
+                    ? filesize((string) $file[0])
+                    : false);
             if ($size === false) {
                 return null;
             }
@@ -399,37 +569,49 @@ final class Providers
     }
 
     /**
-     * Reads the parts of the message from the mailer: addresses, subject, text, attachments and extra headers.
+     * The text in UTF-8. With an unknown character set it is read as Windows-1252, and where PHP cannot convert texts at all,
+     * characters outside of ASCII are replaced.
+     */
+    private static function to_utf8(string $text, string $charset): string
+    {
+        if ($text === '' || strcasecmp($charset, 'utf-8') === 0) {
+            return $text;
+        }
+        if (!function_exists('mb_convert_encoding')) {
+            return Settings::readable($text);
+        }
+        try {
+            return (string) mb_convert_encoding($text, 'UTF-8', $charset);
+        } catch (\ValueError $error) {
+            return Settings::readable($text);
+        }
+    }
+
+    /**
+     * Reads the message from the mailer for this service: addresses, subject, text, attachments and extra headers. A calendar
+     * becomes a file. $parts are the texts of a finished multipart text, or empty without one.
      * Returns null if an attachment cannot be read and an empty array if the attachments are too large.
      */
-    private static function message(Mailer $mailer): ?array
+    private static function message(Mailer $mailer, string $provider, array $parts): ?array
     {
-        $utf8 = static function ($value) use ($mailer): string {
-            $value = (string) $value;
-            if (strcasecmp((string) $mailer->CharSet, 'utf-8') === 0 || $value === '') {
-                return $value;
-            }
-            try {
-                return (string) mb_convert_encoding($value, 'UTF-8', (string) $mailer->CharSet);
-            } catch (\ValueError $error) {
-                return $value;
-            }
-        };
+        $utf8 = static fn($value): string => self::to_utf8((string) $value, (string) $mailer->CharSet);
         // Values that become a header at the mail service stay on one line.
         $line = static fn($value): string => trim((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $utf8($value)));
-        $people = static fn(array $list): array => array_values(array_map(
-            static fn(array $entry): array => ['email' => $line($entry[0]), 'name' => $line($entry[1] ?? '')],
-            $list
-        ));
-        $boundary = $mailer->s_edv_mail_boundary();
-        $parts = $boundary !== '' ? self::parts((string) $mailer->Body, $boundary) : [];
+        $people = static fn(array $list): array => array_values(
+            array_map(
+                static fn(array $entry): array => ['email' => $line($entry[0]), 'name' => $line($entry[1] ?? '')],
+                $list,
+            ),
+        );
         $html = $mailer->s_edv_mail_html();
 
         $files = [];
         $remaining = self::MAX_FILES;
         foreach ($mailer->getAttachments() as $file) {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads a local attachment that PHPMailer has already checked, with a size limit.
-            $bytes = $file[5] ? (string) $file[0] : file_get_contents((string) $file[0], false, null, 0, $remaining + 1);
+            $bytes = $file[5]
+                ? (string) $file[0]
+                : file_get_contents((string) $file[0], false, null, 0, $remaining + 1);
             if ($bytes === false) {
                 return null;
             }
@@ -447,11 +629,25 @@ final class Providers
                 'cid' => $inline ? (string) $file[7] : '',
             ];
         }
+        // The services know no text of this type, and some refuse an empty one, so the text is a space then.
+        $calendar = !$html && stripos(trim((string) $mailer->ContentType), 'text/calendar') === 0;
+        // PHPMailer itself only sends an invitation along with an email that has a plain text next to the HTML.
+        $invitation = $calendar ? $mailer->Body : ($mailer->AltBody !== '' ? $mailer->Ical : '');
+        if (!empty($invitation)) {
+            $files[] = [
+                'name' => 'invite.ics',
+                'type' => 'text/calendar',
+                // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- mail services expect attachments in Base64.
+                'content' => base64_encode($utf8($invitation)),
+                'inline' => false,
+                'cid' => '',
+            ];
+        }
 
         $headers = [];
         foreach ($mailer->getCustomHeaders() as $custom) {
             $name = (string) ($custom[0] ?? '');
-            if (self::passes($name)) {
+            if (self::passes($name, $provider)) {
                 $headers[$name] = $line($custom[1] ?? '');
             }
         }
@@ -464,7 +660,11 @@ final class Providers
             'reply_to' => $people($mailer->getReplyToAddresses()),
             'subject' => $line($mailer->Subject),
             'html' => $parts['text/html'] ?? ($html ? $utf8($mailer->Body) : ''),
-            'text' => $parts !== [] ? $parts['text/plain'] ?? '' : $utf8($html ? $mailer->AltBody : $mailer->Body),
+            'text' => match (true) {
+                $parts !== [] => $parts['text/plain'] ?? '',
+                $calendar => ' ',
+                default => $utf8($html ? $mailer->AltBody : $mailer->Body),
+            },
             'files' => $files,
             'headers' => $headers,
         ];
@@ -472,29 +672,38 @@ final class Providers
 
     /**
      * Text and HTML of a finished multipart text, because the services build that structure themselves.
-     * Returns an empty array if the text does not have the announced structure.
+     * Returns an empty array if the text does not have the announced structure, and null if a part of it would get lost: a
+     * file, a second text of the same kind or an inner structure that cannot be read.
      */
-    private static function parts(string $body, string $boundary): array
+    private static function parts(string $body, string $boundary): ?array
     {
         $found = [];
         foreach (array_slice(explode('--' . $boundary, str_replace("\r\n", "\n", $body)), 1) as $part) {
             if (str_starts_with($part, '--') || !str_contains($part, "\n\n")) {
                 continue;
             }
-            [$head, $content] = explode("\n\n", ltrim($part, "\n"), 2);
-            $value = static fn(string $pattern, string $standard): string => preg_match($pattern, $head, $match) === 1 ? strtolower(trim($match[1])) : $standard;
+            [$head, $content] = explode("\n\n", $part, 2);
+            $value = static fn(string $pattern, string $standard): string => preg_match($pattern, $head, $match) === 1
+                ? strtolower(trim($match[1]))
+                : $standard;
             $type = $value('/^content-type:\s*([^;\s]+)/im', 'text/plain');
-            if (str_starts_with($type, 'multipart/') && preg_match('/boundary=\s*"?([^";\n]+)/i', $head, $inner) === 1) {
-                $inside = self::parts($content, trim($inner[1]));
-                if ($inside === []) {
-                    return [];
+            if (str_starts_with($type, 'multipart/')) {
+                $inside =
+                    preg_match('/boundary=\s*"?([^";\n]+)/i', $head, $inner) === 1
+                        ? self::parts($content, trim($inner[1]))
+                        : null;
+                if (!$inside || array_intersect_key($found, $inside)) {
+                    return null;
                 }
                 $found += $inside;
                 continue;
             }
-            // A file inside the text would be lost.
-            if (!in_array($type, ['text/plain', 'text/html'], true)) {
-                return [];
+            if (
+                !in_array($type, ['text/plain', 'text/html'], true) ||
+                isset($found[$type]) ||
+                preg_match('/^content-disposition:\s*attachment/im', $head) === 1
+            ) {
+                return null;
             }
             $content = match ($value('/^content-transfer-encoding:\s*(\S+)/im', '')) {
                 // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- transfer encoding of an email part.
@@ -502,32 +711,27 @@ final class Providers
                 'quoted-printable' => quoted_printable_decode($content),
                 default => $content,
             };
-            $charset = $value('/charset=\s*"?([^";\s]+)/i', 'utf-8');
-            if ($charset !== 'utf-8') {
-                try {
-                    $content = (string) mb_convert_encoding($content, 'UTF-8', $charset);
-                } catch (\ValueError $error) {
-                    $content = Settings::utf8($content, strlen($content) * 3);
-                }
-            }
-            $found += [$type => rtrim($content, "\n")];
+            $found[$type] = rtrim(self::to_utf8($content, $value('/charset=\s*"?([^";\s]+)/i', 'utf-8')), "\n");
         }
         return $found;
     }
 
     /**
-     * Only extra headers are passed on. The services set the standard headers themselves and refuse copies of them.
-     * Headers that steer a mail service, such as tags, scheduling or tracking switches, are not passed on either.
+     * True for an extra header that goes to this service. The services set the standard headers themselves and refuse copies
+     * of them. Headers that steer a mail service, such as tags, scheduling or tracking switches, are not passed on either.
      */
-    private static function passes(string $name): bool
+    private static function passes(string $name, string $provider): bool
     {
         $name = strtolower($name);
+        if (isset(self::CONVERSATION[$name])) {
+            return in_array($provider, self::CONVERSATION[$name], true);
+        }
         if (in_array($name, ['list-unsubscribe', 'list-unsubscribe-post', 'precedence', 'auto-submitted'], true)) {
             return true;
         }
-        return str_starts_with($name, 'x-')
-            && !in_array($name, ['x-mailer', 'x-feedback-id', 'x-csa-complaints'], true)
-            && preg_match(self::CONTROL_HEADER, $name) !== 1;
+        return str_starts_with($name, 'x-') &&
+            !in_array($name, ['x-mailer', 'x-feedback-id', 'x-csa-complaints'], true) &&
+            preg_match(self::CONTROL_HEADER, $name) !== 1;
     }
 
     /**
@@ -576,7 +780,10 @@ final class Providers
      */
     private static function brevo(array $api, array $message): array
     {
-        $person = static fn(array $entry): array => array_filter(['email' => $entry['email'], 'name' => mb_substr($entry['name'], 0, 70)]);
+        $person = static fn(array $entry): array => array_filter([
+            'email' => $entry['email'],
+            'name' => mb_substr($entry['name'], 0, 70),
+        ]);
         $payload = [
             'sender' => $person($message['from']),
             'to' => array_map($person, $message['to']),
@@ -604,7 +811,11 @@ final class Providers
         }
         return [
             'url' => 'https://api.brevo.com/v3/smtp/email',
-            'headers' => ['api-key' => $api['key'], 'accept' => 'application/json', 'content-type' => 'application/json'],
+            'headers' => [
+                'api-key' => $api['key'],
+                'accept' => 'application/json',
+                'content-type' => 'application/json',
+            ],
             'body' => self::json($payload),
         ];
     }
@@ -618,7 +829,6 @@ final class Providers
     private static function mailgun(array $api, Mailer $mailer, string $header, string $body): array
     {
         $boundary = 'sedvmail' . bin2hex(random_bytes(16));
-        // The finished message is passed on as it is, so headers that steer the mail service are taken out here.
         $kept = [];
         $skip = false;
         foreach (preg_split('/\r?\n/', rtrim($header, "\r\n")) as $row) {
@@ -627,19 +837,41 @@ final class Providers
                 $kept[] = $row;
             }
         }
-        $header = implode("\n", $kept);
         // PHPMailer ends lines for this transport the way the server system does. A message handed over as a file needs CRLF.
-        $mime = Mailer::normalizeBreaks(rtrim($header, "\r\n") . "\n\n" . $body, "\r\n");
+        $mime = Mailer::normalizeBreaks(implode("\n", $kept) . "\n\n" . $body, "\r\n");
         $parts = '';
         $recipients = array_merge($mailer->getToAddresses(), $mailer->getCcAddresses(), $mailer->getBccAddresses());
         foreach (array_column($recipients, 0) as $address) {
-            $parts .= '--' . $boundary . "\r\n" . 'Content-Disposition: form-data; name="to"' . "\r\n\r\n" . $address . "\r\n";
+            $parts .=
+                '--' .
+                $boundary .
+                "\r\n" .
+                'Content-Disposition: form-data; name="to"' .
+                "\r\n\r\n" .
+                $address .
+                "\r\n";
         }
-        $parts .= '--' . $boundary . "\r\n" . 'Content-Disposition: form-data; name="message"; filename="message.mime"' . "\r\n"
-            . 'Content-Type: message/rfc822' . "\r\n\r\n" . $mime . "\r\n"
-            . '--' . $boundary . '--' . "\r\n";
+        $parts .=
+            '--' .
+            $boundary .
+            "\r\n" .
+            'Content-Disposition: form-data; name="message"; filename="message.mime"' .
+            "\r\n" .
+            'Content-Type: message/rfc822' .
+            "\r\n\r\n" .
+            $mime .
+            "\r\n" .
+            '--' .
+            $boundary .
+            '--' .
+            "\r\n";
         return [
-            'url' => 'https://' . self::region_host($api, 'api.mailgun.net', 'api.eu.mailgun.net') . '/v3/' . rawurlencode($api['domain']) . '/messages.mime',
+            'url' =>
+                'https://' .
+                self::region_host($api, 'api.mailgun.net', 'api.eu.mailgun.net') .
+                '/v3/' .
+                rawurlencode($api['domain']) .
+                '/messages.mime',
             'headers' => [
                 // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic sign-in.
                 'authorization' => 'Basic ' . base64_encode('api:' . $api['key']),
@@ -656,7 +888,10 @@ final class Providers
      */
     private static function sendgrid(array $api, array $message): array
     {
-        $person = static fn(array $entry): array => array_filter(['email' => $entry['email'], 'name' => $entry['name']]);
+        $person = static fn(array $entry): array => array_filter([
+            'email' => $entry['email'],
+            'name' => $entry['name'],
+        ]);
         $recipients = ['to' => array_map($person, $message['to'])];
         foreach (['cc', 'bcc'] as $kind) {
             if ($message[$kind]) {
@@ -686,10 +921,13 @@ final class Providers
             $payload['headers'] = $message['headers'];
         }
         foreach ($message['files'] as $file) {
-            $payload['attachments'][] = [
-                'content' => $file['content'], 'filename' => $file['name'], 'type' => $file['type'],
-                'disposition' => $file['inline'] ? 'inline' : 'attachment',
-            ] + ($file['inline'] ? ['content_id' => $file['cid']] : []);
+            $payload['attachments'][] =
+                [
+                    'content' => $file['content'],
+                    'filename' => $file['name'],
+                    'type' => $file['type'],
+                    'disposition' => $file['inline'] ? 'inline' : 'attachment',
+                ] + ($file['inline'] ? ['content_id' => $file['cid']] : []);
         }
         return [
             'url' => 'https://' . self::region_host($api, 'api.sendgrid.com', 'api.eu.sendgrid.com') . '/v3/mail/send',
@@ -726,12 +964,17 @@ final class Providers
             $payload['Headers'][] = ['Name' => $name, 'Value' => $value];
         }
         foreach ($message['files'] as $file) {
-            $payload['Attachments'][] = ['Name' => $file['name'], 'Content' => $file['content'], 'ContentType' => $file['type']]
-                + ($file['inline'] ? ['ContentID' => 'cid:' . $file['cid']] : []);
+            $payload['Attachments'][] =
+                ['Name' => $file['name'], 'Content' => $file['content'], 'ContentType' => $file['type']] +
+                ($file['inline'] ? ['ContentID' => 'cid:' . $file['cid']] : []);
         }
         return [
             'url' => 'https://api.postmarkapp.com/email',
-            'headers' => ['x-postmark-server-token' => $api['key'], 'accept' => 'application/json', 'content-type' => 'application/json'],
+            'headers' => [
+                'x-postmark-server-token' => $api['key'],
+                'accept' => 'application/json',
+                'content-type' => 'application/json',
+            ],
             'body' => self::json($payload),
         ];
     }
@@ -739,12 +982,18 @@ final class Providers
     // Mailjet ----------------------------------------------------------------
 
     /**
-     * Request for the API of Mailjet. It takes only one address for replies.
+     * Request for the API of Mailjet. It takes only one address for replies. Mailjet numbers every recipient on its own, so the
+     * email gets a CustomID, which the reports of Mailjet repeat for all of them.
      */
     private static function mailjet(array $api, array $message): array
     {
-        $person = static fn(array $entry): array => array_filter(['Email' => $entry['email'], 'Name' => $entry['name']]);
+        $person = static fn(array $entry): array => array_filter([
+            'Email' => $entry['email'],
+            'Name' => $entry['name'],
+        ]);
+        $id = wp_generate_uuid4();
         $mail = [
+            'CustomID' => $id,
             'From' => $person($message['from']),
             'To' => array_map($person, $message['to']),
             'Subject' => $message['subject'],
@@ -776,6 +1025,7 @@ final class Providers
             }
         }
         return [
+            'id' => $id,
             'url' => 'https://api.mailjet.com/v3.1/send',
             'headers' => [
                 // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic sign-in.
@@ -811,7 +1061,10 @@ final class Providers
             $payload['text_body'] = $text;
         }
         if ($message['reply_to']) {
-            $payload['custom_headers'][] = ['header' => 'Reply-To', 'value' => implode(', ', self::mailboxes($message['reply_to']))];
+            $payload['custom_headers'][] = [
+                'header' => 'Reply-To',
+                'value' => implode(', ', self::mailboxes($message['reply_to'])),
+            ];
         }
         foreach ($message['headers'] as $name => $value) {
             $payload['custom_headers'][] = ['header' => $name, 'value' => $value];
@@ -826,7 +1079,11 @@ final class Providers
         }
         return [
             'url' => 'https://' . self::region_host($api, 'api.smtp2go.com', 'eu-api.smtp2go.com') . '/v3/email/send',
-            'headers' => ['x-smtp2go-api-key' => $api['key'], 'accept' => 'application/json', 'content-type' => 'application/json'],
+            'headers' => [
+                'x-smtp2go-api-key' => $api['key'],
+                'accept' => 'application/json',
+                'content-type' => 'application/json',
+            ],
             'body' => self::json($payload),
         ];
     }
@@ -859,8 +1116,9 @@ final class Providers
             $payload['headers'] = $message['headers'];
         }
         foreach ($message['files'] as $file) {
-            $payload['attachments'][] = ['filename' => $file['name'], 'content' => $file['content'], 'content_type' => $file['type']]
-                + ($file['inline'] ? ['content_id' => $file['cid']] : []);
+            $payload['attachments'][] =
+                ['filename' => $file['name'], 'content' => $file['content'], 'content_type' => $file['type']] +
+                ($file['inline'] ? ['content_id' => $file['cid']] : []);
         }
         return [
             'url' => 'https://api.resend.com/emails',

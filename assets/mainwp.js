@@ -64,11 +64,16 @@
 
     buttons.forEach(function (button) {
         button.addEventListener('click', function () {
+            var boxes = Array.from(root.querySelectorAll('tbody input:checked'));
+            var done = 0;
+            if (boxes.length === 0) {
+                status.textContent = config.none;
+                return;
+            }
             if (button.dataset.question && !window.confirm(button.dataset.question)) {
                 return;
             }
-            var boxes = Array.from(root.querySelectorAll('tbody input:checked'));
-            var done = 0;
+            status.textContent = '0 / ' + boxes.length;
             lock(true);
             // One website after the other, so many websites do not start their work at the same time.
             boxes.reduce(function (chain, box) {

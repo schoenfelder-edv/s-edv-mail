@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -23,38 +24,43 @@ final class Fields
     }
 
     /**
-     * Opens a form for admin-post.php with its action, nonce and hidden fields. The caller closes the form.
+     * Opens a form for admin-post.php with its action, nonce and hidden fields. The caller closes the form. After a step back
+     * the browser would restore choices and ticks without the fields that depend on them, so this is turned off.
      */
     public static function form_open(string $action, string $nonce, array $hidden = []): void
     {
         ?>
-        <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
+        <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" autocomplete="off">
             <input type="hidden" name="action" value="<?php echo esc_attr($action); ?>">
             <?php wp_nonce_field($nonce); ?>
             <?php foreach ($hidden as $name => $value) : ?>
-                <input type="hidden" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($value); ?>">
+                <input type="hidden" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_textarea((string) $value); // esc_attr() would leave entities in the value as they are. ?>">
             <?php endforeach; ?>
         <?php
     }
 
     /**
-     * Opens a card. A step number shows the order in which a screen is filled in.
+     * Opens a card. A step number shows the order in which a screen is filled in. The help button stands next to the heading
+     * and not in it, so that screen readers read the heading alone.
      */
-    public static function card_open(string $title, string $intro = '', string $help = '', int $step = 0, string $id = ''): void
-    {
+    public static function card_open(
+        string $title,
+        string $intro = '',
+        string $help = '',
+        int $step = 0,
+        string $id = '',
+    ): void {
         ?>
         <section class="s-edv-mail-card"<?php echo $id !== '' ? ' id="' . esc_attr($id) . '"' : ''; ?>>
-            <h2>
-                <?php
-                if ($step > 0) {
-                    echo '<span class="s-edv-mail-step" aria-hidden="true">' . esc_html((string) $step) . '</span>';
-                }
-                echo esc_html($title);
-                if ($help !== '') {
-                    Help::button($help);
-                }
-                ?>
-            </h2>
+            <div class="s-edv-mail-head">
+                <h2>
+                    <?php if ($step > 0) : ?>
+                        <span class="s-edv-mail-step"><?php echo esc_html((string) $step); ?></span>
+                    <?php endif; ?>
+                    <?php echo esc_html($title); ?>
+                </h2>
+                <?php Help::button($help); ?>
+            </div>
             <?php if ($intro !== '') : ?>
                 <p class="s-edv-mail-intro"><?php echo esc_html($intro); ?></p>
             <?php endif; ?>
@@ -67,6 +73,42 @@ final class Fields
     public static function card_close(): void
     {
         echo '</section>';
+    }
+
+    /**
+     * Opens a card that is folded up at first, for what few websites need. Its head shows the title and $state, so the state
+     * can be read without opening it. $problem marks a state that needs attention. $open shows the content at once. The
+     * script opens the card for a link to $id or to something in it, and for a field in it that the browser refuses.
+     */
+    public static function fold_open(
+        string $title,
+        string $intro,
+        string $help,
+        bool $open,
+        string $state = '',
+        string $id = '',
+        bool $problem = false,
+    ): void {
+        ?>
+        <details class="s-edv-mail-card"<?php echo $id !== '' ? ' id="' . esc_attr($id) . '"' : ''; ?><?php echo $open ? ' open' : ''; ?>>
+            <summary>
+                <h2><?php echo esc_html($title); ?></h2>
+                <?php if ($state !== '') : ?>
+                    <span class="s-edv-mail-state<?php echo $problem ? ' is-bad' : ''; ?>"><?php echo esc_html($state); ?></span>
+                <?php endif; ?>
+            </summary>
+            <?php if ($intro !== '' || $help !== '') : ?>
+                <p class="s-edv-mail-intro"><?php echo esc_html($intro); ?><?php Help::button($help); ?></p>
+            <?php endif; ?>
+        <?php
+    }
+
+    /**
+     * Closes a card opened with fold_open().
+     */
+    public static function fold_close(): void
+    {
+        echo '</details>';
     }
 
     /**
@@ -100,12 +142,12 @@ final class Fields
     }
 
     /**
-     * Prints a table row with an input field. $args may set the CSS classes, type, limits, placeholder, help topic and
-     * description.
+     * Prints a table row with an input field. $args may set the CSS classes, type, limits, placeholder, help topic,
+     * description and whether the field is required, and an ID where the same field name occurs twice on a screen.
      */
     public static function text(string $name, string $label, $value, array $args = []): void
     {
-        $id = self::id($name);
+        $id = $args['id'] ?? self::id($name);
         ?>
         <tr class="<?php echo esc_attr($args['row'] ?? ''); ?>">
             <th scope="row"><label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label><?php self::help($args); ?></th>
@@ -113,7 +155,7 @@ final class Fields
                 <input class="<?php echo esc_attr($args['class'] ?? 'regular-text'); ?>" id="<?php echo esc_attr($id); ?>"
                     name="<?php echo esc_attr($name); ?>" type="<?php echo esc_attr($args['type'] ?? 'text'); ?>"
                     value="<?php echo esc_textarea((string) $value); // esc_attr() would leave entities in the value as they are and change them with the next save. ?>" placeholder="<?php echo esc_attr($args['placeholder'] ?? ''); ?>"
-                    autocomplete="off" spellcheck="false"<?php echo isset($args['min']) ? ' min="' . esc_attr((string) $args['min']) . '"' : ''; ?><?php echo isset($args['max']) ? ' max="' . esc_attr((string) $args['max']) . '"' : ''; ?><?php echo !empty($args['suggested']) ? ' data-suggested="1"' : ''; ?><?php self::described($id, $args); ?>>
+                    autocomplete="off" spellcheck="false"<?php echo !empty($args['required']) ? ' required' : ''; ?><?php echo isset($args['min']) ? ' min="' . esc_attr((string) $args['min']) . '"' : ''; ?><?php echo isset($args['max']) ? ' max="' . esc_attr((string) $args['max']) . '"' : ''; ?><?php echo !empty($args['suggested']) ? ' data-suggested="1"' : ''; ?><?php self::described($id, $args); ?>>
                 <?php self::description($args['description'] ?? '', $id); ?>
             </td>
         </tr>
@@ -121,7 +163,8 @@ final class Fields
     }
 
     /**
-     * Password style field. The saved value is never printed, an empty field keeps it.
+     * Password style field. The saved value is never printed, an empty field keeps it. $args may set the CSS classes, help
+     * topic, description, the name of a box to remove the value, and whether the field is required.
      */
     public static function secret(string $name, string $label, bool $saved, array $args = []): void
     {
@@ -132,12 +175,12 @@ final class Fields
             <td>
                 <input class="regular-text" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" type="password"
                     value="" autocomplete="new-password" spellcheck="false"
-                    placeholder="<?php echo esc_attr($saved ? __('Saved. Leave empty to keep it.', 's-edv-mail') : ''); ?>"<?php self::described($id, $args); ?>>
+                    placeholder="<?php echo esc_attr($saved ? __('Saved. Leave empty to keep it.', 's-edv-mail') : ''); ?>"<?php echo !empty($args['required']) ? ' required' : ''; ?><?php self::described($id, $args); ?>>
                 <?php if ($saved) : ?>
                     <span class="s-edv-mail-badge is-good"><?php esc_html_e('Saved encrypted', 's-edv-mail'); ?></span>
                 <?php endif; ?>
                 <?php if ($saved && isset($args['remove'])) : ?>
-                    <label class="s-edv-mail-inline"><input type="checkbox" name="<?php echo esc_attr($args['remove']); ?>" value="1"> <?php esc_html_e('Remove', 's-edv-mail'); ?></label>
+                    <label class="s-edv-mail-inline"><input type="checkbox" name="<?php echo esc_attr($args['remove']); ?>" value="1"> <?php esc_html_e('Remove', 's-edv-mail'); ?><span class="screen-reader-text">: <?php echo esc_html($label); ?></span></label>
                 <?php endif; ?>
                 <?php self::description($args['description'] ?? '', $id); ?>
             </td>
@@ -166,8 +209,15 @@ final class Fields
     /**
      * Prints a selection list without a table row around it.
      */
-    public static function options(string $name, array $options, $selected, string $id = '', string $label = '', string $class = '', array $args = []): void
-    {
+    public static function options(
+        string $name,
+        array $options,
+        $selected,
+        string $id = '',
+        string $label = '',
+        string $class = '',
+        array $args = [],
+    ): void {
         ?>
         <select name="<?php echo esc_attr($name); ?>"<?php echo $id !== '' ? ' id="' . esc_attr($id) . '"' : ''; ?><?php echo $label !== '' ? ' aria-label="' . esc_attr($label) . '"' : ''; ?><?php echo $class !== '' ? ' class="' . esc_attr($class) . '"' : ''; ?><?php self::described($id, $args); ?>>
             <?php foreach ($options as $value => $text) : ?>
@@ -178,7 +228,9 @@ final class Fields
     }
 
     /**
-     * Prints a table row with a checkbox. $label stands in the heading column, $text next to the box.
+     * Prints a table row with a checkbox. $label stands in the heading column, $text next to the box. $args may set the CSS
+     * classes, value, description and a question for the script. With always the form sends an empty value for a box without
+     * a tick, for a setting that stays as it is when its field is missing.
      */
     public static function checkbox(string $name, string $label, string $text, bool $checked, array $args = []): void
     {
@@ -187,7 +239,10 @@ final class Fields
         <tr class="<?php echo esc_attr($args['row'] ?? ''); ?>">
             <th scope="row"><?php echo esc_html($label); ?></th>
             <td>
-                <label><input type="checkbox" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($args['value'] ?? '1'); ?>" <?php checked($checked); ?><?php self::described($id, $args); ?>> <?php echo esc_html($text); ?></label>
+                <?php if (!empty($args['always'])) : ?>
+                    <input type="hidden" name="<?php echo esc_attr($name); ?>" value="">
+                <?php endif; ?>
+                <label><input type="checkbox" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($args['value'] ?? '1'); ?>"<?php echo isset($args['class']) ? ' class="' . esc_attr($args['class']) . '"' : ''; ?><?php echo isset($args['question']) ? ' data-question="' . esc_attr($args['question']) . '"' : ''; ?> <?php checked($checked); ?><?php self::described($id, $args); ?>> <?php echo esc_html($text); ?></label>
                 <?php self::description($args['description'] ?? '', $id); ?>
             </td>
         </tr>
@@ -231,22 +286,42 @@ final class Fields
      * for port and encryption only for another port and fills them in for a pair. Only these two fields are saved.
      * $name is the common beginning of the field names, $description stands below the port.
      */
-    public static function port(string $name, $port, string $encryption, string $row = '', string $description = ''): void
-    {
+    public static function port(
+        string $name,
+        $port,
+        string $encryption,
+        string $row = '',
+        string $description = '',
+    ): void {
         $pairs = [
-            '587-tls' => __('587 with STARTTLS (most providers)', 's-edv-mail'),
+            '587-tls' => __('587 with STARTTLS (usual)', 's-edv-mail'),
             '465-ssl' => __('465 with SSL/TLS', 's-edv-mail'),
         ];
         $pair = $port . '-' . $encryption;
-        self::select($name . '[pair]', __('Port and encryption', 's-edv-mail'), $pairs + ['' => __('Other port', 's-edv-mail')], isset($pairs[$pair]) ? $pair : '', [
-            'row' => $row . ' hide-if-no-js',
-            'class' => 's-edv-mail-pair',
-            'help' => 'encryption',
-            'description' => __('If your provider names no port, keep 587. With STARTTLS and SSL/TLS the server’s certificate is always checked.', 's-edv-mail'),
-        ]);
+        self::select(
+            $name . '[pair]',
+            __('Port and encryption', 's-edv-mail'),
+            $pairs + ['' => __('Other port', 's-edv-mail')],
+            isset($pairs[$pair]) ? $pair : '',
+            [
+                'row' => $row . ' hide-if-no-js',
+                'class' => 's-edv-mail-pair',
+                'help' => 'encryption',
+                'description' => __('If your provider names no port, keep 587. With STARTTLS and SSL/TLS the server’s certificate is always checked.', 's-edv-mail'),
+            ],
+        );
         $row .= ' s-edv-mail-other-port';
-        self::text($name . '[port]', __('Port', 's-edv-mail'), $port, ['row' => $row, 'type' => 'number', 'class' => 'small-text', 'min' => 1, 'max' => 65535, 'description' => $description]);
-        self::select($name . '[encryption]', __('Encryption', 's-edv-mail'), self::encryption_options(), $encryption, ['row' => $row]);
+        self::text($name . '[port]', __('Port', 's-edv-mail'), $port, [
+            'row' => $row,
+            'type' => 'number',
+            'class' => 'small-text',
+            'min' => 1,
+            'max' => 65535,
+            'description' => $description,
+        ]);
+        self::select($name . '[encryption]', __('Encryption', 's-edv-mail'), self::encryption_options(), $encryption, [
+            'row' => $row,
+        ]);
     }
 
     /**

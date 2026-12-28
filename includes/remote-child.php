@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -11,7 +12,7 @@ defined('ABSPATH') || exit;
 /**
  * Answers a MainWP dashboard on this website, once the administrator has allowed it in the options.
  *
- * It can read the state, start a test email and set the retention period and the WordPress notifications. Access data, recipients and the
+ * It can read the state, start a test email and set the storage time and the WordPress notifications. Access data, recipients and the
  * content of emails never leave the website this way.
  */
 final class RemoteChild
@@ -45,7 +46,8 @@ final class RemoteChild
             return $information;
         }
         $request = is_string($raw) && strlen($raw) < 10000 ? json_decode($raw, true, 4) : null;
-        return [self::ANSWER => self::answer(is_array($request) ? $request : [])] + (is_array($information) ? $information : []);
+        return [self::ANSWER => self::answer(is_array($request) ? $request : [])] +
+            (is_array($information) ? $information : []);
     }
 
     /**
@@ -60,24 +62,29 @@ final class RemoteChild
             'status' => ['state' => 'ok'] + self::status(),
             'test' => self::test(is_string($request['id'] ?? null) ? $request['id'] : ''),
             'preview' => self::preview(is_array($request['options'] ?? null) ? $request['options'] : []),
-            'options' => self::set(is_array($request['options'] ?? null) ? $request['options'] : [], is_int($request['confirmed'] ?? null) ? $request['confirmed'] : 0),
+            'options' => self::set(
+                is_array($request['options'] ?? null) ? $request['options'] : [],
+                is_int($request['confirmed'] ?? null) ? $request['confirmed'] : 0,
+            ),
             default => ['state' => 'invalid'],
         };
     }
 
     /**
-     * State of the sending in numbers, without addresses or subjects.
+     * State of the sending in numbers, without addresses or subjects. Names it if the database gave no numbers.
      */
     private static function status(): array
     {
         $totals = Reports::totals(7);
         return [
             'version' => VERSION,
-            'active' => Transport::active(),
+            'active' => Settings::enabled(),
             'copy' => SiteCopy::held(),
-            'sent' => $totals['accepted'],
-            'failed' => $totals['failed'],
-            'unclear' => $totals['unclear'],
+            'marked' => SiteCopy::state() === 'copy',
+            'uncounted' => $totals === null,
+            'sent' => $totals['accepted'] ?? 0,
+            'failed' => $totals['failed'] ?? 0,
+            'unclear' => $totals['unclear'] ?? 0,
             'waiting' => Queue::waiting(),
             'problems' => count(Health::problems()),
             'last' => Log::last_accepted(),
@@ -99,7 +106,9 @@ final class RemoteChild
             return $known;
         }
         $to = (string) get_option('admin_email');
-        $answer = ['state' => 'ok', 'accepted' => TestMail::obstacle($to) === '' && TestMail::send($to)['sent']] + self::status();
+        $answer =
+            ['state' => 'ok', 'accepted' => TestMail::obstacle($to) === '' && TestMail::send($to)['sent']] +
+            self::status();
         set_transient($key, $answer, HOUR_IN_SECONDS);
         return $answer;
     }
@@ -115,7 +124,7 @@ final class RemoteChild
     }
 
     /**
-     * Stores the options the dashboard sent. All others stay as they are. If a shorter retention period would delete waiting
+     * Stores the options the dashboard sent. All others stay as they are. If a shorter storage time would delete waiting
      * emails, nothing changes unless their exact number was confirmed.
      */
     private static function set(array $options, int $confirmed): array
@@ -127,7 +136,10 @@ final class RemoteChild
         if ($preview['lost'] > 0 && $preview['lost'] !== $confirmed) {
             return ['state' => 'changed', 'lost' => $preview['lost']] + self::status();
         }
-        $errors = Settings::save_options(array_intersect_key($options, array_flip(self::options())) + ['retention_confirmed' => $confirmed] + Settings::get());
+        $errors = Settings::save_options(
+            array_intersect_key($options, array_flip(self::options())) + ['retention_confirmed' => $confirmed] +
+                Settings::get(),
+        );
         return ['state' => $errors === [] ? 'ok' : 'invalid'] + self::status();
     }
 }

@@ -41,7 +41,6 @@
         });
     });
 
-    /* Prefill server, port and encryption from the chosen mail provider. */
     var preset = document.getElementById('s-edv-mail-preset');
     if (preset && field('host')) {
         Object.keys(config.presets).forEach(function (key) {
@@ -61,24 +60,34 @@
         });
     }
 
-    /* Show only the fields that belong to the chosen sending method and sign-in. */
+    /* A saved password or key only counts for the server, the sign-in or the mail service it was entered for. */
+    [['password', 'host'], ['oauth_client_secret', 'auth'], ['api_key', 'mailer'], ['api_secret', 'mailer']].forEach(function (pair) {
+        document.querySelectorAll('.s-edv-mail table [name$="[' + pair[0] + ']"]').forEach(function (input) {
+            var table = input.closest('table');
+            var owner = table.querySelector('[name$="[' + pair[1] + ']"]');
+            var badge = input.closest('td').querySelector('.s-edv-mail-badge');
+            if (!owner || !badge) {
+                return;
+            }
+            var saved = owner.value;
+            var placeholder = input.placeholder;
+            // A change of the mail provider arrives here after it has filled in the server.
+            table.addEventListener('change', function () {
+                badge.hidden = owner.value !== saved;
+                input.placeholder = badge.hidden ? '' : placeholder;
+            });
+        });
+    });
+
     document.querySelectorAll('.s-edv-mail-method, .s-edv-mail-connection').forEach(function (group) {
         var mailer = group.querySelector('select[name$="[mailer]"]');
         var auth = group.querySelector('select[name$="[auth]"]');
         if (!mailer) {
             return;
         }
-        // The saved keys belong to the service that was chosen when the page was loaded.
-        var savedOption = mailer.querySelector('option[selected]');
-        var savedMailer = savedOption ? savedOption.value : mailer.options[0].value;
-        var keys = group.querySelectorAll('.s-edv-mail-if-service input[type="password"], .s-edv-mail-if-secret input[type="password"]');
-        keys.forEach(function (input) {
-            input.setAttribute('data-placeholder', input.placeholder);
-        });
 
         /**
-         * Shows the fields for the chosen method and sign-in, turns off hidden number fields and marks a key as saved
-         * only for the service it was saved for.
+         * Shows the fields for the chosen method and sign-in and turns off hidden number fields.
          */
         var update = function () {
             var service = config.services[mailer.value];
@@ -106,14 +115,6 @@
                     });
                 });
             });
-            keys.forEach(function (input) {
-                var kept = mailer.value === savedMailer;
-                var badge = input.parentNode.querySelector('.s-edv-mail-badge');
-                input.placeholder = kept ? input.getAttribute('data-placeholder') : '';
-                if (badge) {
-                    badge.hidden = !kept;
-                }
-            });
             group.querySelectorAll('.s-edv-mail-service-hint').forEach(function (hint) {
                 hint.textContent = service ? service.hint : '';
             });
@@ -125,7 +126,6 @@
         update();
     });
 
-    /* Email log: confirm deletions. */
     var apply = document.getElementById('s-edv-mail-bulk-apply');
     var bulk = document.getElementById('s-edv-mail-bulk');
     if (apply && bulk) {
@@ -133,22 +133,87 @@
         bulk.required = true;
         apply.addEventListener('click', function (event) {
             var selected = apply.form.querySelectorAll('input[name="entries[]"]:checked').length;
-            if (bulk.value === 'delete' && selected > 0 && !window.confirm(config.confirmDelete.replace('%d', selected))) {
+            var question = { delete: config.confirmDelete, resend: config.confirmResend }[bulk.value];
+            if (question && selected > 0 && !window.confirm(question.replace('%d', selected))) {
                 event.preventDefault();
             }
         });
     }
 
-    /* Buttons that ask before they act, for example to delete an entry or to import settings. */
     document.querySelectorAll('.s-edv-mail [data-confirm]').forEach(function (button) {
         button.form.addEventListener('submit', function (event) {
+            // A form can have several buttons, only the one that was used asks.
+            if (event.submitter && event.submitter !== button) {
+                return;
+            }
             if (!window.confirm(button.getAttribute('data-confirm'))) {
                 event.preventDefault();
             }
         });
     });
 
-    /* Help panels: one open at a time, Escape or a click outside closes it and returns the focus. */
+    document.querySelectorAll('.s-edv-mail-remove').forEach(function (box) {
+        box.addEventListener('change', function () {
+            if (box.checked && !window.confirm(box.getAttribute('data-question'))) {
+                box.checked = false;
+            }
+        });
+    });
+
+    /* A typed password can be shown to check it. Saved ones are never part of the page, so an empty field has no button. */
+    document.querySelectorAll('.s-edv-mail input[type="password"]').forEach(function (input) {
+        var label = document.querySelector('label[for="' + input.id + '"]');
+        var toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'button s-edv-mail-reveal';
+        toggle.setAttribute('aria-controls', input.id);
+
+        /**
+         * Shows the button only for a typed password and names what a click does, for screen readers with the field.
+         */
+        var update = function () {
+            toggle.hidden = input.value === '';
+            toggle.textContent = input.type === 'password' ? config.show : config.hide;
+            toggle.setAttribute('aria-label', toggle.textContent + (label ? ': ' + label.textContent : ''));
+        };
+        input.addEventListener('input', update);
+        toggle.addEventListener('click', function () {
+            input.type = input.type === 'password' ? 'text' : 'password';
+            update();
+        });
+        update();
+        var pair = document.createElement('span');
+        pair.className = 's-edv-mail-secret';
+        input.before(pair);
+        pair.append(input, toggle);
+    });
+
+    /* Without access to the clipboard the text is selected instead, so it can still be copied by hand. */
+    document.querySelectorAll('.s-edv-mail-copy').forEach(function (button) {
+        var label = button.textContent;
+        button.addEventListener('click', function () {
+            var text = button.parentNode.querySelector('pre');
+
+            /**
+             * Selects the answer, so it can be copied by hand.
+             */
+            var select = function () {
+                window.getSelection().selectAllChildren(text);
+            };
+            if (!navigator.clipboard) {
+                select();
+                return;
+            }
+            navigator.clipboard.writeText(text.textContent).then(function () {
+                button.textContent = '\u2713 ' + config.copied;
+                window.setTimeout(function () {
+                    button.textContent = label;
+                }, 2000);
+            }, select);
+        });
+    });
+
+    /* A help panel closes when the keyboard moves on, because it would cover the next field. */
     var openHelp = null;
 
     /**
@@ -195,9 +260,52 @@
         }
     });
 
-    document.addEventListener('click', function (event) {
-        if (openHelp && !openHelp.parentNode.contains(event.target)) {
-            closeHelp(false);
+    ['click', 'focusin'].forEach(function (type) {
+        document.addEventListener(type, function (event) {
+            if (openHelp && !openHelp.parentNode.contains(event.target)) {
+                closeHelp(false);
+            }
+        });
+    });
+
+    /**
+     * Opens every folded part around an element, so that it can be seen and used.
+     */
+    function unfold(element) {
+        for (var part = element.closest('details'); part; part = part.parentNode.closest('details')) {
+            part.open = true;
+        }
+    }
+
+    /**
+     * Opens the folded card the address of the page points to and scrolls to it.
+     */
+    function showTarget() {
+        var target = document.getElementById(window.location.hash.slice(1));
+        if (target && target.closest('.s-edv-mail details')) {
+            unfold(target);
+            target.scrollIntoView();
+        }
+    }
+
+    showTarget();
+    window.addEventListener('hashchange', showTarget);
+
+    /* The browser cannot show its message at a field inside a closed card. A short shake shows which field it is about. */
+    document.addEventListener('invalid', function (event) {
+        unfold(event.target);
+        if (event.target.closest('.s-edv-mail') && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            event.target.animate({ translate: ['0', '-5px', '5px', '-5px', '5px', '0'] }, 350);
+        }
+    }, true);
+
+    /* The page is loaded anew after a form was sent. Without this, the keyboard and a screen reader would start at the top. */
+    window.addEventListener('load', function () {
+        var target = document.querySelector('.s-edv-mail-flash')
+            || (window.location.hash === '#s-edv-mail-now' && document.querySelector('#s-edv-mail-now h2'))
+            || (window.location.hash === '#s-edv-mail-view' && document.querySelector('#s-edv-mail-view [aria-pressed="true"]'));
+        if (target) {
+            target.focus();
         }
     });
 
@@ -205,6 +313,10 @@
     if (print) {
         print.addEventListener('click', function () {
             window.print();
+        });
+        // A folded card would be missing on paper.
+        window.addEventListener('beforeprint', function () {
+            unfold(document.getElementById('s-edv-mail-entry-details'));
         });
     }
 
@@ -219,6 +331,40 @@
             || (name === 's_edv_mail_entry' && !!operation && (operation.value === 'download' || operation.value === 'eml'));
     }
 
+    /**
+     * Shows at the button that was used and below the buttons of a form that it is being sent.
+     */
+    function showBusy(form, button) {
+        if (button) {
+            button.classList.add('is-busy');
+        }
+        var note = document.createElement('span');
+        note.className = 's-edv-mail-busy';
+        note.setAttribute('role', 'status');
+        // The form is marked as busy, and some screen readers stay silent about changes in a busy part.
+        note.setAttribute('aria-busy', 'false');
+        form.appendChild(note);
+        // Screen readers only read a text that appears in an element they already know.
+        window.setTimeout(function () {
+            note.textContent = config.busy;
+        }, 0);
+    }
+
+    /**
+     * Makes a form usable again and removes what shows that it is being sent.
+     */
+    function release(form) {
+        var note = form.querySelector('.s-edv-mail-busy');
+        var button = form.querySelector('.is-busy');
+        form.removeAttribute('aria-busy');
+        if (button) {
+            button.classList.remove('is-busy');
+        }
+        if (note) {
+            note.remove();
+        }
+    }
+
     /* A second click while a form is still being sent would repeat its action, for example a second test email. */
     document.addEventListener('submit', function (event) {
         var form = event.target;
@@ -229,14 +375,20 @@
             event.preventDefault();
             return;
         }
+        // With unsaved changes the browser asks first, and the page may stay with the form.
+        if (changed.length) {
+            return;
+        }
         form.setAttribute('aria-busy', 'true');
+        if (form.method === 'post' && form.querySelector('.button') && !downloads(form)) {
+            showBusy(form, event.submitter);
+        }
         // After a download the form is usable again after a moment. Sending can take minutes with a slow server.
         window.setTimeout(function () {
-            form.removeAttribute('aria-busy');
+            release(form);
         }, downloads(form) ? 4000 : 180000);
     });
 
-    /* Options: a shorter storage time that deletes waiting emails is confirmed with their number. */
     var storage = field('retention');
     if (storage) {
         storage.form.addEventListener('submit', function (event) {
@@ -250,7 +402,7 @@
         });
     }
 
-    /* Changed settings are only kept after saving: a warning before leaving the page, and the test waits for the save. */
+    /* A test uses the stored settings, so it has to wait until changed ones are saved. */
     var changed = [];
     var testHint = document.querySelector('.s-edv-mail-unsaved');
     var testButton = document.getElementById('s-edv-mail-test-send');
@@ -307,7 +459,6 @@
         }
     });
 
-    /* A suggested sender address follows the user name of the mailbox until the address is typed by hand. */
     var sender = field('from');
     var user = field('username');
     if (sender && user && sender.getAttribute('data-suggested') === '1') {
@@ -321,27 +472,64 @@
         });
     }
 
-    /* A routing rule explains its condition and offers an example value and, for plugins, the installed folders. */
+    [['from', sender], ['name', field('from_name')], ['to', document.getElementById('s-edv-mail-test-to')]].forEach(function (pair) {
+        var target = document.querySelector('.s-edv-mail-preview-card [data-letter="' + pair[0] + '"]');
+        if (target && pair[1]) {
+            pair[1].addEventListener('input', function () {
+                target.textContent = pair[1].value;
+                if (pair[0] === 'name') {
+                    document.querySelector('[data-letter="initial"]').textContent = pair[1].value.trim().charAt(0);
+                }
+            });
+        }
+    });
+
+    /* Routing rules. The table listens for all its rows, because rows are added. */
     var rules = document.querySelector('.s-edv-mail-rules[data-hints]');
     if (rules) {
         var hints = JSON.parse(rules.getAttribute('data-hints'));
-        rules.querySelectorAll('.s-edv-mail-rule-type').forEach(function (select) {
-            select.addEventListener('change', function () {
-                var row = select.closest('tr');
-                var value = row.querySelector('.s-edv-mail-rule-value');
-                var hint = hints[select.value] || hints[''];
-                row.querySelector('.s-edv-mail-rule-hint').textContent = hint.hint;
-                value.placeholder = hint.example;
-                if (select.value === 'source') {
-                    value.setAttribute('list', 's-edv-mail-sources');
-                } else {
-                    value.removeAttribute('list');
-                }
-                var problem = row.querySelector('.s-edv-mail-rule-problem');
-                if (problem) {
-                    problem.hidden = true;
-                }
-            });
+        var rows = rules.tBodies[0];
+        var nextRule = rows.rows.length;
+
+        rules.addEventListener('change', function (event) {
+            var select = event.target;
+            if (!select.classList.contains('s-edv-mail-rule-type')) {
+                return;
+            }
+            var row = select.closest('tr');
+            var value = row.querySelector('.s-edv-mail-rule-value');
+            var hint = hints[select.value] || hints[''];
+            row.querySelector('.s-edv-mail-rule-hint').textContent = hint.hint;
+            value.placeholder = hint.example;
+            if (select.value === 'source') {
+                value.setAttribute('list', 's-edv-mail-sources');
+            } else {
+                value.removeAttribute('list');
+            }
+            var problem = row.querySelector('.s-edv-mail-rule-problem');
+            if (problem) {
+                problem.remove();
+            }
+        });
+
+        /* The order on the page is the order in which the rules are checked and saved. */
+        rules.addEventListener('click', function (event) {
+            var button = event.target;
+            var row = button.closest('tr');
+            if (!button.classList.contains('s-edv-mail-rule-up') || !row.previousElementSibling) {
+                return;
+            }
+            rows.insertBefore(row, row.previousElementSibling);
+            button.dispatchEvent(new Event('change', { bubbles: true }));
+            // The first rule has no button.
+            (row.previousElementSibling ? button : row.querySelector('select')).focus();
+        });
+
+        document.getElementById('s-edv-mail-rule-add').addEventListener('click', function () {
+            var template = document.getElementById('s-edv-mail-rule-template');
+            rows.insertAdjacentHTML('beforeend', template.innerHTML.split('__index__').join(nextRule));
+            nextRule += 1;
+            rows.lastElementChild.querySelector('select').focus();
         });
     }
 
@@ -350,8 +538,6 @@
             showHint(false);
             testButton.disabled = !testReady;
         }
-        document.querySelectorAll('.s-edv-mail form[aria-busy]').forEach(function (form) {
-            form.removeAttribute('aria-busy');
-        });
+        document.querySelectorAll('.s-edv-mail form[aria-busy]').forEach(release);
     });
 }());

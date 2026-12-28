@@ -1,0 +1,28 @@
+{
+    "name": "schoenfelder-edv/s-edv-mail",
+    "description": "Tools that check the source code of Mail by Schönfelder EDV. The plugin itself needs none of them.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.0"
+    },
+    "require-dev": {
+        "php-stubs/woocommerce-stubs": "*",
+        "php-stubs/wp-cli-stubs": "^2",
+        "phpcompatibility/phpcompatibility-wp": "^2",
+        "phpstan/extension-installer": "^1",
+        "phpstan/phpstan": "^2",
+        "szepeviktor/phpstan-wordpress": "^2",
+        "wp-coding-standards/wpcs": "^3"
+    },
+    "scripts": {
+        "style": "phpcs",
+        "types": "phpstan analyse --memory-limit=2G"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true
+        }
+    }
+}

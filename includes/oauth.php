@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -26,7 +27,7 @@ final class OAuth implements \PHPMailer\PHPMailer\OAuthTokenProvider
     }
 
     /**
-     * Returns the sign-in data for SMTP in the XOAUTH2 form. Throws an exception if there is no valid access token.
+     * Returns the sign-in details for SMTP in the XOAUTH2 form. Throws an exception if there is no valid access token.
      */
     public function getOauth64()
     {

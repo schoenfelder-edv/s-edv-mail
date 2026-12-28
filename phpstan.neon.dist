@@ -1,0 +1,50 @@
+# Mail by Schönfelder EDV
+# Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
+
+parameters:
+    level: 5
+    phpVersion:
+        min: 80000
+        max: 80500
+    paths:
+        - s-edv-mail.php
+        - uninstall.php
+        - admin
+        - includes
+    scanFiles:
+        - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+    ignoreErrors:
+        # WordPress defines these while it loads.
+        - '#^Constant (DB_NAME|WPINC|COOKIEPATH|ADMIN_COOKIE_PATH) not found\.$#'
+        # A service or plugin that is missing in one of these lists has to fail loudly.
+        - identifier: match.unhandled
+        # The readme promises exactly this constant. The filter behind wp_is_file_mod_allowed() can open it for single purposes.
+        -
+            message: '#^Found usage of constant DISALLOW_FILE_MODS\.#'
+            path: includes/settings.php
+        # PHPMailer has no other way to take an OAuth sign-in back.
+        -
+            message: '#::\$oauth .* does not accept null\.$#'
+            path: includes/connection-failover.php
+        # Older versions of WordPress bring a PHPMailer without this property.
+        -
+            message: '#property_exists\(\) .*UseSMTPUTF8#'
+            path: includes/connection-failover.php
+        # Every email of WooCommerce has this method, but their common class does not name it.
+        -
+            message: '#^Call to an undefined method WC_Email::trigger\(\)\.$#'
+            path: includes/shop.php
+        # These values change while another method runs, which the analysis does not see.
+        -
+            message: '#(always (evaluate to )?(true|false)\.|^Unreachable statement)#'
+            paths:
+                - includes/blocked.php
+                - includes/connections.php
+                - includes/delivery.php
+                - includes/log.php
+                - includes/oauth-flow.php
+                - includes/queue.php
+                - includes/relay-state.php
+                - includes/settings.php
+                - includes/tracking.php

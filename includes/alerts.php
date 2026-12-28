@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -17,7 +18,15 @@ final class Alerts
     public const STATE = 's_edv_mail_alert_state';
     public const WEBHOOKS = ['slack', 'teams', 'discord'];
 
-    private const FLAGS = ['webhook' => 1, 'slack' => 2, 'teams' => 4, 'discord' => 8, 'sms' => 16, 'email' => 32, 'telegram' => 64];
+    private const FLAGS = [
+        'webhook' => 1,
+        'slack' => 2,
+        'teams' => 4,
+        'discord' => 8,
+        'sms' => 16,
+        'email' => 32,
+        'telegram' => 64,
+    ];
     private const TELEGRAM_TOKEN = '/^[0-9]{5,20}:[A-Za-z0-9_-]{30,64}$/D';
     private const TELEGRAM_CHAT = '/^(-?[0-9]{1,20}|@[A-Za-z][A-Za-z0-9_]{3,31})$/D';
     private const MAX_BACKOFF = 60;
@@ -48,7 +57,7 @@ final class Alerts
      */
     public static function stored(): array
     {
-        $stored = get_option(self::OPTION, []);
+        $stored = Settings::current(self::OPTION);
         return is_array($stored) ? $stored : [];
     }
 
@@ -89,7 +98,9 @@ final class Alerts
      */
     private static function https(string $url): bool
     {
-        return $url !== '' && wp_parse_url($url, PHP_URL_SCHEME) === 'https' && (string) wp_parse_url($url, PHP_URL_HOST) !== '';
+        return $url !== '' &&
+            wp_parse_url($url, PHP_URL_SCHEME) === 'https' &&
+            (string) wp_parse_url($url, PHP_URL_HOST) !== '';
     }
 
     /**
@@ -108,18 +119,29 @@ final class Alerts
             }
         }
         $sms = $config['sms'] ?? [];
-        if (is_array($sms) && preg_match(self::TWILIO_ACCOUNT, (string) ($sms['account'] ?? '')) && !empty($sms['token'])
-            && preg_match(self::PHONE, (string) ($sms['from'] ?? ''))
-            && preg_match(self::PHONE, (string) ($sms['to'] ?? ''))) {
+        if (
+            is_array($sms) &&
+            preg_match(self::TWILIO_ACCOUNT, (string) ($sms['account'] ?? '')) &&
+            !empty($sms['token']) &&
+            preg_match(self::PHONE, (string) ($sms['from'] ?? '')) &&
+            preg_match(self::PHONE, (string) ($sms['to'] ?? ''))
+        ) {
             $available['sms'] = self::FLAGS['sms'];
         }
         $telegram = $config['telegram'] ?? [];
-        if (is_array($telegram) && preg_match(self::TELEGRAM_TOKEN, (string) ($telegram['token'] ?? ''))
-            && preg_match(self::TELEGRAM_CHAT, (string) ($telegram['chat'] ?? ''))) {
+        if (
+            is_array($telegram) &&
+            preg_match(self::TELEGRAM_TOKEN, (string) ($telegram['token'] ?? '')) &&
+            preg_match(self::TELEGRAM_CHAT, (string) ($telegram['chat'] ?? ''))
+        ) {
             $available['telegram'] = self::FLAGS['telegram'];
         }
         $email = $config['email'] ?? [];
-        if (is_array($email) && is_email((string) ($email['to'] ?? '')) && self::can_mail((string) ($email['connection'] ?? Connections::PRIMARY))) {
+        if (
+            is_array($email) &&
+            is_email((string) ($email['to'] ?? '')) &&
+            self::can_mail((string) ($email['connection'] ?? Connections::PRIMARY))
+        ) {
             $available['email'] = self::FLAGS['email'];
         }
         return $available;
@@ -135,7 +157,8 @@ final class Alerts
             return Settings::ready();
         }
         $connection = Connections::all()[$name] ?? null;
-        return $connection === null || is_email($connection['from'] !== '' ? $connection['from'] : (string) Settings::get()['from']) !== false;
+        return $connection === null ||
+            is_email($connection['from'] !== '' ? $connection['from'] : (string) Settings::get()['from']) !== false;
     }
 
     /**
@@ -153,19 +176,21 @@ final class Alerts
      */
     private static function missing_connection(): string
     {
-        return __('The connection chosen for alert emails is missing or cannot be used. No alert emails are sent until you choose another one in the Alerts tab.', 's-edv-mail');
+        return __('The connection chosen for alert emails is missing or cannot be used. No alert emails are sent until you choose another one in the “Alerts” tab.', 's-edv-mail');
     }
 
     /**
      * Lets alert emails use the main connection from now on if they used this one, because it has become the main connection.
+     * False if the database did not store it.
      */
-    public static function follow_main(string $connection): void
+    public static function follow_main(string $connection): bool
     {
         $stored = self::stored();
-        if (($stored['email']['connection'] ?? '') === $connection) {
-            $stored['email']['connection'] = Connections::PRIMARY;
-            update_option(self::OPTION, $stored, false);
+        if (($stored['email']['connection'] ?? '') !== $connection) {
+            return true;
         }
+        $stored['email']['connection'] = Connections::PRIMARY;
+        return Settings::store(self::OPTION, $stored);
     }
 
     /**
@@ -179,9 +204,10 @@ final class Alerts
 
     /**
      * Validates and stores the channel settings. Empty secret fields keep the saved value. Returns the list of problems
-     * found, everything else is stored all the same. Only if secrets cannot be encrypted nothing is stored. The open alerts of
+     * found, everything else is stored all the same. If secrets
+     * cannot be encrypted or the database refuses the change, nothing is stored. The open alerts of
      * a channel are dropped when it gets another target or is removed, so nobody new receives the events of the past.
-     * With $incomplete a channel may lack its access data, because a settings file came without it.
+     * With $incomplete a channel may lack its sign-in details or its connection, because a settings file came without them.
      */
     public static function save(array $input, bool $incomplete = false): array
     {
@@ -190,29 +216,61 @@ final class Alerts
         }
         $errors = [];
         $stored = self::stored();
-        $result = ['email' => self::entered_email($input, $stored, $errors)];
+        $result = ['email' => self::entered_email($input, $stored, $errors, $incomplete)];
         foreach (self::WEBHOOKS as $name) {
             $result[$name] = self::entered_address($input, $name, (string) ($stored[$name] ?? ''), $errors);
         }
         $result['webhook'] = self::entered_webhook($input, $stored, $errors);
-        $result['sms'] = self::entered_sms($input, $stored, $errors);
+        $result['sms'] = self::entered_sms($input, $stored, $errors, $incomplete);
         $result['telegram'] = self::entered_telegram($input, $stored, $errors, $incomplete);
-        foreach (self::drop_former($stored, $result) as $name) {
-            $result[$name] = $stored[$name] ?? $result[$name];
-            /* translators: %s: name of the alert channel. */
-            $errors[] = sprintf(__('%s: the new target was not saved, because the database could not discard the open alerts of the previous one. Try again.', 's-edv-mail'), self::labels()[$name]);
+        $saved = Settings::together(
+            static fn(): bool => Settings::store(self::OPTION, $result) && self::drop_former($stored, $result),
+        );
+        if (!$saved) {
+            return [Settings::not_stored()];
         }
-        update_option(self::OPTION, $result, false);
 
         $token_entered = Settings::secret($input['sms_token'] ?? '') !== '' && empty($input['sms_remove']);
-        if (!$incomplete && ($token_entered || $result['sms']['account'] . $result['sms']['from'] . $result['sms']['to'] !== '') && !isset(self::channels()['sms'])) {
+        if (
+            !$incomplete &&
+            ($token_entered || $result['sms']['account'] . $result['sms']['from'] . $result['sms']['to'] !== '') &&
+            !isset(self::channels()['sms'])
+        ) {
             $errors[] = __('SMS: account SID, auth token and both phone numbers in the format +491234567 are required.', 's-edv-mail');
         }
         return $errors;
     }
 
     /**
-     * Who receives the alerts of a channel according to saved settings. New access data alone does not change it.
+     * Sets only the address for alert emails and leaves all other channels as they are. Returns the problems found. With a
+     * problem nothing is stored.
+     */
+    public static function report_to(string $address): array
+    {
+        if (Settings::clean_line($address) === '') {
+            return [__('Enter one valid email address.', 's-edv-mail')];
+        }
+        $errors = [];
+        $stored = self::stored();
+        $result =
+            [
+                'email' => self::entered_email(
+                    ['email_to' => $address, 'email_connection' => $stored['email']['connection'] ?? ''],
+                    $stored,
+                    $errors,
+                ),
+            ] + $stored;
+        if ($errors !== []) {
+            return $errors;
+        }
+        $saved = Settings::together(
+            static fn(): bool => Settings::store(self::OPTION, $result) && self::drop_former($stored, $result),
+        );
+        return $saved ? [] : [Settings::not_stored()];
+    }
+
+    /**
+     * Who receives the alerts of a channel according to saved settings. New sign-in details alone does not change it.
      */
     private static function target(string $channel, array $stored): string
     {
@@ -226,31 +284,31 @@ final class Alerts
     }
 
     /**
-     * Drops the open alerts of all channels whose target differs between the two settings. If the database refuses it, all
-     * alerts stay and these channels are returned.
+     * Drops the open alerts of all channels whose target differs between the two settings, so nobody new gets the alerts of the
+     * past. False if the database refused it. All alerts stay then.
      */
-    public static function drop_former(array $before, array $after): array
+    public static function drop_former(array $before, array $after): bool
     {
-        $changed = Transfer::rehearsing() ? [] : array_filter(
-            self::FLAGS,
-            static fn(string $name): bool => self::target($name, $before) !== self::target($name, $after),
-            ARRAY_FILTER_USE_KEY
-        );
+        $changed = Transfer::rehearsing()
+            ? []
+            : array_filter(
+                self::FLAGS,
+                static fn(string $name): bool => self::target($name, $before) !== self::target($name, $after),
+                ARRAY_FILTER_USE_KEY,
+            );
         if ($changed === []) {
-            return [];
+            return true;
         }
-        if (!Log::drop_pending(array_sum($changed))) {
-            return array_keys($changed);
-        }
-        update_option(self::STATE, array_diff_key(self::state(), $changed), false);
-        return [];
+        return Settings::store(self::STATE, array_diff_key(self::state(), $changed)) &&
+            Settings::unbroken() &&
+            Log::drop_pending(array_sum($changed), $after);
     }
 
     /**
-     * The entered alert address and connection to store. An invalid address keeps the saved one. A missing
-     * connection is reported and not replaced by another one.
+     * The entered alert address and connection to store. An invalid address keeps the saved one. A missing connection is
+     * reported, unless $incomplete is set, and not replaced by another one.
      */
-    private static function entered_email(array $input, array $stored, array &$errors): array
+    private static function entered_email(array $input, array $stored, array &$errors, bool $incomplete = false): array
     {
         $to = Settings::clean_line($input['email_to'] ?? '');
         if ($to !== '' && !is_email($to)) {
@@ -259,8 +317,8 @@ final class Alerts
                 : __('The alert address is not a valid email address.', 's-edv-mail');
             $to = (string) ($stored['email']['to'] ?? '');
         }
-        $connection = sanitize_key((string) ($input['email_connection'] ?? '')) ?: Connections::PRIMARY;
-        if ($to !== '' && !isset((Connections::all() + Connections::stored())[$connection])) {
+        $connection = sanitize_key(Settings::clean_line($input['email_connection'] ?? '')) ?: Connections::PRIMARY;
+        if (!$incomplete && $to !== '' && !isset((Connections::all() + Connections::stored())[$connection])) {
             $errors[] = self::missing_connection();
         }
         return ['to' => $to, 'connection' => $connection];
@@ -298,35 +356,50 @@ final class Alerts
         $token = Settings::secret($input['webhook_token'] ?? '');
         $valid = preg_match('#^[a-zA-Z0-9._~+/-]+=*$#D', $token) === 1;
         $moved = $previous !== '' && $url !== '' && Vault::unlock($previous) !== Vault::unlock($url);
-        if ($moved && $sealed !== '' && !$valid) {
+        if ($moved && $sealed !== '' && !$valid && empty($input['webhook_token_remove'])) {
             $errors[] = __('The address of the webhook has changed. The saved token was removed. Enter it again if the new address needs one.', 's-edv-mail');
         }
         if ($token !== '' && !$valid) {
             $errors[] = __('The webhook token contains characters that are not allowed in a bearer token.', 's-edv-mail');
         }
-        return ['url' => $url, 'token' => match (true) {
-            $url === '' || !empty($input['webhook_token_remove']) => '',
-            $valid => Vault::lock($token),
-            $moved => '',
-            default => $sealed,
-        }];
+        return [
+            'url' => $url,
+            'token' => match (true) {
+                $url === '' || !empty($input['webhook_token_remove']) => '',
+                $valid => Vault::lock($token),
+                $moved => '',
+                default => $sealed,
+            },
+        ];
     }
 
     /**
-     * The entered data for alerts by SMS to store. An invalid value keeps the saved one.
+     * The entered data for alerts by SMS to store. An invalid value keeps the saved one. A settings file without a token keeps
+     * the saved one only for the same account.
      */
-    private static function entered_sms(array $input, array $stored, array &$errors): array
+    private static function entered_sms(array $input, array $stored, array &$errors, bool $incomplete): array
     {
         if (!empty($input['sms_remove'])) {
             return ['account' => '', 'token' => '', 'from' => '', 'to' => ''];
         }
         $token = Settings::secret($input['sms_token'] ?? '');
         $sms = ['token' => $token !== '' ? Vault::lock($token) : (string) ($stored['sms']['token'] ?? '')];
-        foreach ([
-            'account' => [self::TWILIO_ACCOUNT, __('SMS: the account SID begins with AC, followed by 32 letters and digits. The previous value was kept.', 's-edv-mail')],
-            'from' => [self::PHONE, __('SMS: the sender number needs the format +491234567. The previous value was kept.', 's-edv-mail')],
-            'to' => [self::PHONE, __('SMS: the recipient number needs the format +491234567. The previous value was kept.', 's-edv-mail')],
-        ] as $field => [$format, $problem]) {
+        foreach (
+            [
+                'account' => [
+                    self::TWILIO_ACCOUNT,
+                    __('SMS: the account SID begins with AC, followed by 32 letters and digits. The previous value was kept.', 's-edv-mail'),
+                ],
+                'from' => [
+                    self::PHONE,
+                    __('SMS: the sender number needs the format +491234567. The previous value was kept.', 's-edv-mail'),
+                ],
+                'to' => [
+                    self::PHONE,
+                    __('SMS: the recipient number needs the format +491234567. The previous value was kept.', 's-edv-mail'),
+                ],
+            ] as $field => [$format, $problem]
+        ) {
             $value = Settings::clean_line($input['sms_' . $field] ?? '');
             if ($value !== '' && preg_match($format, $value) !== 1) {
                 $errors[] = $problem;
@@ -334,18 +407,25 @@ final class Alerts
             }
             $sms[$field] = $value;
         }
+        if ($incomplete && $token === '' && $sms['account'] !== (string) ($stored['sms']['account'] ?? '')) {
+            $sms['token'] = '';
+        }
         return $sms;
     }
 
     /**
-     * The entered data for alerts by Telegram to store. An invalid value keeps the saved one.
+     * The entered data for alerts by Telegram to store. An invalid value keeps the saved one. A settings file without a token
+     * keeps the saved one only for the same chat, because the bot may not be a member of another one.
      */
     private static function entered_telegram(array $input, array $stored, array &$errors, bool $incomplete): array
     {
         if (!empty($input['telegram_remove'])) {
             return ['token' => '', 'chat' => ''];
         }
-        $telegram = ['token' => (string) ($stored['telegram']['token'] ?? ''), 'chat' => (string) ($stored['telegram']['chat'] ?? '')];
+        $telegram = [
+            'token' => (string) ($stored['telegram']['token'] ?? ''),
+            'chat' => (string) ($stored['telegram']['chat'] ?? ''),
+        ];
         $token = Settings::secret($input['telegram_token'] ?? '');
         $chat = Settings::clean_line($input['telegram_chat'] ?? '');
         if ($token !== '' && preg_match(self::TELEGRAM_TOKEN, $token)) {
@@ -357,6 +437,9 @@ final class Alerts
             $telegram['chat'] = $chat;
         } else {
             $errors[] = __('Telegram: the chat ID is a number, for groups with a leading minus, or the public name of a channel such as @mychannel.', 's-edv-mail');
+        }
+        if ($incomplete && $token === '' && $telegram['chat'] !== (string) ($stored['telegram']['chat'] ?? '')) {
+            $telegram['token'] = '';
         }
         if (!$incomplete && ($telegram['token'] !== '') !== ($telegram['chat'] !== '')) {
             $errors[] = __('Telegram: bot token and chat ID are both required.', 's-edv-mail');
@@ -370,7 +453,10 @@ final class Alerts
      */
     public static function interval(string $channel): int
     {
-        return max(0, (int) apply_filters('s_edv_mail_alert_interval', self::INTERVALS[$channel] ?? self::INTERVAL, $channel));
+        return max(
+            0,
+            (int) apply_filters('s_edv_mail_alert_interval', self::INTERVALS[$channel] ?? self::INTERVAL, $channel),
+        );
     }
 
     /**
@@ -382,15 +468,24 @@ final class Alerts
         global $wpdb;
         $owner = time() . '-' . wp_generate_uuid4();
         // phpcs:disable WordPress.DB.DirectDatabaseQuery -- a lock needs one atomic statement without a cache in between.
-        $taken = $wpdb->query($wpdb->prepare(
-            "INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
-            $wpdb->options, self::LOCK, $owner
-        ));
+        $taken = $wpdb->query(
+            $wpdb->prepare(
+                "INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+                $wpdb->options,
+                self::LOCK,
+                $owner,
+            ),
+        );
         if (!$taken) {
-            $taken = $wpdb->query($wpdb->prepare(
-                'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value < %s',
-                $wpdb->options, $owner, self::LOCK, (string) (time() - 10 * MINUTE_IN_SECONDS)
-            ));
+            $taken = $wpdb->query(
+                $wpdb->prepare(
+                    'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value < %s',
+                    $wpdb->options,
+                    $owner,
+                    self::LOCK,
+                    (string) (time() - 10 * MINUTE_IN_SECONDS),
+                ),
+            );
         }
         // phpcs:enable WordPress.DB.DirectDatabaseQuery
         return $taken ? $owner : '';
@@ -402,8 +497,18 @@ final class Alerts
     private static function unlock(string $owner): void
     {
         global $wpdb;
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- removes only the lock of this run.
-        $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE option_name = %s AND option_value = %s', $wpdb->options, self::LOCK, $owner));
+        // A lock that stays would hold back the alerts of the next ten minutes.
+        Settings::read(
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- removes only the lock of this run.
+            static fn() => $wpdb->query(
+                $wpdb->prepare(
+                    'DELETE FROM %i WHERE option_name = %s AND option_value = %s',
+                    $wpdb->options,
+                    self::LOCK,
+                    $owner,
+                ),
+            ),
+        );
     }
 
     /**
@@ -432,40 +537,70 @@ final class Alerts
         foreach (self::channels() as $name => $flag) {
             $previous = (array) (self::state()[$name] ?? []);
             $failures = (int) ($previous['failures'] ?? 0);
-            $pause = $failures > 0
-                ? min(self::MAX_BACKOFF, 2 ** min(6, $failures)) * MINUTE_IN_SECONDS
-                : self::interval($name) * MINUTE_IN_SECONDS;
+            $pause =
+                $failures > 0
+                    ? min(self::MAX_BACKOFF, 2 ** min(6, $failures)) * MINUTE_IN_SECONDS
+                    : self::interval($name) * MINUTE_IN_SECONDS;
             // A time far in the future comes from a wrong clock and does not count.
             if (abs(time() - (int) ($previous['time'] ?? 0)) < $pause) {
                 continue;
             }
-            $rows = Log::pending($flag);
+            if (!Log::pending($flag)) {
+                continue;
+            }
+            $config = self::config();
+            $target = self::target($name, self::stored());
+            $rows = [];
+            $marked = false;
+            // Target and events belong together: whoever changes the target drops the open events under the same lock.
+            $reserved = Settings::together(static function () use (
+                $name,
+                $flag,
+                $target,
+                &$failures,
+                &$rows,
+                &$marked,
+            ): bool {
+                $failures = (int) (self::state()[$name]['failures'] ?? 0);
+                // With another target than the one just read the next run sends.
+                $rows = self::target($name, self::stored()) === $target ? Log::pending($flag) : [];
+                if (!$rows || !self::remember($name, 'unclear', 0)) {
+                    return false;
+                }
+                $marked = Log::mark_notified(array_column($rows, 'id'), $flag);
+                return true;
+            }, true);
             if (!$rows) {
                 continue;
             }
             $ids = array_map('intval', array_column($rows, 'id'));
             $categories = array_count_values(array_column($rows, 'failure'));
-            $target = self::target($name, self::stored());
-            if (!self::remember($name, 'unclear', 0)) {
-                continue;
-            }
-            $result = !Log::mark_notified($ids, $flag) ? 'database_error' : self::deliver('failure', [
-                'first_log_id' => reset($ids),
-                'last_log_id' => end($ids),
-                'failed_count' => count($ids) - ($categories['failover'] ?? 0),
-                'event_count' => count($ids),
-                'categories' => $categories,
-            ], wp_json_encode($rows), $name);
+            $result =
+                !$reserved || !$marked
+                    ? 'database_error'
+                    : self::deliver(
+                        'failure',
+                        [
+                            'first_log_id' => reset($ids),
+                            'last_log_id' => end($ids),
+                            'failed_count' => count($ids) - ($categories['failover'] ?? 0),
+                            'event_count' => count($ids),
+                            'categories' => $categories,
+                        ],
+                        wp_json_encode($rows),
+                        $name,
+                        $config,
+                    );
             $done = in_array($result, ['delivered', 'unclear'], true);
-            if (!$done) {
-                // Somebody may have changed the target meanwhile. The new one does not get the events of the past.
-                wp_cache_delete(self::OPTION, 'options');
-                if (self::target($name, self::stored()) !== $target) {
-                    continue;
-                }
-                Log::mark_waiting($ids, $flag);
-            }
-            self::remember($name, $result, $done ? 0 : $failures + 1);
+            // A refused alert is only repeated with its mark, so it gets a second try.
+            $settle = static fn(): bool => Settings::together(
+                // A new target gets neither the events of the past nor their pause.
+                static fn(): bool => self::target($name, self::stored()) !== $target ||
+                    (self::remember($name, $result, $done ? 0 : $failures + 1) &&
+                        ($done || Log::mark_waiting($ids, $flag))),
+                true,
+            );
+            $settle() || $settle();
         }
     }
 
@@ -475,11 +610,20 @@ final class Alerts
      */
     private static function remember(string $channel, string $result, int $failures): bool
     {
-        $state = self::state();
-        $entry = ['time' => time(), 'result' => $result, 'failures' => $failures] + (array) ($state[$channel] ?? []);
-        $state[$channel] = $entry;
-        update_option(self::STATE, $state, false);
-        return (self::state()[$channel] ?? null) == $entry;
+        return self::note($channel, ['time' => time(), 'result' => $result, 'failures' => $failures]);
+    }
+
+    /**
+     * Changes a part of the state of a channel and leaves everything else as it is stored at this moment. Returns false if the
+     * database did not take it.
+     */
+    private static function note(string $channel, array $part): bool
+    {
+        return Settings::together(static function () use ($channel, $part): bool {
+            $state = self::state();
+            $state[$channel] = $part + (array) ($state[$channel] ?? []);
+            return Settings::store(self::STATE, $state);
+        }, true);
     }
 
     /**
@@ -487,7 +631,7 @@ final class Alerts
      */
     public static function state(): array
     {
-        $state = get_option(self::STATE, []);
+        $state = Settings::current(self::STATE);
         return is_array($state) ? $state : [];
     }
 
@@ -498,9 +642,7 @@ final class Alerts
     {
         $result = self::deliver('test', [], '', $channel);
         if (isset(self::channels()[$channel])) {
-            $state = self::state();
-            $state[$channel] = ['test' => ['time' => time(), 'result' => $result]] + (array) ($state[$channel] ?? []);
-            update_option(self::STATE, $state, false);
+            self::note($channel, ['test' => ['time' => time(), 'result' => $result]]);
         }
         return $result;
     }
@@ -518,9 +660,10 @@ final class Alerts
             return __('No alert sent yet.', 's-edv-mail');
         }
         $label = self::result_label((string) $latest['result']);
-        return wp_date(get_option('date_format') . ' ' . get_option('time_format'), (int) $latest['time']) . ' · '
+        return wp_date(Settings::date_format() . ' ' . Settings::time_format(), (int) $latest['time']) .
+            ' · ' .
             /* translators: %s: result of the test alert. */
-            . ($tested ? sprintf(__('Test alert: %s', 's-edv-mail'), $label) : $label);
+            ($tested ? sprintf(__('Test alert: %s', 's-edv-mail'), $label) : $label);
     }
 
     /**
@@ -530,20 +673,24 @@ final class Alerts
     public static function result_label(string $result): string
     {
         if (str_starts_with($result, 'mail_') && !in_array($result, ['mail_error', 'mail_missing'], true)) {
-            /* translators: %s: reason, for example “Sign-in failed”. */
-            return sprintf(__('The alert email could not be sent: %s', 's-edv-mail'), Log::status_label(substr($result, 5)));
+            return sprintf(
+                /* translators: %s: reason, for example “Sign-in failed”. */
+                __('The alert email could not be sent: %s', 's-edv-mail'),
+                Log::status_label(substr($result, 5)),
+            );
         }
         return match ($result) {
             'delivered' => __('Accepted by the receiving service.', 's-edv-mail'),
-            'unclear' => __('It is unclear whether the receiving service took the alert. It is not repeated, so that it does not arrive twice. The events are in the email log.', 's-edv-mail'),
+            'unclear' => __('It is unclear whether the receiving service accepted the alert. It is not repeated, so that it does not arrive twice. The events are in the email log.', 's-edv-mail'),
             'http_error' => __('The receiving service could not be reached. Check the address and whether the web server may open HTTPS connections.', 's-edv-mail'),
+            'http_refused' => __('WordPress does not connect to this address. Check the spelling. Only addresses on the public internet with port 443 or 8080 are possible.', 's-edv-mail'),
             'http_blocked' => __('This website blocks connections to this service. Check WP_HTTP_BLOCK_EXTERNAL in wp-config.php and plugins that restrict connections.', 's-edv-mail'),
-            'mail_error' => __('The alert email could not be sent.', 's-edv-mail'),
+            'mail_error' => __('The alert email could not be sent. Check the connection chosen for alert emails.', 's-edv-mail'),
             'mail_missing' => self::missing_connection(),
-            'database_error' => __('The alert was not sent, because the database could not note it. It is tried again later.', 's-edv-mail'),
-            'missing' => __('The channel is not completely configured.', 's-edv-mail'),
+            'database_error' => __('The alert was not sent, because the database could not record it. It is tried again later.', 's-edv-mail'),
+            'missing' => __('The channel is not completely configured. Enter the missing details and save.', 's-edv-mail'),
             'telegram_start' => __('Telegram does not deliver to this chat yet. Open the chat with your bot in Telegram and tap “Start” or send it any message. For a group, add the bot to the group first. Then send the test again. If it still fails, check the chat ID.', 's-edv-mail'),
-            'telegram_blocked' => __('The bot may not write to this chat. Unblock the bot in Telegram or tap “Start” in the chat with it. In a group or channel, add the bot again and allow it to write. Then send the test again.', 's-edv-mail'),
+            'telegram_blocked' => __('The bot is not allowed to write to this chat. Unblock the bot in Telegram or tap “Start” in the chat with it. In a group or channel, add the bot again and allow it to write. Then send the test again.', 's-edv-mail'),
             'telegram_token' => __('Telegram does not accept the bot token. Copy the token again from BotFather and save it.', 's-edv-mail'),
             default => self::status_label((int) substr($result, 5)),
         };
@@ -558,74 +705,124 @@ final class Alerts
             /* translators: %d: HTTP status code. */
             in_array($status, [400, 422], true) => __('The receiving service refused the message (status %d). Check the address, the phone numbers or the chat ID.', 's-edv-mail'),
             /* translators: %d: HTTP status code. */
-            in_array($status, [401, 403], true) => __('The receiving service refused the access data (status %d). Check the address, the token or the account data of this channel.', 's-edv-mail'),
+            in_array($status, [401, 403], true) => __('The receiving service refused the sign-in details (status %d). Check the address, the token or the account details of this channel.', 's-edv-mail'),
             /* translators: %d: HTTP status code. */
             in_array($status, [404, 410], true) => __('The receiving service does not know this address or account (status %d). Check the saved data or create a new webhook.', 's-edv-mail'),
             /* translators: %d: HTTP status code. */
-            $status === 429 => __('The receiving service accepts no more messages at the moment (status %d).', 's-edv-mail'),
+            $status === 429 => __('The receiving service accepts no more messages at the moment (status %d). Real alerts are tried again automatically. Repeat a test alert later.', 's-edv-mail'),
             /* translators: %d: HTTP status code. */
-            $status >= 500 => __('The receiving service reports a problem of its own (status %d).', 's-edv-mail'),
+            $status >= 500 => __('The receiving service reports a problem of its own (status %d). Real alerts are tried again automatically. Repeat a test alert later.', 's-edv-mail'),
             /* translators: %d: HTTP status code. */
-            default => __('The receiving service answered with status %d.', 's-edv-mail'),
+            default => __('The receiving service answered with status %d. Check the saved data of this channel.', 's-edv-mail'),
         };
         return sprintf($text, $status);
     }
 
     /**
-     * Sends one alert or test message and returns delivered, unclear, missing, http_error, http_blocked, mail_<category>, one
-     * of the Telegram results that explain what is missing, or http_<status>.
+     * Address, headers and content of the request that brings an alert to the service behind a channel. $config are the settings
+     * of all channels, $summary is the text of the alert, the other values are those of deliver().
      */
-    public static function deliver(string $event, array $data, string $batch, string $channel): string
-    {
-        if (!isset(self::channels()[$channel])) {
-            return 'missing';
-        }
-        $config = self::config();
-        $site = home_url('/');
-        $summary = self::summary($event, $data, $site);
-        if ($channel === 'email') {
-            return self::send_mail($config['email'], $summary . "\n\n" . self::log_url($data));
-        }
-        // An SMS names the log numbers only, a link would make it longer and more expensive.
+    private static function request(
+        string $channel,
+        array $config,
+        string $summary,
+        string $event,
+        array $data,
+        string $batch,
+    ): array {
+        // A link would make an SMS longer and more expensive.
         $text = $channel === 'sms' ? $summary : $summary . "\n\n" . self::log_url($data);
-
         if ($channel === 'sms') {
             $sms = $config['sms'];
-            $url = 'https://api.twilio.com/2010-04-01/Accounts/' . rawurlencode($sms['account']) . '/Messages.json';
-            $headers = [
-                'Content-Type' => 'application/x-www-form-urlencoded',
-                // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP basic authentication.
-                'Authorization' => 'Basic ' . base64_encode($sms['account'] . ':' . $sms['token']),
+            return [
+                'https://api.twilio.com/2010-04-01/Accounts/' . rawurlencode($sms['account']) . '/Messages.json',
+                [
+                    'Content-Type' => 'application/x-www-form-urlencoded',
+                    // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP basic authentication.
+                    'Authorization' => 'Basic ' . base64_encode($sms['account'] . ':' . $sms['token']),
+                ],
+                http_build_query(['To' => $sms['to'], 'From' => $sms['from'], 'Body' => $text], '', '&'),
             ];
-            $body = http_build_query(['To' => $sms['to'], 'From' => $sms['from'], 'Body' => $text], '', '&');
-        } elseif ($channel === 'telegram') {
-            $url = 'https://api.telegram.org/bot' . $config['telegram']['token'] . '/sendMessage';
-            $headers = ['Content-Type' => 'application/json'];
-            $body = wp_json_encode(['chat_id' => $config['telegram']['chat'], 'text' => $text, 'link_preview_options' => ['is_disabled' => true]]);
-        } else {
-            $url = $channel === 'webhook' ? $config['webhook']['url'] : $config[$channel];
-            $event_id = hash('sha256', $site . '|' . $event . '|' . $channel . '|' . ($batch !== '' ? $batch : wp_generate_uuid4()));
-            $headers = ['Content-Type' => 'application/json', 'Idempotency-Key' => $event_id];
-            $token = $channel === 'webhook' ? (string) ($config['webhook']['token'] ?? '') : '';
-            if ($token !== '') {
-                $headers['Authorization'] = 'Bearer ' . $token;
-            }
-            $body = wp_json_encode(match ($channel) {
-                'discord' => ['content' => $text, 'allowed_mentions' => ['parse' => []]],
-                'teams' => ['type' => 'message', 'attachments' => [[
-                    'contentType' => 'application/vnd.microsoft.card.adaptive',
-                    'content' => [
-                        'type' => 'AdaptiveCard',
-                        'version' => '1.2',
-                        'body' => [['type' => 'TextBlock', 'text' => $text, 'wrap' => true]],
-                    ],
-                ]]],
-                // Slack reads these three characters as markup.
-                'slack' => ['text' => str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $text)],
-                default => ['event' => $event, 'event_id' => $event_id, 'site' => $site, 'sent_at' => gmdate(DATE_ATOM), 'summary' => $summary, 'log_url' => self::log_url($data)] + $data,
-            });
         }
+        if ($channel === 'telegram') {
+            return [
+                'https://api.telegram.org/bot' . $config['telegram']['token'] . '/sendMessage',
+                ['Content-Type' => 'application/json'],
+                wp_json_encode([
+                    'chat_id' => $config['telegram']['chat'],
+                    'text' => $text,
+                    'link_preview_options' => ['is_disabled' => true],
+                ]),
+            ];
+        }
+        $site = home_url('/');
+        $event_id = hash(
+            'sha256',
+            $site . '|' . $event . '|' . $channel . '|' . ($batch !== '' ? $batch : wp_generate_uuid4()),
+        );
+        $headers = ['Content-Type' => 'application/json', 'Idempotency-Key' => $event_id];
+        $token = $channel === 'webhook' ? (string) ($config['webhook']['token'] ?? '') : '';
+        if ($token !== '') {
+            $headers['Authorization'] = 'Bearer ' . $token;
+        }
+        $content = match ($channel) {
+            // 4 is the flag SUPPRESS_EMBEDS: without it a large preview of the website follows the alert.
+            'discord' => ['content' => $text, 'allowed_mentions' => ['parse' => []], 'flags' => 4],
+            'teams' => [
+                'type' => 'message',
+                'attachments' => [
+                    [
+                        'contentType' => 'application/vnd.microsoft.card.adaptive',
+                        'content' => [
+                            'type' => 'AdaptiveCard',
+                            'version' => '1.2',
+                            'body' => [['type' => 'TextBlock', 'text' => $text, 'wrap' => true]],
+                        ],
+                    ],
+                ],
+            ],
+            // Slack reads these three characters as markup.
+            'slack' => [
+                'text' => str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $text),
+                'unfurl_links' => false,
+            ],
+            default => [
+                'event' => $event,
+                'event_id' => $event_id,
+                'site' => $site,
+                'sent_at' => gmdate(DATE_ATOM),
+                'summary' => $summary,
+                'log_url' => self::log_url($data),
+            ] + $data,
+        };
+        return [
+            $channel === 'webhook' ? $config['webhook']['url'] : $config[$channel],
+            $headers,
+            wp_json_encode($content),
+        ];
+    }
 
+    /**
+     * Sends one alert or test message and returns delivered, unclear, missing, http_error, http_refused if WordPress does not
+     * connect to the entered address, http_blocked, mail_<category>, one of the Telegram results that explain what is missing, or
+     * http_<status>. $config is the configuration of all channels the events were chosen for, without it the one of today.
+     */
+    public static function deliver(
+        string $event,
+        array $data,
+        string $batch,
+        string $channel,
+        ?array $config = null,
+    ): string {
+        if ($config === null && !isset(self::channels()[$channel])) {
+            return 'missing';
+        }
+        $config ??= self::config();
+        $summary = self::summary($event, $data, home_url('/'));
+        if ($channel === 'email') {
+            return self::send_mail($config['email'], $summary . "\n\n" . self::affected($batch) . self::log_url($data));
+        }
+        [$url, $headers, $body] = self::request($channel, $config, $summary, $event, $data, $batch);
         $response = wp_safe_remote_post($url, [
             'headers' => $headers,
             'body' => $body,
@@ -636,8 +833,12 @@ final class Alerts
         if (is_wp_error($response)) {
             return match (true) {
                 $response->get_error_code() === 'http_request_not_executed' => 'http_blocked',
-                // WordPress refuses an address whose name cannot be found before it sends anything.
-                Providers::sent_nothing($response) || wp_http_validate_url($url) === false => 'http_error',
+                Providers::sent_nothing($response) => 'http_error',
+                // WordPress checks port and network of an address before it sends anything, and whether the name is known. The
+                // addresses of Twilio and Telegram are fixed, so there only the name was not found.
+                wp_http_validate_url($url) === false => in_array($channel, ['sms', 'telegram'], true)
+                    ? 'http_error'
+                    : 'http_refused',
                 default => 'unclear',
             };
         }
@@ -649,17 +850,48 @@ final class Alerts
         if ($status === 504 || ($channel === 'sms' && $status >= 500)) {
             return 'unclear';
         }
-        return $channel === 'telegram' ? self::telegram_problem($status, (string) wp_remote_retrieve_body($response)) : 'http_' . $status;
+        return $channel === 'telegram'
+            ? self::telegram_problem($status, (string) wp_remote_retrieve_body($response))
+            : 'http_' . $status;
     }
 
     /**
-     * Address of the log for an alert: the entry itself for a single event, otherwise the list without a filter.
+     * Address of the log for an alert: the entry itself for a single event, the open failures for several. A test leads to
+     * the whole list, and so do several emails that are not among the open failures: undeliverable ones, those with an unclear
+     * result and those that went through the backup connection. The link names no period, because the list goes by the
+     * time of creation, and behind a send limit an email can wait longer than a week.
      */
     private static function log_url(array $data): string
     {
         $first = (int) ($data['first_log_id'] ?? 0);
         $single = $first > 0 && $first === (int) $data['last_log_id'];
-        return admin_url('admin.php?page=s-edv-mail-log' . ($single ? '&entry=' . $first : ''));
+        $open = array_diff_key($data['categories'] ?? [], array_flip(['failover', 'bounce', ...Log::UNCLEAR]));
+        $failures = $open !== [] ? '&status=open' : '';
+        return admin_url('admin.php?page=s-edv-mail-log' . ($single ? '&entry=' . $first : $failures));
+    }
+
+    /**
+     * The affected emails for the alert by email, each with time, reason, recipients and subject. Of many recipients it
+     * names the first five. It only goes to the operator of the website. The services behind the other channels never get these
+     * data. $batch is the JSON list of the events.
+     */
+    private static function affected(string $batch): string
+    {
+        $ids = array_column((array) json_decode($batch, true), 'id');
+        $lines = array_map(
+            static fn(array $row): string => implode(' · ', [
+                // The background task has no access to the classes of the dashboard.
+                get_date_from_gmt(Log::sent_time($row), Settings::date_format() . ' ' . Settings::time_format()),
+                $row['failure'] === '' ? __('see the email log', 's-edv-mail') : Log::status_label($row['failure']),
+                preg_replace('/^((?:[^,]+, ){5}).+$/', '$1…', $row['recipients']),
+                $row['subject'] !== '' ? $row['subject'] : __('(no subject)', 's-edv-mail'),
+            ]),
+            Log::brief($ids),
+        );
+        if (count($ids) > count($lines) && $lines !== []) {
+            $lines[] = '…';
+        }
+        return $lines === [] ? '' : implode("\n", $lines) . "\n\n";
     }
 
     /**
@@ -668,30 +900,31 @@ final class Alerts
     private static function summary(string $event, array $data, string $site): string
     {
         if ($event === 'test') {
-            /* translators: %s: address of the website. */
-            return sprintf(__('Mail by Schönfelder EDV test alert from %s. The alert channel works.', 's-edv-mail'), $site);
+            return sprintf(
+                /* translators: %s: address of the website. */
+                __('Mail by Schönfelder EDV test alert from %s. The alert channel works.', 's-edv-mail'),
+                $site,
+            );
         }
         $count = (int) $data['event_count'];
         $kinds = '';
         foreach ($data['categories'] as $category => $number) {
-            $kinds .= ' ' . match ($category) {
+            $kinds .=
+                ' ' .
+            match ($category) {
                 'bounce' => __('Undeliverable', 's-edv-mail'),
                 'failover' => __('Sent through the backup connection', 's-edv-mail'),
                 default => Log::status_label((string) $category),
-            } . ': ' . $number . '.';
+            } .
+                ': ' .
+                $number .
+                '.';
         }
         return sprintf(
-            /* translators: 1: address of the website, 2: number of events, 3: first log number, 4: last log number. */
-            _n(
-                'Mail by Schönfelder EDV alert from %1$s: %2$d email event needs attention (log %3$d to %4$d).',
-                'Mail by Schönfelder EDV alert from %1$s: %2$d email events need attention (log %3$d to %4$d).',
-                $count,
-                's-edv-mail'
-            ),
+            /* translators: 1: address of the website, 2: number of emails. */
+            _n('Mail by Schönfelder EDV alert from %1$s: %2$d email needs attention.', 'Mail by Schönfelder EDV alert from %1$s: %2$d emails need attention.', $count, 's-edv-mail'),
             $site,
             $count,
-            (int) $data['first_log_id'],
-            (int) $data['last_log_id']
         ) . $kinds;
     }
 
@@ -712,7 +945,8 @@ final class Alerts
     }
 
     /**
-     * Sends the alert email directly, outside of wp_mail(), so it is neither queued nor logged.
+     * Sends the alert email directly, outside of wp_mail(), so it is neither queued nor logged. An alert through the main
+     * connection may switch to the backup connection, because it often reports that the main connection fails.
      */
     private static function send_mail(array $config, string $text): string
     {
@@ -727,9 +961,16 @@ final class Alerts
         try {
             Connections::configure($mail);
             Connections::apply($mail, $connection, $name);
-            $mail->s_edv_mail_backup = [];
+            $backup = $name === Connections::PRIMARY ? (string) Settings::get()['backup'] : '';
+            $mail->s_edv_mail_backup = isset($connections[$backup])
+                ? ['name' => $backup, 'connection' => $connections[$backup]]
+                : [];
             $mail->CharSet = 'UTF-8';
-            $mail->setFrom($connection['from'] !== '' ? $connection['from'] : $mail->s_edv_mail_sender, 'Mail by Schönfelder EDV', false);
+            $mail->setFrom(
+                $connection['from'] !== '' ? $connection['from'] : $mail->s_edv_mail_sender,
+                'Mail by Schönfelder EDV',
+                false,
+            );
             $mail->addAddress($config['to']);
             $mail->Subject = __('Mail by Schönfelder EDV alert', 's-edv-mail');
             $mail->Body = $text;

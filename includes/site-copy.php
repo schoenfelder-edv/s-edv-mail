@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -48,7 +49,10 @@ final class SiteCopy
         $stored = get_option(self::OPTION);
         $stored = is_array($stored) ? $stored : [];
         $read = static fn($address): string => is_string($address) ? rawurldecode(strrev($address)) : '';
-        return ['live' => array_map($read, (array) ($stored['live'] ?? [])), 'copy' => array_map($read, (array) ($stored['copy'] ?? []))];
+        return [
+            'live' => array_map($read, (array) ($stored['live'] ?? [])),
+            'copy' => array_map($read, (array) ($stored['copy'] ?? [])),
+        ];
     }
 
     /**
@@ -56,10 +60,17 @@ final class SiteCopy
      */
     private static function store(array $lists): void
     {
-        update_option(self::OPTION, array_map(
-            static fn(array $list): array => array_map(static fn(string $address): string => strrev(rawurlencode($address)), array_slice(array_values(array_unique($list)), -self::MAX_ADDRESSES)),
-            $lists
-        ), true);
+        update_option(
+            self::OPTION,
+            array_map(
+                static fn(array $list): array => array_map(
+                    static fn(string $address): string => strrev(rawurlencode($address)),
+                    array_slice(array_values(array_unique($list)), -self::MAX_ADDRESSES),
+                ),
+                $lists,
+            ),
+            true,
+        );
     }
 
     /**
@@ -73,12 +84,21 @@ final class SiteCopy
     }
 
     /**
+     * True if the current address is the one in the database. wp-config.php can set another one, also one that follows the
+     * name a visitor asks for.
+     */
+    private static function in_database(): bool
+    {
+        return self::address((string) (wp_load_alloptions()['home'] ?? '')) === self::address();
+    }
+
+    /**
      * Accepts the current address if it is the one in the database, or if somebody who manages the plugin opens the website.
      * wp-config.php can make the address follow the name a visitor asks for, and then a visitor could choose it otherwise.
      */
     public static function adopt_trusted(): void
     {
-        if (self::address((string) (wp_load_alloptions()['home'] ?? '')) === self::address() || current_user_can(Settings::capability())) {
+        if (self::in_database() || current_user_can(Settings::capability())) {
             self::adopt();
         }
     }
@@ -108,22 +128,32 @@ final class SiteCopy
 
     /**
      * Stores whether the current address is a test copy. The waiting emails of a copy are dropped, because the live
-     * website sends its own ones. Those of a moved website go out with the next run of the queue. Returns false if the
-     * answer could not be stored.
+     * website sends its own ones. Those of a moved website go out with the next run of the queue. When another address becomes
+     * the live website, also one that was a test copy at first, the former one is forgotten, so a copy made there later is
+     * asked about again. It stays if the new one is only set in wp-config.php, because such a website can run under several
+     * addresses. Returns false if the answer could not be stored or an email could not be dropped.
      */
     public static function answer(bool $copy): bool
     {
         $address = self::address();
-        $lists = array_map(static fn(array $list): array => array_values(array_diff($list, [$address])), self::stored());
+        $lists = array_map(
+            static fn(array $list): array => array_values(array_diff($list, [$address])),
+            self::stored(),
+        );
+        if (!$copy && self::state() !== 'live' && self::in_database()) {
+            array_pop($lists['live']);
+        }
         $lists[$copy ? 'copy' : 'live'][] = $address;
+        // First, because an email that is left would go out if the website is live one day.
+        if ($copy && !Queue::drop()) {
+            return false;
+        }
         self::store($lists);
         if (self::state() !== ($copy ? 'copy' : 'live')) {
             return false;
         }
-        if ($copy) {
-            Queue::drop();
-        }
-        return true;
+        // Emails can have come in between.
+        return !$copy || Queue::drop();
     }
 
     /**
@@ -134,12 +164,12 @@ final class SiteCopy
         $lists = self::stored();
         return match (self::state()) {
             'live' => '',
-            'copy' => __('This website is marked as a test copy. Mail by Schönfelder EDV stops all emails that are sent through wp_mail(), except test emails and password resets for administrators. Plugins that send on a way of their own are not covered.', 's-edv-mail'),
+            'copy' => __('This website is marked as a test copy. Mail by Schönfelder EDV stops all emails that are sent through wp_mail(), except test emails and password emails for administrators. Plugins that send emails without wp_mail() are not covered.', 's-edv-mail'),
             default => sprintf(
                 /* translators: 1: former address of the website, 2: current address. */
-                __('The address of this website has changed from %1$s to %2$s. Is this a test copy, or has the website moved? Until you answer, Mail by Schönfelder EDV holds back all emails, except password emails and test emails. An email that waits longer than three days, or one period longer if a send limit is set, is not sent. If the former website still runs, it may have sent waiting emails already.', 's-edv-mail'),
+                __('The address of this website has changed from %1$s to %2$s. Is this a test copy, or has the website moved? Until you answer, Mail by Schönfelder EDV holds back all emails, except test emails and WordPress emails with reset links, confirmation links or sign-in details. An email that waits longer than three days is not sent. With a send limit, one period of the limit is added to the three days. If the former website still runs, it may have sent waiting emails already.', 's-edv-mail'),
                 (string) (end($lists['live']) ?: end($lists['copy'])),
-                self::address()
+                self::address(),
             ),
         };
     }
@@ -151,7 +181,12 @@ final class SiteCopy
     public static function notice(): void
     {
         $state = self::state();
-        if ($state === 'live' || ($state === 'unknown' && !Settings::enabled()) || !current_user_can(Settings::capability()) || ($state === 'copy' && Admin::current() === '')) {
+        if (
+            $state === 'live' ||
+            ($state === 'unknown' && !Settings::enabled()) ||
+            !current_user_can(Settings::capability()) ||
+            ($state === 'copy' && Admin::current() === '')
+        ) {
             return;
         }
         ?>
@@ -164,24 +199,41 @@ final class SiteCopy
 
     /**
      * Prints the buttons that change the state. The one for a test copy names the number of waiting emails it deletes, and
-     * the form sends this number along as the confirmation.
+     * the form sends this number along as the confirmation. Marking a copy stops all emails, so it asks first. The notice also
+     * stands on screens without the script of the plugin, so the button brings its question along.
      */
     public static function buttons(string $state): void
     {
         $waiting = $state === 'copy' ? 0 : Queue::waiting();
         $answers = [
-            'copy' => $waiting === 0 ? __('This is a test copy', 's-edv-mail') : sprintf(
-                /* translators: %s: number of emails. */
-                _n('This is a test copy, delete %s waiting email', 'This is a test copy, delete %s waiting emails', $waiting, 's-edv-mail'),
-                number_format_i18n($waiting)
-            ),
-            'live' => $state === 'copy' ? __('This is the live website', 's-edv-mail') : __('The website has moved', 's-edv-mail'),
+            'copy' =>
+                $waiting === 0
+                    ? __('This is a test copy', 's-edv-mail')
+                    : sprintf(
+                        /* translators: %s: number of emails. */
+                        _n('This is a test copy, delete %s waiting email', 'This is a test copy, delete %s waiting emails', $waiting, 's-edv-mail'),
+                        number_format_i18n($waiting),
+                    ),
+            'live' =>
+                $state === 'copy'
+                    ? __('This is the live website', 's-edv-mail')
+                    : __('The website has moved', 's-edv-mail'),
         ];
         unset($answers[$state]);
         Fields::form_open('s_edv_mail_site', 's_edv_mail_site', ['confirmed' => (string) $waiting]);
         echo '<p>';
         foreach ($answers as $answer => $label) {
-            echo '<button type="submit" class="button" name="answer" value="' . esc_attr($answer) . '">' . esc_html($label) . '</button> ';
+            echo '<button type="submit" class="button" name="answer" value="' .
+                esc_attr($answer) .
+                '"' .
+                ($answer === 'copy'
+                    ? ' onclick="return confirm(this.dataset.question)" data-question="' .
+                        esc_attr__('Mark this website as a test copy? It then sends no more emails, except test emails and password emails for administrators.', 's-edv-mail') .
+                        '"'
+                    : '') .
+                '>' .
+                esc_html($label) .
+                '</button> ';
         }
         echo '</p></form>';
     }

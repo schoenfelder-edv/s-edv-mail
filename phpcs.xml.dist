@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!-- Mail by Schönfelder EDV. Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de -->
+<ruleset name="Mail by Schönfelder EDV">
+    <description>PSR-12 for the style, the rules of WordPress for security, database and translation.</description>
+
+    <file>.</file>
+    <exclude-pattern>/dist/*</exclude-pattern>
+    <exclude-pattern>/vendor/*</exclude-pattern>
+    <exclude-pattern>/node_modules/*</exclude-pattern>
+    <arg name="extensions" value="php"/>
+    <arg name="basepath" value="."/>
+    <arg value="sp"/>
+
+    <rule ref="PSR12">
+        <!-- Functions are named the way WordPress names them. -->
+        <exclude name="PSR1.Methods.CamelCapsMethodName"/>
+        <!-- Every file ends at once when it is not loaded by WordPress. -->
+        <exclude name="PSR1.Files.SideEffects"/>
+        <!-- The formatter wraps at 120 characters. What is longer is one text for the translation. -->
+        <exclude name="Generic.Files.LineLength"/>
+    </rule>
+
+    <rule ref="WordPress.Security"/>
+    <rule ref="WordPress.DB.PreparedSQL"/>
+    <rule ref="WordPress.DB.PreparedSQLPlaceholders"/>
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="s-edv-mail"/>
+            </property>
+        </properties>
+    </rule>
+    <rule ref="PHPCompatibilityWP"/>
+    <config name="testVersion" value="8.0-"/>
+    <config name="minimum_wp_version" value="6.2"/>
+
+    <!-- The parent class of the mailer depends on the version of WordPress. The stand-ins of the tests carry the names of
+         WooCommerce and WP-CLI and are loaded as one file. -->
+    <rule ref="PSR1.Classes.ClassDeclaration">
+        <exclude-pattern>/includes/mailer.php</exclude-pattern>
+        <exclude-pattern>/tests/*</exclude-pattern>
+    </rule>
+    <rule ref="Squiz.Classes.ValidClassName">
+        <exclude-pattern>/tests/*</exclude-pattern>
+    </rule>
+    <!-- The tests try such a number as the address of a server and look up texts that the plugin explains to translators. -->
+    <rule ref="PHPCompatibility.Miscellaneous.ValidIntegers.HexNumericStringFound">
+        <exclude-pattern>/tests/*</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.WP.I18n.MissingTranslatorsComment">
+        <exclude-pattern>/tests/*</exclude-pattern>
+    </rule>
+
+    <!-- The tests run on the command line, print no page and name only their own tables. -->
+    <rule ref="WordPress.Security">
+        <exclude-pattern>/tests/*</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.DB.PreparedSQL">
+        <exclude-pattern>/tests/*</exclude-pattern>
+    </rule>
+</ruleset>

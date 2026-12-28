@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -25,16 +26,59 @@ final class Transfer
     private const MAX_PASSPHRASE = 200;
 
     private const SETUP = [
-        'mailer', 'from', 'from_name', 'force_from', 'force_from_name', 'host', 'port', 'encryption', 'auth', 'username',
-        'oauth_client_id', 'oauth_tenant', 'api_region', 'api_domain',
+        'mailer',
+        'from',
+        'from_name',
+        'force_from',
+        'force_from_name',
+        'reply_to',
+        'bcc',
+        'bounce_to',
+        'host',
+        'port',
+        'encryption',
+        'auth',
+        'username',
+        'oauth_client_id',
+        'oauth_tenant',
+        'api_region',
+        'api_domain',
     ];
     private const SETUP_SECRETS = ['password', 'oauth_client_secret', 'api_key', 'api_secret'];
-    private const OPTIONS = ['store_body', 'store_files', 'retention', 'queue', 'rate', 'rate_period', 'allow_forward', 'summary_to', 'tracking'];
-    private const CONNECTION = ['label', 'mailer', 'host', 'port', 'encryption', 'auth', 'username', 'from', 'api_region', 'api_domain'];
+    private const OPTIONS = [
+        'store_body',
+        'store_files',
+        'keep_failed',
+        'hide_subject',
+        'retention',
+        'queue',
+        'rate',
+        'rate_period',
+        'allow_forward',
+        'summary_to',
+        'tracking',
+    ];
+    private const CONNECTION = [
+        'label',
+        'mailer',
+        'host',
+        'port',
+        'encryption',
+        'auth',
+        'username',
+        'from',
+        'api_region',
+        'api_domain',
+    ];
     private const ALERTS = ['email_to', 'email_connection', 'sms_account', 'sms_from', 'sms_to', 'telegram_chat'];
     private const ALERT_SECRETS = [
-        'slack_url' => 'slack_remove', 'teams_url' => 'teams_remove', 'discord_url' => 'discord_remove', 'webhook_url' => 'webhook_remove',
-        'webhook_token' => 'webhook_token_remove', 'sms_token' => 'sms_remove', 'telegram_token' => 'telegram_remove',
+        'slack_url' => 'slack_remove',
+        'teams_url' => 'teams_remove',
+        'discord_url' => 'discord_remove',
+        'webhook_url' => 'webhook_remove',
+        'webhook_token' => 'webhook_token_remove',
+        'sms_token' => 'sms_remove',
+        'telegram_token' => 'telegram_remove',
     ];
 
     /**
@@ -65,7 +109,7 @@ final class Transfer
             return sprintf(
                 /* translators: %d: number of characters. */
                 __('The passphrase for the settings file needs at least %d characters.', 's-edv-mail'),
-                self::MIN_PASSPHRASE
+                self::MIN_PASSPHRASE,
             );
         }
         return '';
@@ -139,7 +183,9 @@ final class Transfer
         if (Settings::sealing_problem() !== '') {
             return Settings::sealing_problem();
         }
-        return Vault::unreadable() === [] ? '' : __('The saved passwords and keys cannot be read with the current key. No settings file was created.', 's-edv-mail');
+        return Vault::unreadable() === []
+            ? ''
+            : __('The saved passwords and keys cannot be read with the current encryption key. No settings file was created.', 's-edv-mail');
     }
 
     /**
@@ -186,7 +232,11 @@ final class Transfer
     private static function outer(string $file): ?array
     {
         $outer = strlen($file) <= self::MAX_BYTES ? json_decode($file, true) : null;
-        return is_array($outer) && ($outer['format'] ?? '') === self::FORMAT && ($outer['version'] ?? 0) === self::VERSION ? $outer : null;
+        return is_array($outer) &&
+            ($outer['format'] ?? '') === self::FORMAT &&
+            ($outer['version'] ?? 0) === self::VERSION
+            ? $outer
+            : null;
     }
 
     /**
@@ -204,9 +254,18 @@ final class Transfer
         $nonce = is_string($outer['nonce'] ?? null) ? base64_decode($outer['nonce'], true) : false;
         $data = is_string($outer['data'] ?? null) ? base64_decode($outer['data'], true) : false;
         // phpcs:enable
-        if ($iterations < self::ITERATIONS || $iterations > self::MAX_ITERATIONS || !is_string($salt) || strlen($salt) !== self::SALT_BYTES
-            || !is_string($data) || strlen($data) < SODIUM_CRYPTO_SECRETBOX_MACBYTES || !is_string($nonce) || strlen($nonce) !== SODIUM_CRYPTO_SECRETBOX_NONCEBYTES
-            || $passphrase === '' || strlen($passphrase) > self::MAX_PASSPHRASE) {
+        if (
+            $iterations < self::ITERATIONS ||
+            $iterations > self::MAX_ITERATIONS ||
+            !is_string($salt) ||
+            strlen($salt) !== self::SALT_BYTES ||
+            !is_string($data) ||
+            strlen($data) < SODIUM_CRYPTO_SECRETBOX_MACBYTES ||
+            !is_string($nonce) ||
+            strlen($nonce) !== SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ||
+            $passphrase === '' ||
+            strlen($passphrase) > self::MAX_PASSPHRASE
+        ) {
             return null;
         }
         $key = self::key($passphrase, $salt, $iterations);
@@ -222,8 +281,8 @@ final class Transfer
     {
         $form = [];
         foreach ($names as $name) {
-            $value = is_array($source) ? ($source[$name] ?? '') : '';
-            $form[$name] = is_bool($value) ? ($value ? '1' : '') : (is_scalar($value) ? (string) $value : '');
+            $value = is_array($source) ? $source[$name] ?? '' : '';
+            $form[$name] = is_scalar($value) ? (string) $value : '';
         }
         return $form;
     }
@@ -237,34 +296,52 @@ final class Transfer
         $problems = [];
         foreach (['setup', 'options', 'connections', 'routes', 'alerts'] as $part) {
             if (!is_array($content[$part] ?? null)) {
-                /* translators: %s: name of a part of the settings file. */
-                $problems[] = sprintf(__('The part “%s” of the settings file is missing or damaged.', 's-edv-mail'), $part);
+                $problems[] = sprintf(
+                    /* translators: %s: name of a part of the settings file. */
+                    __('The part “%s” of the settings file is missing or damaged.', 's-edv-mail'),
+                    $part,
+                );
             }
         }
         if (!is_bool($content['secrets'] ?? null) || !is_string($content['backup'] ?? null)) {
-            /* translators: %s: name of a part of the settings file. */
-            $problems[] = sprintf(__('The part “%s” of the settings file is missing or damaged.', 's-edv-mail'), 'secrets, backup');
+            $problems[] = sprintf(
+                /* translators: %s: name of a part of the settings file. */
+                __('The part “%s” of the settings file is missing or damaged.', 's-edv-mail'),
+                'secrets, backup',
+            );
         }
         if ($problems !== []) {
             return $problems;
         }
         foreach (['connections', 'routes'] as $part) {
             if (array_filter($content[$part], 'is_array') !== $content[$part]) {
-                /* translators: %s: name of a part of the settings file. */
-                $problems[] = sprintf(__('The part “%s” of the settings file is missing or damaged.', 's-edv-mail'), $part);
+                $problems[] = sprintf(
+                    /* translators: %s: name of a part of the settings file. */
+                    __('The part “%s” of the settings file is missing or damaged.', 's-edv-mail'),
+                    $part,
+                );
             }
         }
-        if (count($content['connections']) > Connections::MAX_CONNECTIONS || isset($content['connections'][Connections::PRIMARY])) {
+        if (
+            count($content['connections']) > Connections::MAX_CONNECTIONS ||
+            isset($content['connections'][Connections::PRIMARY])
+        ) {
             $problems[] = __('The maximum number of additional connections is reached.', 's-edv-mail');
         }
         foreach (array_values(array_filter($content['routes'], 'is_array')) as $index => $rule) {
             if (Settings::clean_line($rule['pattern'] ?? '') === '') {
-                /* translators: %d: number of the rule. */
-                $problems[] = sprintf(__('Rule %d was not saved because the value is empty.', 's-edv-mail'), $index + 1);
+                $problems[] = sprintf(
+                    /* translators: %d: number of the rule. */
+                    __('Rule %d was not saved because the value is empty.', 's-edv-mail'),
+                    $index + 1,
+                );
             }
         }
         $options = self::form($content['options'], ['retention', 'rate_period']);
-        if (!in_array((int) $options['retention'], Settings::RETENTION, true) || !isset(Queue::periods()[$options['rate_period']])) {
+        if (
+            !in_array((int) $options['retention'], Settings::RETENTION, true) ||
+            !isset(Queue::periods()[$options['rate_period']])
+        ) {
             $problems[] = __('The storage time or the period of the send limit in the settings file is not known.', 's-edv-mail');
         }
         return $problems;
@@ -282,7 +359,7 @@ final class Transfer
      * Replaces the settings of this website with those from the file, either completely or not at all. The result names in
      * state how it ended: unreadable, refused with problems, confirm with the number lost of waiting emails that the shorter
      * storage time would delete, failed, broken when the former settings could not be restored either, or done with notes
-     * about missing access data. Sending is off afterwards until it is turned on again.
+     * about missing sign-in details and an address that is still blocked. Sending is off afterwards until it is turned on again.
      */
     public static function import(string $file, #[\SensitiveParameter] string $passphrase, int $confirmed = 0): array
     {
@@ -306,19 +383,22 @@ final class Transfer
             return ['state' => 'confirm', 'lost' => $lost];
         }
         $state = self::commit($staged);
-        return ['state' => $state] + ($state === 'done' ? ['notes' => array_values(array_unique($notes))] : []);
+        if ($state !== 'done') {
+            return ['state' => $state];
+        }
+        return ['state' => $state, 'notes' => array_values(array_unique([...$notes, ...Settings::release_summary()]))];
     }
 
     /**
      * Runs the import against values in memory, through the same checks as the forms. Returns the staged options, the
-     * problems and the notes about missing access data, and stores nothing.
+     * problems and the notes about missing sign-in details, and stores nothing.
      */
     private static function rehearse(array $content, int $lost): array
     {
         $staged = [];
         $filters = [];
         foreach (self::STORED as $name) {
-            $staged[$name] = get_option($name, []);
+            $staged[$name] = Settings::current($name);
             $filters["pre_option_$name"] = static function () use (&$staged, $name) {
                 return $staged[$name];
             };
@@ -344,79 +424,71 @@ final class Transfer
     }
 
     /**
-     * Writes the staged options and checks them. If one cannot be stored, the former ones come back. What cannot be undone,
+     * Writes the staged options and checks them. If one cannot be stored, all changes are taken back. What cannot be undone,
      * such as deleting old entries, follows only after that. Returns done, failed or broken.
      */
     private static function commit(array $staged): string
     {
-        $before = [];
-        foreach (self::STORED as $name) {
-            $before[$name] = get_option($name);
-        }
-        $settings = Settings::get();
+        $alerts = Alerts::stored();
+        $retention = Settings::retention();
         $access = Connections::access();
         $stored = false;
         try {
-            Queue::keep_deadline($settings, (array) $staged[Settings::OPTION], static function () use ($staged, &$stored): void {
-                $stored = self::write($staged);
-            });
-            $stored = $stored && Alerts::drop_former((array) $before[Alerts::OPTION], (array) $staged[Alerts::OPTION]) === [];
+            $stored = Settings::together(
+                static fn(): bool => self::write($staged) &&
+                    Connections::retry_changed($access) &&
+                    Alerts::drop_former($alerts, (array) $staged[Alerts::OPTION]),
+            );
         } catch (\Throwable $error) {
             $stored = false;
         }
         if (!$stored) {
-            $restored = false;
-            Queue::keep_deadline((array) $staged[Settings::OPTION], $settings, static function () use ($before, &$restored): void {
-                $restored = self::write($before);
-            });
-            return $restored ? 'failed' : 'broken';
+            return Settings::$partial ? 'broken' : 'failed';
         }
         OAuthFlow::forget();
-        Connections::retry_changed($access);
-        if (Settings::retention() !== (int) $settings['retention']) {
+        if (Settings::retention() !== $retention) {
             Lifecycle::purge();
         }
         return 'done';
     }
 
     /**
-     * Stores options, deletes those whose value is false, and reads them back. Returns whether all are as wanted.
+     * Stores options and deletes those whose value is false. Returns whether all are as wanted.
      */
     private static function write(array $options): bool
     {
         $written = true;
         foreach ($options as $name => $value) {
-            $value === false ? delete_option($name) : update_option($name, $value, $name === Settings::OPTION ? null : false);
-            wp_cache_delete($name, 'options');
-            wp_cache_delete('alloptions', 'options');
-            $written = $written && get_option($name) == $value;
+            $written = $written && Settings::store($name, $value);
         }
         return $written;
     }
 
     /**
      * Hands the content of the file to the save functions of the forms. Returns the problems, with which the file is refused,
-     * and the notes about missing access data.
+     * and the notes about missing sign-in details.
      */
     private static function apply(array $content, int $lost): array
     {
         $secrets = $content['secrets'];
-        $notes = [];
         Settings::update(['enabled' => false]);
-        $errors = Settings::save_setup(self::form($content['setup'], array_merge(self::SETUP, $secrets ? self::SETUP_SECRETS : [])), true);
-        $errors = array_merge($errors, Settings::save_options(
-            self::form($content['options'], array_merge(self::OPTIONS, Settings::MUTED)) + ['mainwp' => Settings::get()['mainwp'], 'retention_confirmed' => $lost]
-        ));
-        $mailer = Settings::mailer();
-        if ($mailer === Settings::SMTP && Settings::get()['auth'] === 'password' && Settings::password() === '') {
-            $notes[] = __('The settings file does not contain the password of the main connection. Enter it in the Setup tab.', 's-edv-mail');
-        } elseif ($mailer === Settings::SMTP && isset(Settings::OAUTH_HOSTS[Settings::get()['auth']]) && Settings::get()['oauth_client_secret'] === '') {
-            $notes[] = __('The settings file does not contain the client secret of the Google or Microsoft app. Enter it in the Setup tab.', 's-edv-mail');
-        } elseif (Providers::known($mailer) && !Providers::complete(Settings::api())) {
-            $notes[] = __('The settings file does not contain the key of the mail service. Enter it in the Setup tab.', 's-edv-mail');
-        }
+        $errors = Settings::save_setup(
+            self::form($content['setup'], array_merge(self::SETUP, $secrets ? self::SETUP_SECRETS : [])),
+            true,
+        );
+        $errors = array_merge(
+            $errors,
+            Settings::save_options(
+                self::form($content['options'], array_merge(self::OPTIONS, Settings::MUTED)) + [
+                    'mainwp' => Settings::get()['mainwp'],
+                    'retention_confirmed' => $lost,
+                ],
+            ),
+        );
+        $notes = array_filter([self::main_note(strtolower(Settings::clean_line($content['setup']['host'] ?? '')))]);
 
-        // A connection that exists under the same name is updated in place, so its saved password stays where the file brings none.
+        // A connection that exists under the same name is updated in place, so the saved password of the same mailbox stays
+        // where the file brings none.
         $rows = $content['connections'];
         $fields = array_merge(self::CONNECTION, $secrets ? Connections::SECRETS : []);
         $present = [];
@@ -437,8 +509,11 @@ final class Transfer
         $usable = Connections::all();
         foreach (Connections::stored() as $key => $item) {
             if (!isset($usable[$key])) {
-                /* translators: %s: name of the connection. */
-                $notes[] = sprintf(__('Connection “%s”: the password or key is missing. Enter it in the Connections tab.', 's-edv-mail'), (string) ($item['label'] ?? $key));
+                $notes[] = sprintf(
+                    /* translators: %s: name of the connection. */
+                    __('Connection “%s”: the password or key is missing. Enter it in the “Connections” tab (expert view).', 's-edv-mail'),
+                    (string) ($item['label'] ?? $key),
+                );
             }
         }
         $routes = [];
@@ -448,7 +523,11 @@ final class Transfer
             $routes[] = $rule;
         }
         $backup = $content['backup'];
-        $errors = array_merge($errors, Connections::save(['backup' => $keys[$backup] ?? $backup, 'routes' => $routes], true));
+        $errors = array_merge(
+            $errors,
+            Connections::save(['backup' => $keys[$backup] ?? $backup, 'routes' => $routes], true),
+        );
+        $notes = array_merge($notes, Connections::$hints);
         if ($backup !== '' && Settings::get()['backup'] === '') {
             $errors[] = __('The backup connection of the settings file is missing on this website.', 's-edv-mail');
         }
@@ -457,8 +536,38 @@ final class Transfer
     }
 
     /**
+     * Says which sign-in details the main connection still lacks after an import, or returns an empty text. $host is the mail server
+     * the file names.
+     */
+    private static function main_note(string $host): string
+    {
+        $mailer = Settings::mailer();
+        $auth = Settings::get()['auth'];
+        $fixed = Settings::fixed_host();
+        if ($mailer === Settings::SMTP && $auth === 'password' && Settings::password() === '') {
+            return $fixed !== '' && $fixed !== $host
+                ? sprintf(
+                    /* translators: %s: name of the mail server. */
+                    __('The mail server is set in wp-config.php (%s), so the server and password from the settings file were not used. Enter the password for this server in the “Setup” tab.', 's-edv-mail'),
+                    $fixed,
+                )
+                : __('The settings file does not contain the password of the main connection. Enter it in the “Setup” tab.', 's-edv-mail');
+        }
+        if (
+            $mailer === Settings::SMTP &&
+            isset(Settings::OAUTH_HOSTS[$auth]) &&
+            Settings::get()['oauth_client_secret'] === ''
+        ) {
+            return __('The settings file does not contain the client secret of the Google or Microsoft app. Enter it in the “Setup” tab.', 's-edv-mail');
+        }
+        return Providers::known($mailer) && !Providers::complete(Settings::api())
+            ? __('The settings file does not contain the key of the mail service. Enter it in the “Setup” tab.', 's-edv-mail')
+            : '';
+    }
+
+    /**
      * The part of apply() for the alert channels. $keys holds the names of the connections on this website by their name in
-     * the file.
+     * the file. A channel that is not completely set up is a note and no reason to refuse the file: the form stores it too.
      */
     private static function apply_alerts(array $content, array $keys, bool $secrets): array
     {
@@ -471,15 +580,20 @@ final class Transfer
                 }
             }
         }
-        $notes = [];
-        $ready = Alerts::stored();
-        foreach (['sms' => $alerts['sms_to'], 'telegram' => $alerts['telegram_chat']] as $channel => $target) {
-            if (!$secrets && $target !== '' && ($ready[$channel]['token'] ?? '') === '') {
-                /* translators: %s: name of the alert channel. */
-                $notes[] = sprintf(__('Alert channel “%s”: the access data is missing. Enter it in the Alerts tab.', 's-edv-mail'), Alerts::labels()[$channel]);
+        $problems = Alerts::save($alerts, true);
+        $notes = array_filter([Alerts::connection_problem()]);
+        foreach (['sms', 'telegram'] as $channel) {
+            if (
+                array_filter((array) (Alerts::stored()[$channel] ?? [])) !== [] &&
+                !isset(Alerts::channels()[$channel])
+            ) {
+                $notes[] = sprintf(
+                    /* translators: %s: name of the alert channel. */
+                    __('Alert channel “%s” is not completely set up. Add what is missing in the “Alerts” tab.', 's-edv-mail'),
+                    Alerts::labels()[$channel],
+                );
             }
         }
-        // A channel without its access data is a note and no reason to refuse the file.
-        return [Alerts::save($alerts, $notes !== []), $notes];
+        return [$problems, $notes];
     }
 }

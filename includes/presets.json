@@ -37,6 +37,12 @@
             "port": 587,
             "encryption": "tls"
         },
+        "domainfactory": {
+            "label": "DomainFactory",
+            "host": "sslout.df.eu",
+            "port": 465,
+            "encryption": "ssl"
+        },
         "fastmail": {
             "label": "Fastmail",
             "host": "smtp.fastmail.com",
@@ -55,23 +61,41 @@
             "port": 587,
             "encryption": "tls"
         },
+        "hostinger": {
+            "label": "Hostinger",
+            "host": "smtp.hostinger.com",
+            "port": 465,
+            "encryption": "ssl"
+        },
+        "hostpoint": {
+            "label": "Hostpoint",
+            "host": "asmtp.mail.hostpoint.ch",
+            "port": 465,
+            "encryption": "ssl"
+        },
         "icloud": {
             "label": "iCloud Mail",
             "host": "smtp.mail.me.com",
             "port": 587,
             "encryption": "tls"
         },
+        "infomaniak": {
+            "label": "Infomaniak",
+            "host": "mail.infomaniak.com",
+            "port": 587,
+            "encryption": "tls"
+        },
         "ionos": {
             "label": "IONOS",
             "host": "smtp.ionos.de",
-            "port": 587,
-            "encryption": "tls"
+            "port": 465,
+            "encryption": "ssl"
         },
         "mailbox": {
             "label": "mailbox.org",
             "host": "smtp.mailbox.org",
-            "port": 587,
-            "encryption": "tls"
+            "port": 465,
+            "encryption": "ssl"
         },
         "mailgun": {
             "label": "Mailgun (US)",
@@ -90,6 +114,24 @@
             "host": "in-v3.mailjet.com",
             "port": 587,
             "encryption": "tls"
+        },
+        "manitu": {
+            "label": "manitu",
+            "host": "mail.manitu.de",
+            "port": 465,
+            "encryption": "ssl"
+        },
+        "mittwald": {
+            "label": "mittwald",
+            "host": "mail.agenturserver.de",
+            "port": 465,
+            "encryption": "ssl"
+        },
+        "posteo": {
+            "label": "Posteo",
+            "host": "posteo.de",
+            "port": 465,
+            "encryption": "ssl"
         },
         "postmark": {
             "label": "Postmark",
@@ -114,6 +156,12 @@
             "host": "smtp.strato.de",
             "port": 465,
             "encryption": "ssl"
+        },
+        "united-domains": {
+            "label": "united-domains",
+            "host": "smtps.udag.de",
+            "port": 587,
+            "encryption": "tls"
         },
         "webde": {
             "label": "WEB.DE",

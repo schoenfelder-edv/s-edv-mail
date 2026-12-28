@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -62,7 +63,12 @@ final class Vault
         $uses = array_count_values($values);
         foreach (['AUTH_KEY', 'AUTH_SALT', 'SECURE_AUTH_KEY', 'SECURE_AUTH_SALT'] as $name) {
             $value = defined($name) ? constant($name) : '';
-            if (!is_string($value) || $value === '' || $value === 'put your unique phrase here' || ($uses[$value] ?? 0) > 1) {
+            if (
+                !is_string($value) ||
+                $value === '' ||
+                $value === 'put your unique phrase here' ||
+                ($uses[$value] ?? 0) > 1
+            ) {
                 return true;
             }
         }
@@ -89,8 +95,11 @@ final class Vault
     {
         $key = self::key();
         $raw = $sealed !== '' ? base64_decode($sealed, true) : false;
-        if ($key === '' || !is_string($raw)
-            || strlen($raw) < SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + SODIUM_CRYPTO_SECRETBOX_MACBYTES) {
+        if (
+            $key === '' ||
+            !is_string($raw) ||
+            strlen($raw) < SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + SODIUM_CRYPTO_SECRETBOX_MACBYTES
+        ) {
             return '';
         }
         $nonce = substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
@@ -103,7 +112,8 @@ final class Vault
      */
     public static function seal(array $data): string
     {
-        $json = wp_json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES);
+        // Escaped, a letter outside of ASCII takes up to three times its size and an email within the limits would not fit.
+        $json = wp_json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         return is_string($json) ? self::lock($json) : '';
     }
 
@@ -124,11 +134,16 @@ final class Vault
     {
         $settings = get_option(Settings::OPTION, []);
         $settings = is_array($settings) ? $settings : [];
-        $secrets = ['main' => [
-            Settings::fixed_password() ? '' : $settings['password'] ?? '',
-            Settings::fixed_api_key() ? '' : $settings['api_key'] ?? '',
-            $settings['api_secret'] ?? '', $settings['oauth_client_secret'] ?? '', $settings['oauth_refresh_token'] ?? '',
-        ], 'connections' => []];
+        $secrets = [
+            'main' => [
+                Settings::fixed_password() ? '' : $settings['password'] ?? '',
+                Settings::fixed_api_key() ? '' : $settings['api_key'] ?? '',
+                $settings['api_secret'] ?? '',
+                $settings['oauth_client_secret'] ?? '',
+                $settings['oauth_refresh_token'] ?? '',
+            ],
+            'connections' => [],
+        ];
         foreach (Connections::stored() as $item) {
             foreach (Connections::SECRETS as $name) {
                 $secrets['connections'][] = $item[$name] ?? '';
@@ -136,18 +151,23 @@ final class Vault
         }
         $alerts = Alerts::stored();
         $secrets['alerts'] = [
-            $alerts['webhook']['url'] ?? '', $alerts['webhook']['token'] ?? '', $alerts['sms']['token'] ?? '', $alerts['telegram']['token'] ?? '',
+            $alerts['webhook']['url'] ?? '',
+            $alerts['webhook']['token'] ?? '',
+            $alerts['sms']['token'] ?? '',
+            $alerts['telegram']['token'] ?? '',
         ];
         foreach (Alerts::WEBHOOKS as $name) {
             $secrets['alerts'][] = $alerts[$name] ?? '';
         }
-        return array_keys(array_filter($secrets, static function (array $sealed): bool {
-            foreach ($sealed as $value) {
-                if (is_string($value) && $value !== '' && self::unlock($value) === '') {
-                    return true;
+        return array_keys(
+            array_filter($secrets, static function (array $sealed): bool {
+                foreach ($sealed as $value) {
+                    if (is_string($value) && $value !== '' && self::unlock($value) === '') {
+                        return true;
+                    }
                 }
-            }
-            return false;
-        }));
+                return false;
+            }),
+        );
     }
 }

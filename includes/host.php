@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -19,13 +20,29 @@ final class Host
      * IPv4 ranges that belong to no server on the internet, besides those PHP knows as private or reserved: the shared range
      * of providers, protocols, documentation, performance tests and everything from multicast upwards.
      */
-    private const SPECIAL_V4 = ['100.64.0.0/10', '192.0.0.0/24', '192.0.2.0/24', '198.18.0.0/15', '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/3'];
+    private const SPECIAL_V4 = [
+        '100.64.0.0/10',
+        '192.0.0.0/24',
+        '192.0.2.0/24',
+        '198.18.0.0/15',
+        '198.51.100.0/24',
+        '203.0.113.0/24',
+        '224.0.0.0/3',
+    ];
 
     /**
      * Ranges within the public part of IPv6 that belong to no server or can carry a private IPv4 address: protocols
      * with Teredo, documentation and 6to4.
      */
     private const SPECIAL_V6 = ['2001::/23', '2001:db8::/32', '2002::/16', '3fff::/20'];
+
+    /**
+     * An entered host name in lower case and in the form the DNS uses, so a domain with umlauts can be typed as it is known.
+     */
+    public static function ascii(string $host): string
+    {
+        return strtolower(substr((string) Blocked::ascii('@' . $host), 1));
+    }
 
     /**
      * True for a host name or an IP address at which a mail server can be.
@@ -67,8 +84,13 @@ final class Host
     public static function addresses(string $host): ?array
     {
         $host = self::bare($host);
-        if (!Settings::internet_only() || $host === '' || $host === self::bare(Settings::fixed_host()) || $host === self::bare((string) (Settings::network_defaults()['host'] ?? ''))
-            || apply_filters('s_edv_mail_allow_private_host', false, $host, get_current_blog_id()) === true) {
+        if (
+            !Settings::internet_only() ||
+            $host === '' ||
+            $host === self::bare(Settings::fixed_host()) ||
+            $host === self::bare((string) (Settings::network_defaults()['host'] ?? '')) ||
+            apply_filters('s_edv_mail_allow_private_host', false, $host, get_current_blog_id()) === true
+        ) {
             return null;
         }
         $addresses = self::resolve($host);
@@ -77,8 +99,14 @@ final class Host
                 return [];
             }
         }
-        $addresses = array_map(static fn(string $address): string => (string) inet_ntop(self::packed($address)), $addresses);
-        usort($addresses, static fn(string $a, string $b): int => (int) str_contains($a, ':') <=> (int) str_contains($b, ':'));
+        $addresses = array_map(
+            static fn(string $address): string => (string) inet_ntop(self::packed($address)),
+            $addresses,
+        );
+        usort(
+            $addresses,
+            static fn(string $a, string $b): int => (int) str_contains($a, ':') <=> (int) str_contains($b, ':'),
+        );
         return array_values(array_unique($addresses));
     }
 
@@ -89,11 +117,23 @@ final class Host
     public static function problem(string $host): array
     {
         if (self::written(self::bare($host)) === '') {
-            /* translators: %s: host name of the mail server. */
-            return ['not_public', sprintf(__('No mail server on the internet was found under “%s”. Check the spelling of the server name. If it leads to a private network, the operator of the server can allow it with S_EDV_MAIL_HOST in wp-config.php.', 's-edv-mail'), $host)];
+            return [
+                'not_public',
+                sprintf(
+                    /* translators: %s: host name of the mail server. */
+                    __('No mail server on the internet was found under “%s”. Check the spelling of the server name. If it leads to a private network, the operator of the website can allow it with S_EDV_MAIL_HOST in wp-config.php.', 's-edv-mail'),
+                    $host,
+                ),
+            ];
         }
-        /* translators: %s: host name of the mail server. */
-        return ['private', sprintf(__('This website only connects to mail servers on the internet. “%s” leads to this server or to a private network. The operator of the server can allow it with S_EDV_MAIL_HOST in wp-config.php.', 's-edv-mail'), $host)];
+        return [
+            'private',
+            sprintf(
+                /* translators: %s: host name of the mail server. */
+                __('This website only connects to mail servers on the internet. “%s” leads to this server or to a private network. The operator of the website can allow it with S_EDV_MAIL_HOST in wp-config.php.', 's-edv-mail'),
+                $host,
+            ),
+        ];
     }
 
     /**
@@ -127,16 +167,12 @@ final class Host
         if ($written !== '') {
             return [$written];
         }
-        // The trailing dot keeps the resolver from adding the search domain of the server.
-        $v4 = gethostbynamel($host . '.');
-        // A name without IPv6 address makes the lookup warn instead of returning an empty list. Some hosts turn the function off.
-        set_error_handler(static fn(): bool => true);
-        try {
-            $v6 = function_exists('dns_get_record') ? dns_get_record($host . '.', DNS_AAAA) : false;
-        } finally {
-            restore_error_handler();
-        }
-        return array_merge(is_array($v4) ? $v4 : [], is_array($v6) ? array_column($v6, 'ipv6') : []);
+        // The trailing dot keeps the resolver from adding the search domain of the server. Some hosting providers turn off the
+        // function.
+        return array_merge(
+            (function_exists('gethostbynamel') ? gethostbynamel($host . '.') : false) ?: [],
+            array_column(DnsCheck::records($host, DNS_AAAA) ?? [], 'ipv6'),
+        );
     }
 
     /**
@@ -145,7 +181,9 @@ final class Host
     public static function packed(string $address): string
     {
         $packed = (string) @inet_pton($address);
-        return strlen($packed) === 16 && str_starts_with($packed, str_repeat("\x00", 10) . "\xff\xff") ? substr($packed, 12) : $packed;
+        return strlen($packed) === 16 && str_starts_with($packed, str_repeat("\x00", 10) . "\xff\xff")
+            ? substr($packed, 12)
+            : $packed;
     }
 
     /**
@@ -157,8 +195,9 @@ final class Host
         if (strlen($packed) === 4) {
             return $packed[0] !== "\x00" && !str_starts_with($packed, "\xa9\xfe");
         }
-        return strlen($packed) === 16 && $packed !== str_repeat("\x00", 16)
-            && (ord($packed[0]) !== 0xfe || (ord($packed[1]) & 0xc0) !== 0x80);
+        return strlen($packed) === 16 &&
+            $packed !== str_repeat("\x00", 16) &&
+            (ord($packed[0]) !== 0xfe || (ord($packed[1]) & 0xc0) !== 0x80);
     }
 
     /**
@@ -170,7 +209,11 @@ final class Host
         foreach ($ranges as $range) {
             [$start, $bits] = explode('/', $range);
             $start = (string) inet_pton($start);
-            $mask = str_pad(str_repeat("\xff", intdiv((int) $bits, 8)) . chr(0xff00 >> (int) $bits % 8 & 0xff), strlen($packed), "\x00");
+            $mask = str_pad(
+                str_repeat("\xff", intdiv((int) $bits, 8)) . chr((0xff00 >> (int) $bits % 8) & 0xff),
+                strlen($packed),
+                "\x00",
+            );
             if (strlen($start) === strlen($packed) && ($packed & $mask) === ($start & $mask)) {
                 return true;
             }
@@ -190,6 +233,11 @@ final class Host
             16 => self::within($packed, ['2000::/3']) && !self::within($packed, self::SPECIAL_V6),
             default => false,
         };
-        return $possible && filter_var((string) inet_ntop($packed), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        return $possible &&
+            filter_var(
+                (string) inet_ntop($packed),
+                FILTER_VALIDATE_IP,
+                FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE,
+            ) !== false;
     }
 }

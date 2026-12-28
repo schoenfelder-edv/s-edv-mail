@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -9,28 +10,41 @@ namespace SchoenfelderEDV\Mail;
 defined('ABSPATH') || exit;
 
 /**
- * Creates the tables, schedules the maintenance task and runs it.
+ * Creates the tables, schedules the background task and runs it.
  */
 final class Lifecycle
 {
     public const SCHEMA = 's_edv_mail_schema';
     public const HEARTBEAT = 's_edv_mail_heartbeat';
-    public const VERSION = 2;
+    public const VERSION = 4;
 
     /**
      * Table names of a website without the prefix.
      */
-    public const TABLES = ['s_edv_mail_log', 's_edv_mail_queue', 's_edv_mail_rate', 's_edv_mail_tracking', 's_edv_mail_delivery', 's_edv_mail_blocked'];
+    public const TABLES = [
+        's_edv_mail_log',
+        's_edv_mail_queue',
+        's_edv_mail_rate',
+        's_edv_mail_tracking',
+        's_edv_mail_delivery',
+        's_edv_mail_blocked',
+    ];
 
     private const RETRY = 's_edv_mail_install_retry';
 
     /**
-     * Hooks the maintenance task and the set-up and removal of single websites into WordPress.
+     * Hooks the background task and the set-up and removal of single websites into WordPress.
      */
     public static function register(): void
     {
         add_filter('cron_schedules', static function (array $schedules): array {
-            $schedules[INTERVAL] = ['interval' => MINUTE_IN_SECONDS, 'display' => 'Every minute (Mail by Schönfelder EDV)'];
+            $schedules[INTERVAL] = [
+                'interval' => MINUTE_IN_SECONDS,
+                // Other plugins can ask for the intervals before WordPress loads translations.
+                'display' => did_action('init')
+                    ? __('Every minute (Mail by Schönfelder EDV)', 's-edv-mail')
+                    : 'Every minute (Mail by Schönfelder EDV)',
+            ];
             return $schedules;
         });
         add_action(CRON, [self::class, 'maintain']);
@@ -53,7 +67,7 @@ final class Lifecycle
     }
 
     /**
-     * Deletes everything that is older than the retention period and ends the waiting of emails that waited too long.
+     * Deletes everything that is older than the storage time and ends the waiting of emails that waited too long.
      */
     public static function purge(): void
     {
@@ -68,7 +82,7 @@ final class Lifecycle
     }
 
     /**
-     * True while the maintenance task keeps its rhythm of one minute.
+     * True while the background task keeps its rhythm of one minute.
      */
     public static function running(): bool
     {
@@ -76,7 +90,7 @@ final class Lifecycle
     }
 
     /**
-     * The maintenance task that runs every minute: deletes old data, sends alerts, works through the queue and sends
+     * The background task that runs every minute: deletes old data, sends alerts, works through the queue and sends
      * the weekly report. A website that may be a test copy only deletes old data.
      */
     public static function maintain(): void
@@ -93,7 +107,7 @@ final class Lifecycle
     }
 
     /**
-     * Runs a task on every website of the network, or once if there is no network.
+     * Runs a task on every website of the current network, or once if there is no network.
      */
     public static function sites(callable $task): void
     {
@@ -103,7 +117,13 @@ final class Lifecycle
         }
         $offset = 0;
         do {
-            $ids = get_sites(['fields' => 'ids', 'number' => 100, 'offset' => $offset, 'orderby' => 'id']);
+            $ids = get_sites([
+                'fields' => 'ids',
+                'network_id' => get_current_network_id(),
+                'number' => 100,
+                'offset' => $offset,
+                'orderby' => 'id',
+            ]);
             foreach ($ids as $id) {
                 switch_to_blog((int) $id);
                 try {
@@ -117,31 +137,28 @@ final class Lifecycle
     }
 
     /**
-     * Creates the tables, schedules the maintenance task and may save the current address as the live one. In a network,
+     * Creates the tables, schedules the background task and may save the current address as the live one. In a network,
      * tables that an earlier website with the same number left behind are deleted first, together with their content.
-     * If a table is still missing afterwards, the next attempt follows after five minutes.
+     * If a table or the newest column of the log is still missing afterwards, the next attempt follows after five minutes.
      */
     public static function install(): void
     {
+        global $wpdb;
         // In a network, tables without any setting of this website were left by an earlier website
         // with the same number. A website never starts with the emails of another one.
         if (is_multisite() && get_option(self::SCHEMA) === false && get_option(Settings::OPTION) === false) {
-            global $wpdb;
             foreach (self::TABLES as $name) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removes leftover tables of the plugin before they are created again.
                 $wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i', $wpdb->prefix . $name));
             }
         }
-        Log::install();
-        Queue::install();
-        Tracking::install();
-        Delivery::install();
-        Blocked::install();
-        foreach ([Log::table(), Queue::table(), Queue::rate_table(), Tracking::table(), Delivery::table(), Blocked::table()] as $table) {
-            if (!Log::exists($table)) {
-                set_transient(self::RETRY, true, 5 * MINUTE_IN_SECONDS);
-                return;
-            }
+        self::tables(true);
+        $completed = Queue::complete_ends();
+        $missing = array_filter(self::TABLES, static fn(string $name): bool => !Log::exists($wpdb->prefix . $name));
+        $lacking = array_filter(self::tables(false), static fn($text): bool => str_starts_with($text, 'Added column'));
+        if (!$completed || $missing !== [] || $lacking !== []) {
+            set_transient(self::RETRY, true, 5 * MINUTE_IN_SECONDS);
+            return;
         }
         delete_transient(self::RETRY);
         SiteCopy::adopt_trusted();
@@ -158,6 +175,18 @@ final class Lifecycle
     }
 
     /**
+     * Brings all tables up to date, or without $change only finds out what they lack. Returns the lists of dbDelta().
+     */
+    private static function tables(bool $change): array
+    {
+        return Log::install($change) +
+            Queue::install($change) +
+            Tracking::install($change) +
+            Delivery::install($change) +
+            Blocked::install($change);
+    }
+
+    /**
      * Sets up the plugin on this website, or on all websites if it is activated for the network.
      * With WP-CLI the value can be null, which means this website only.
      */
@@ -167,7 +196,7 @@ final class Lifecycle
     }
 
     /**
-     * Stops the maintenance task. Settings and the email log stay.
+     * Stops the background task. Settings and the email log stay.
      */
     public static function deactivate(bool $network): void
     {
@@ -177,7 +206,7 @@ final class Lifecycle
 
     /**
      * Brings the tables up to date and repairs a missing schedule, for example after a network activation. In the admin
-     * area it also deletes old entries if the maintenance task has not run for a day.
+     * area it also deletes old entries if the background task has not run for a day.
      */
     public static function ensure(): void
     {
@@ -188,7 +217,7 @@ final class Lifecycle
         } elseif (is_admin() && !wp_next_scheduled(CRON)) {
             wp_schedule_event(time() + MINUTE_IN_SECONDS, INTERVAL, CRON);
         } elseif (is_admin() && (int) get_option(self::HEARTBEAT) < time() - DAY_IN_SECONDS) {
-            // Old entries are deleted even while the maintenance task stands still.
+            // Old entries are deleted even while the background task stands still.
             update_option(self::HEARTBEAT, time() - DAY_IN_SECONDS + HOUR_IN_SECONDS, false);
             self::purge();
         }

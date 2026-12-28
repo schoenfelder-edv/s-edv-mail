@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -15,8 +16,8 @@ defined('ABSPATH') || exit;
  */
 final class Delivery
 {
-    public const TOKEN = 's_edv_mail_delivery_token';
-    public const STATES = ['delivered', 'bounced', 'deferred'];
+    private const TOKEN = 's_edv_mail_delivery_token';
+    private const STATES = ['delivered', 'bounced', 'deferred'];
 
     /**
      * Name of the table on the current website.
@@ -28,15 +29,16 @@ final class Delivery
     }
 
     /**
-     * Creates the table or brings it up to date.
+     * Creates the table or brings it up to date. Without $change it only names what is missing. Returns the list of dbDelta().
      */
-    public static function install(): void
+    public static function install(bool $change = true): array
     {
         global $wpdb;
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         $table = self::table();
         $charset = $wpdb->get_charset_collate();
-        dbDelta("CREATE TABLE $table (
+        return dbDelta(
+            "CREATE TABLE $table (
             id bigint(20) unsigned NOT NULL,
             correlation char(64) NOT NULL,
             created_at datetime NOT NULL,
@@ -45,7 +47,9 @@ final class Delivery
             PRIMARY KEY  (id),
             KEY correlation (correlation),
             KEY created_at (created_at)
-        ) $charset;");
+        ) $charset;",
+            $change,
+        );
     }
 
     /**
@@ -65,21 +69,24 @@ final class Delivery
     }
 
     /**
-     * Creates a new access token. Only its hash is stored, the token itself is returned once.
+     * Creates a new access token. Only its hash is stored, the token itself is returned once. It is empty if the database
+     * refused it.
      */
     public static function generate(): string
     {
         $token = bin2hex(random_bytes(24));
-        update_option(self::TOKEN, hash('sha256', $token), false);
-        return $token;
+        return update_option(self::TOKEN, hash('sha256', $token), false) ? $token : '';
     }
 
     /**
-     * Deletes the access token, which turns delivery feedback off.
+     * Deletes the access token, which turns delivery feedback off. False if it is still there.
      */
-    public static function revoke(): void
+    public static function revoke(): bool
     {
-        delete_option(self::TOKEN);
+        $deleted = delete_option(self::TOKEN);
+        // WordPress takes the option for deleted, also when the database has refused it.
+        wp_cache_delete('notoptions', 'options');
+        return $deleted || !self::enabled();
     }
 
     /**
@@ -103,9 +110,15 @@ final class Delivery
     {
         global $wpdb;
         if (self::enabled() && $message_id !== '') {
-            $wpdb->insert(self::table(), [
-                'id' => $id, 'created_at' => $created, 'correlation' => self::correlation($message_id),
-            ], ['%d', '%s', '%s']);
+            $wpdb->insert(
+                self::table(),
+                [
+                    'id' => $id,
+                    'created_at' => $created,
+                    'correlation' => self::correlation($message_id),
+                ],
+                ['%d', '%s', '%s'],
+            );
         }
     }
 
@@ -146,83 +159,185 @@ final class Delivery
     public static function authorize(\WP_REST_Request $request): bool
     {
         $stored = (string) get_option(self::TOKEN, '');
-        return is_ssl() && strlen($stored) === 64
-            && preg_match('/^Bearer ([A-Za-z0-9]{32,128})$/D', (string) $request->get_header('authorization'), $parts) === 1
-            && hash_equals($stored, hash('sha256', $parts[1]));
+        return is_ssl() &&
+            strlen($stored) === 64 &&
+            preg_match('/^Bearer ([A-Za-z0-9]{32,128})$/D', (string) $request->get_header('authorization'), $parts) ===
+                1 &&
+            hash_equals($stored, hash('sha256', $parts[1]));
     }
 
     /**
      * Stores the reported state, marks a bounced email for the alert channels and blocks a recipient that does not exist.
      * Returns status 202 even if no email has this message ID, or an error object. A report about an address that is not a
-     * recipient of the email changes nothing.
+     * recipient of the email changes nothing. One about the copy address from the settings says nothing about the recipients,
+     * so it only blocks that address if it does not exist.
      */
     public static function accept(\WP_REST_Request $request)
     {
-        global $wpdb;
         $at = strtotime((string) $request['occurred_at']);
         if (!$at || $at > time() + 5 * MINUTE_IN_SECONDS || $at <= time() - Settings::retention() * DAY_IN_SECONDS) {
-            return new \WP_Error('s_edv_mail_event_time', __('The time is outside the accepted range.', 's-edv-mail'), ['status' => 400]);
+            return new \WP_Error('s_edv_mail_event_time', __('The time is outside the accepted range.', 's-edv-mail'), [
+                'status' => 400,
+            ]);
         }
 
-        $state = (string) $request['status'];
-        $event_time = gmdate('Y-m-d H:i:s', $at);
-        $correlation = self::correlation((string) $request['message_id']);
-        $recipient = (string) $request['recipient'];
-        if ($recipient !== '') {
-            $named = strtolower((string) Blocked::ascii($recipient));
-            $ids = (array) $wpdb->get_col($wpdb->prepare('SELECT id FROM %i WHERE correlation = %s AND created_at > %s', self::table(), $correlation, Log::cutoff()));
-            if (array_filter($ids, static fn($id): bool => in_array($named, Blocked::recipients((int) $id), true)) === []) {
-                return new \WP_REST_Response(null, 202);
-            }
-        }
-        // An email to several recipients has one entry. A bounce always counts, also when another recipient was reported first.
-        $updated = $wpdb->query($wpdb->prepare(
-            "UPDATE %i SET state = %s, event_at = %s WHERE correlation = %s AND created_at > %s AND created_at <= %s
-             AND (event_at IS NULL OR event_at < %s OR (event_at = %s AND state = 'deferred') OR %s = 'bounced')
-             AND state <> 'bounced'
-             AND (state <> 'delivered' OR %s <> 'deferred')",
-            self::table(), $state, $event_time, $correlation, Log::cutoff(), gmdate('Y-m-d H:i:s', $at + 5 * MINUTE_IN_SECONDS), $event_time, $event_time, $state, $state
-        ));
-        if ($updated === false) {
-            return new \WP_Error('s_edv_mail_delivery_storage', __('The delivery status could not be saved.', 's-edv-mail'), ['status' => 503]);
-        }
-        // An email to several recipients can bounce more than once. The later reports change no state, but name another address.
-        if ($state === 'bounced' && ($updated > 0 || $recipient !== '')) {
-            $ids = $wpdb->get_col($wpdb->prepare(
-                "SELECT id FROM %i WHERE correlation = %s AND state = 'bounced' AND created_at > %s",
-                self::table(), $correlation, Log::cutoff()
-            ));
-            foreach ((array) $ids as $id) {
-                Blocked::bounce((int) $id, $recipient, (string) $request['reason']);
-                if ($updated === 0) {
-                    continue;
-                }
-                // A test copy raises no alert, also not later when it has become the live website.
-                foreach (SiteCopy::held() ? [] : Alerts::channels() as $flag) {
-                    $wpdb->query($wpdb->prepare(
-                        'UPDATE %i SET pending = pending + %d WHERE (pending & %d) = 0 AND id = %d',
-                        Log::table(), $flag, $flag, $id
-                    ));
-                }
-            }
-        }
-        return new \WP_REST_Response(null, 202);
+        // All or nothing, so that the mail service can repeat a report that was not stored completely.
+        return Settings::transaction(static fn(): bool => self::note($request, $at))
+            ? new \WP_REST_Response(null, 202)
+            : new \WP_Error(
+                's_edv_mail_delivery_storage',
+                __('The delivery status could not be saved.', 's-edv-mail'),
+                ['status' => 503],
+            );
     }
 
     /**
-     * Last reported delivery state of a log entry, or an empty string.
+     * Stores what a report says. False if the database refused a part of it or could not be read.
+     */
+    private static function note(\WP_REST_Request $request, int $at): bool
+    {
+        global $wpdb;
+        $state = (string) $request['status'];
+        $reason = (string) $request['reason'];
+        $event_time = gmdate('Y-m-d H:i:s', $at);
+        $recipient = (string) $request['recipient'];
+        // Two reports about the same email come one after the other, otherwise one would not see what the other has stored.
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                'SELECT id, state, event_at, created_at, CONNECTION_ID() AS connection FROM %i
+                WHERE correlation = %s AND created_at > %s FOR UPDATE',
+                self::table(),
+                self::correlation((string) $request['message_id']),
+                Log::cutoff(),
+            ),
+            ARRAY_A,
+        );
+        if (!$rows) {
+            return $wpdb->last_error === '';
+        }
+        $ids = array_column($rows, 'id');
+        if ($recipient !== '') {
+            $named = strtolower((string) Blocked::ascii($recipient));
+            $known = false;
+            $copied = false;
+            foreach ($ids as $id) {
+                $known = in_array($named, Blocked::recipients((int) $id), true) || $known;
+                if ($wpdb->last_error !== '') {
+                    return false;
+                }
+                $copied = self::only_copied((int) $id, $named) || $copied;
+                if ($wpdb->last_error !== '') {
+                    return false;
+                }
+            }
+            if (!$known) {
+                return true;
+            }
+            if ($copied) {
+                return $state !== 'bounced' || self::block($ids, $recipient, $reason);
+            }
+        }
+        // An email to several recipients has one entry. A bounce always counts, also when another recipient was reported first.
+        $latest = gmdate('Y-m-d H:i:s', $at + 5 * MINUTE_IN_SECONDS);
+        $changed = array_column(
+            array_filter(
+                $rows,
+                static fn(array $row): bool => $row['created_at'] <= $latest &&
+                    $row['state'] !== 'bounced' &&
+                    ($state === 'bounced' ||
+                        (($row['state'] !== 'delivered' || $state !== 'deferred') &&
+                            ((string) $row['event_at'] < $event_time ||
+                                ($row['event_at'] === $event_time &&
+                                    $row['state'] === 'deferred' &&
+                                    $state !== 'deferred')))),
+            ),
+            'id',
+        );
+        if ($state === 'bounced') {
+            // An email to several recipients can bounce more than once. A later report changes no state, but names another address.
+            $bounced = array_column(
+                array_filter($rows, static fn(array $row): bool => $row['state'] === 'bounced'),
+                'id',
+            );
+            if (!self::block($recipient !== '' ? [...$bounced, ...$changed] : $changed, $recipient, $reason)) {
+                return false;
+            }
+            // A test copy raises no alert, also not later when it has become the live website.
+            foreach ($changed !== [] && !SiteCopy::held() ? Alerts::channels() : [] as $flag) {
+                if (!Log::mark_waiting($changed, $flag)) {
+                    return false;
+                }
+            }
+        }
+        // The state comes last and only on the same connection. If something before it is lost or stays without a transaction,
+        // the repeated report still counts as a new one.
+        foreach ($changed as $id) {
+            $stored = $wpdb->query(
+                $wpdb->prepare(
+                    'UPDATE %i SET state = %s, event_at = %s WHERE id = %d AND CONNECTION_ID() = %d',
+                    self::table(),
+                    $state,
+                    $event_time,
+                    $id,
+                    $rows[0]['connection'],
+                ),
+            );
+            if ($stored !== 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Blocks the address that these entries bounced for, if it does not exist. False if one of them could not be handled.
+     */
+    private static function block(array $ids, string $recipient, string $reason): bool
+    {
+        foreach ($ids as $id) {
+            if (!Blocked::bounce((int) $id, $recipient, $reason)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * True if this address, in lower case, got the logged email only as the copy that the settings add to every email.
+     */
+    private static function only_copied(int $id, string $address): bool
+    {
+        $entry = Log::entry($id);
+        if ($entry === null) {
+            return false;
+        }
+        $details = Log::details($entry);
+        // Entries of versions before 1.1.0 do not name the copy.
+        $copied = $details['copied'] ?? (string) Blocked::ascii(Settings::get()['bcc']);
+        return $address === strtolower($copied) &&
+            in_array($address, array_map('strtolower', Log::addresses($details['bcc'] ?? [])), true);
+    }
+
+    /**
+     * Last reported delivery state of a log entry, or an empty string, also if the database gives no answer.
      */
     public static function state(int $id): string
     {
         global $wpdb;
-        return (string) $wpdb->get_var($wpdb->prepare(
-            'SELECT state FROM %i WHERE id = %d AND created_at > %s',
-            self::table(), $id, Log::cutoff()
-        ));
+        return (string) Settings::read(
+            static fn() => $wpdb->get_var(
+                $wpdb->prepare(
+                    'SELECT state FROM %i WHERE id = %d AND created_at > %s',
+                    self::table(),
+                    $id,
+                    Log::cutoff(),
+                ),
+            ),
+        );
     }
 
     /**
-     * Deletes everything past the retention period.
+     * Deletes everything past the storage time.
      */
     public static function purge(): void
     {

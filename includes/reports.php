@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -15,56 +16,106 @@ defined('ABSPATH') || exit;
  */
 final class Reports
 {
-    public const LAST_SUMMARY = 's_edv_mail_last_summary';
+    private const LAST_SUMMARY = 's_edv_mail_last_summary';
 
     private const ATTEMPT = 's_edv_mail_summary_attempt';
 
     /**
-     * Start of a period, not longer than the retention period. With $whole_days it begins at midnight UTC of its first day,
+     * Week and log entry of the latest attempt that failed.
+     */
+    private const FAILED = 's_edv_mail_summary_failed';
+
+    /**
+     * Start of a period, not longer than the storage time. With $whole_days it begins at midnight UTC of its first day,
      * like the chart. The result is the last second before it, because the queries ask for later times only.
      */
     private static function since(int $days, bool $whole_days): string
     {
         $days = min(Settings::retention(), max(1, $days));
         return $whole_days
-            ? gmdate('Y-m-d H:i:s', (int) strtotime(gmdate('Y-m-d', time() - ($days - 1) * DAY_IN_SECONDS) . ' UTC') - 1)
+            ? gmdate(
+                'Y-m-d H:i:s',
+                (int) strtotime(gmdate('Y-m-d', time() - ($days - 1) * DAY_IN_SECONDS) . ' UTC') - 1,
+            )
             : gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS);
+    }
+
+    /**
+     * Totals by result, from the number of emails for each failure. The email log decides what counts as failed, unclear or held
+     * back.
+     */
+    private static function results(array $numbers): array
+    {
+        $sum = static fn(array $failures): int => (int) array_sum(array_intersect_key($numbers, array_flip($failures)));
+        $all = (int) array_sum($numbers);
+        $accepted = $sum(['']);
+        $unclear = $sum(Log::UNCLEAR);
+        return [
+            'attempts' => $all,
+            'accepted' => $accepted,
+            'failed' => $all - $accepted - $unclear - $sum(Log::HELD),
+            'unclear' => $unclear,
+            'copy' => $sum(['copy']),
+            'blocked' => $sum(['blocked']),
+        ];
     }
 
     /**
      * Totals of a period: emails, results, delivery feedback, opens and clicks. An unclear result and an email that was held
      * back on purpose are no failures and are counted on their own. Without $whole_days, for the weekly report,
-     * the time of sending and of the feedback counts, so a late bounce or an email that waited is not left out.
+     * the time of sending and of the feedback counts, so a late bounce or an email that waited is not left out. Null if the
+     * database does not give all of them, because a zero would look like a result.
      */
-    public static function totals(int $days, bool $whole_days = true): array
+    public static function totals(int $days, bool $whole_days = true): ?array
     {
         global $wpdb;
         $from = self::since($days, $whole_days);
-        $log = $wpdb->get_row($wpdb->prepare(
-            "SELECT COUNT(*) AS attempts, COALESCE(SUM(CASE WHEN failure = '' THEN 1 ELSE 0 END), 0) AS accepted,
-             COALESCE(SUM(CASE WHEN failure NOT IN ('', 'uncertain', 'queue_uncertain', 'copy', 'blocked') THEN 1 ELSE 0 END), 0) AS failed,
-             COALESCE(SUM(CASE WHEN failure IN ('uncertain', 'queue_uncertain') THEN 1 ELSE 0 END), 0) AS unclear,
-             COALESCE(SUM(CASE WHEN failure = 'copy' THEN 1 ELSE 0 END), 0) AS copy,
-             COALESCE(SUM(CASE WHEN failure = 'blocked' THEN 1 ELSE 0 END), 0) AS blocked
-             FROM %i WHERE CASE WHEN %d = 1 THEN created_at ELSE COALESCE(sent_at, created_at) END > %s",
-            Log::table(), $whole_days ? 1 : 0, $from
-        ), ARRAY_A);
-        $events = $wpdb->get_row($wpdb->prepare(
-            'SELECT COUNT(*) AS measured, COALESCE(SUM(opened), 0) AS opened, COALESCE(SUM(clicked), 0) AS clicked
+        // Two conditions instead of one expression for both, so the database can use the index of created_at for whole days.
+        $log = Settings::read(
+            static fn() => $wpdb->get_results(
+                $wpdb->prepare(
+                    'SELECT failure, COUNT(*) AS number FROM %i
+             WHERE (%d = 1 AND created_at > %s) OR (%d = 0 AND COALESCE(sent_at, created_at) > %s) GROUP BY failure',
+                    Log::table(),
+                    (int) $whole_days,
+                    $from,
+                    (int) $whole_days,
+                    $from,
+                ),
+                ARRAY_A,
+            ),
+        );
+        $events = Settings::read(
+            static fn() => $wpdb->get_row(
+                $wpdb->prepare(
+                    'SELECT COUNT(*) AS measured, COALESCE(SUM(opened), 0) AS opened, COALESCE(SUM(clicked), 0) AS clicked
              FROM %i WHERE created_at > %s',
-            Tracking::table(), $from
-        ), ARRAY_A);
-        $delivery = $wpdb->get_row($wpdb->prepare(
-            "SELECT COALESCE(SUM(CASE WHEN state = 'delivered' THEN 1 ELSE 0 END), 0) AS delivered,
+                    Tracking::table(),
+                    $from,
+                ),
+                ARRAY_A,
+            ),
+        );
+        $delivery = Settings::read(
+            static fn() => $wpdb->get_row(
+                $wpdb->prepare(
+                    "SELECT COALESCE(SUM(CASE WHEN state = 'delivered' THEN 1 ELSE 0 END), 0) AS delivered,
              COALESCE(SUM(CASE WHEN state = 'bounced' THEN 1 ELSE 0 END), 0) AS bounced,
              COALESCE(SUM(CASE WHEN state = 'deferred' THEN 1 ELSE 0 END), 0) AS deferred
-             FROM %i WHERE CASE WHEN %d = 1 THEN created_at ELSE COALESCE(event_at, created_at) END > %s",
-            Delivery::table(), $whole_days ? 1 : 0, $from
-        ), ARRAY_A);
-        return array_map('intval', (array) $log + (array) $events + (array) $delivery) + [
-            'attempts' => 0, 'accepted' => 0, 'failed' => 0, 'unclear' => 0, 'copy' => 0, 'blocked' => 0, 'measured' => 0,
-            'opened' => 0, 'clicked' => 0, 'delivered' => 0, 'bounced' => 0, 'deferred' => 0,
-        ];
+             FROM %i WHERE (%d = 1 AND created_at > %s) OR (%d = 0 AND COALESCE(event_at, created_at) > %s)",
+                    Delivery::table(),
+                    (int) $whole_days,
+                    $from,
+                    (int) $whole_days,
+                    $from,
+                ),
+                ARRAY_A,
+            ),
+        );
+        if (!is_array($log) || !is_array($events) || !is_array($delivery)) {
+            return null;
+        }
+        return self::results(array_column($log, 'number', 'failure')) + array_map('intval', $events + $delivery);
     }
 
     /**
@@ -81,27 +132,43 @@ final class Reports
     }
 
     /**
-     * Accepted and failed messages per UTC day, oldest day first and without gaps.
+     * Text in place of numbers that the database did not give.
      */
-    public static function daily(int $days): array
+    public static function unreadable(): string
+    {
+        return __('The numbers are not available right now, because the database gave no answer. Load the page again later.', 's-edv-mail');
+    }
+
+    /**
+     * Accepted and failed messages per UTC day, oldest day first and without gaps. Null if the database gives no answer.
+     */
+    public static function daily(int $days): ?array
     {
         global $wpdb;
         $days = min(Settings::retention(), max(1, $days));
-        $rows = (array) $wpdb->get_results($wpdb->prepare(
-            "SELECT DATE(created_at) AS day, SUM(CASE WHEN failure = '' THEN 1 ELSE 0 END) AS accepted,
-             SUM(CASE WHEN failure NOT IN ('', 'uncertain', 'queue_uncertain', 'copy', 'blocked') THEN 1 ELSE 0 END) AS failed
-             FROM %i WHERE created_at > %s GROUP BY DATE(created_at)",
-            Log::table(), self::since($days, true)
-        ), ARRAY_A);
-        $found = array_column($rows, null, 'day');
+        $rows = Settings::read(
+            static fn() => $wpdb->get_results(
+                $wpdb->prepare(
+                    'SELECT DATE(created_at) AS day, failure, COUNT(*) AS number FROM %i WHERE created_at > %s GROUP BY DATE(created_at), failure',
+                    Log::table(),
+                    self::since($days, true),
+                ),
+                ARRAY_A,
+            ),
+        );
+        if (!is_array($rows)) {
+            return null;
+        }
+        $found = [];
+        foreach ($rows as $row) {
+            $found[$row['day']][$row['failure']] = $row['number'];
+        }
         $series = [];
         for ($offset = $days - 1; $offset >= 0; --$offset) {
             $day = gmdate('Y-m-d', time() - $offset * DAY_IN_SECONDS);
-            $series[] = [
-                'day' => $day,
-                'accepted' => (int) ($found[$day]['accepted'] ?? 0),
-                'failed' => (int) ($found[$day]['failed'] ?? 0),
-            ];
+            $series[] =
+                ['day' => $day] +
+                array_intersect_key(self::results($found[$day] ?? []), ['accepted' => true, 'failed' => true]);
         }
         return $series;
     }
@@ -112,66 +179,222 @@ final class Reports
     public static function campaigns(int $days): array
     {
         global $wpdb;
-        return (array) $wpdb->get_results($wpdb->prepare(
-            "SELECT logs.subject, COUNT(*) AS measured, SUM(events.opened) AS opened, SUM(events.clicked) AS clicked
+        return (array) $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT logs.subject, COUNT(*) AS measured, SUM(events.opened) AS opened, SUM(events.clicked) AS clicked
              FROM %i events INNER JOIN %i logs ON logs.id = events.id
              WHERE events.created_at > %s AND logs.subject <> '' GROUP BY logs.subject
              ORDER BY measured DESC, logs.subject ASC LIMIT 25",
-            Tracking::table(), Log::table(), self::since($days, true)
-        ), ARRAY_A);
+                Tracking::table(),
+                Log::table(),
+                self::since($days, true),
+            ),
+            ARRAY_A,
+        );
     }
 
     /**
-     * Sends the weekly summary on Mondays, once per week.
+     * Sends the weekly summary on Mondays. It never waits in the queue, so its result is known at once: only a report that
+     * nobody has taken is tried again, an unclear one is not. A week that is done stays done, whatever is deleted from the email
+     * log. After a refusal its entry tells whether somebody has already sent the report again from there. The entry of a failed
+     * attempt is replaced by that of the next one, so the overview counts one report and not every attempt.
      */
     public static function weekly(): void
     {
+        global $wpdb;
         $to = Settings::get()['summary_to'];
         $week = wp_date('o-W');
-        if (wp_date('N') !== '1' || !Transport::active() || !is_email($to) || get_option(self::LAST_SUMMARY) === $week) {
+        if (wp_date('N') !== '1' || !Transport::active() || !is_email($to)) {
             return;
         }
-        // A report that cannot be sent is tried again once an hour, not with every run of the maintenance task.
+        // false stands for a missing answer, an empty text for no report so far.
+        $previous = self::fresh(self::LAST_SUMMARY, '');
+        if ($previous === false || $previous === $week) {
+            return;
+        }
+        // A report that cannot be sent is tried again once an hour, not with every run of the background task.
         if ((int) get_option(self::ATTEMPT) > time() - HOUR_IN_SECONDS) {
             return;
         }
-        update_option(self::ATTEMPT, time(), false);
+        if (!update_option(self::ATTEMPT, time(), false)) {
+            return;
+        }
         $totals = self::totals(7, false);
-        $lines = [
-            /* translators: %s: address of the website. */
-            sprintf(__('Website: %s', 's-edv-mail'), home_url('/')),
-            '',
-            __('Emails of the last seven days', 's-edv-mail'),
-            /* translators: %d: number of emails. */
-            sprintf(__('Accepted: %d', 's-edv-mail'), $totals['accepted']),
-            /* translators: %d: number of emails. */
-            sprintf(__('Failed: %d', 's-edv-mail'), $totals['failed']),
-            /* translators: %d: number of emails. */
-            sprintf(__('Delivery confirmed: %d', 's-edv-mail'), $totals['delivered']),
-            /* translators: %d: number of emails. */
-            sprintf(__('Undeliverable: %d', 's-edv-mail'), $totals['bounced']),
-        ];
-        foreach (self::others($totals) as $label => $number) {
-            $lines[] = $label . ': ' . $number;
+        $failed = self::failed();
+        if ($totals === null || $failed === null) {
+            return;
         }
-        if ($totals['measured'] > 0) {
-            /* translators: 1: measured emails, 2: emails with an open signal, 3: emails with a click signal. */
-            $lines[] = sprintf(__('Measured: %1$d, opened: %2$d, clicked: %3$d', 's-edv-mail'), $totals['measured'], $totals['opened'], $totals['clicked']);
+        $earlier = $failed !== [] ? Log::entry(end($failed)) : null;
+        // The entry may be missing because it was deleted, but not because the database gave no answer.
+        if ($failed !== [] && $wpdb->last_error !== '') {
+            return;
         }
-        $previous = get_option(self::LAST_SUMMARY, '');
-        // Noted before sending: a run that breaks off must not send the report twice.
-        update_option(self::LAST_SUMMARY, $week, false);
-        if (!wp_mail($to, __('Mail by Schönfelder EDV weekly report', 's-edv-mail'), implode("\n", $lines)) && !self::unclear()) {
-            update_option(self::LAST_SUMMARY, $previous, false);
+        if ($earlier && !Log::claim($earlier)) {
+            return;
+        }
+        // Noted before sending: a run that breaks off must not send the report twice. Only one run can change the note, and
+        // without it the report waits for the next attempt.
+        if (!update_option(self::LAST_SUMMARY, $week, false)) {
+            if ($earlier) {
+                Log::release($earlier);
+            }
+            return;
+        }
+        $report = Log::watch(static fn(): bool => Payload::send(ReportMail::build($to, $totals), true));
+        if ($earlier && ($report['sent'] || $report['entry'] > 0)) {
+            Log::note_resent((int) $earlier['id'], 'replaced');
+        } elseif ($earlier && $report['result'] === 'failed') {
+            Log::release($earlier);
+        }
+        if ($report['result'] !== 'failed') {
+            self::forget();
+            return;
+        }
+        // Meanwhile somebody can have sent an earlier attempt again from the log, which may have arrived or wait.
+        if (self::failed() !== $failed) {
+            return;
+        }
+        // Without the number of its entry nobody would notice that the report was sent again from the log. Then rather none.
+        if ($report['entry'] > 0) {
+            if (!self::note($report['entry'])) {
+                return;
+            }
+            // Somebody can have sent it again from the log before its number was stored.
+            $entry = self::newest($report['entry']);
+            if (!$entry || !self::note((int) $entry['id']) || !self::insist(static fn(): bool => Log::claim($entry))) {
+                return;
+            }
+        }
+        self::insist(static fn(): bool => update_option(self::LAST_SUMMARY, $previous, false));
+        if ($report['entry'] > 0) {
+            Log::release($entry);
         }
     }
 
     /**
-     * True if the server may have taken the last email although it was not confirmed.
+     * An option as the database holds it, because another request can have changed it since this one or a shared cache has
+     * read it. False if the database gives no answer.
      */
-    private static function unclear(): bool
+    private static function fresh(string $option, string|array $default): mixed
     {
-        global $phpmailer;
-        return $phpmailer instanceof Mailer && !empty($phpmailer->s_edv_mail_problem['uncertain']);
+        return Settings::read(static function () use ($option, $default) {
+            // After a refused query WordPress keeps every option among those it loads on each page.
+            foreach ([$option, 'alloptions', 'notoptions'] as $name) {
+                wp_cache_delete($name, 'options');
+            }
+            return get_option($option, $default);
+        });
+    }
+
+    /**
+     * Numbers of the log entries of all failed attempts to send the report of this week, the latest one last. Empty if there
+     * are none or another attempt was accepted or may have arrived. Null if the database gives no answer.
+     */
+    private static function failed(): ?array
+    {
+        $failed = self::fresh(self::FAILED, []);
+        if ($failed === false) {
+            return null;
+        }
+        return ($failed['week'] ?? '') === wp_date('o-W') ? $failed['entries'] ?? [] : [];
+    }
+
+    /**
+     * Adds the log entry of another failed attempt to those of this week. The earlier ones stay, because they can be sent
+     * again once a later one was deleted. False if the number could not be stored.
+     */
+    private static function note(int $entry): bool
+    {
+        $failed = self::failed();
+        if ($failed === null || in_array($entry, $failed, true)) {
+            return $failed !== null;
+        }
+        $note = ['week' => wp_date('o-W'), 'entries' => [...$failed, $entry]];
+        return self::insist(static fn(): bool => update_option(self::FAILED, $note, false));
+    }
+
+    /**
+     * The log entry of the latest attempt that began with this one, if all of them were refused. Null if one was accepted, may
+     * have arrived, waits or is under way, or if its entry is missing.
+     */
+    private static function newest(int $id): ?array
+    {
+        while ($entry = Log::entry($id)) {
+            $resent = Log::details($entry)['resent'] ?? [];
+            if ($resent === []) {
+                return in_array($entry['failure'], Log::UNCLEAR, true) ? null : $entry;
+            }
+            $id = $resent['result'] === 'replaced' ? (int) $resent['entry'] : 0;
+        }
+        return null;
+    }
+
+    /**
+     * Runs $store, which stores or deletes a note, and once more if the database refuses it. False if it refused both or
+     * nothing had to be changed.
+     */
+    private static function insist(callable $store): bool
+    {
+        for ($try = 0; $try < 2; $try++) {
+            if ($store()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Forgets the failed attempts, because the report was accepted or may have arrived. False if the database refused it or
+     * there were none.
+     */
+    private static function forget(): bool
+    {
+        return self::insist(static fn(): bool => delete_option(self::FAILED));
+    }
+
+    /**
+     * Counts the week as done before a failed report is sent again from the log, so no other one goes out meanwhile, whatever
+     * becomes of the entry. If the week was done already, another attempt waits or is under way. Then the week stays done for
+     * good. False if the entry must not be sent now, because the background task may be sending the report at this moment or one
+     * of the notes could not be changed. For an entry that is no failed report of this week there is nothing to do.
+     */
+    public static function reserve(int $entry): bool
+    {
+        $failed = self::failed();
+        if ($failed === null || !in_array($entry, $failed, true)) {
+            return $failed !== null;
+        }
+        $week = wp_date('o-W');
+        if (self::fresh(self::LAST_SUMMARY, '') === $week) {
+            $attempt = self::fresh(self::ATTEMPT, '');
+            return $attempt !== false && (int) $attempt < time() - 15 * MINUTE_IN_SECONDS && self::forget();
+        }
+        return self::insist(static fn(): bool => update_option(self::LAST_SUMMARY, $week, false));
+    }
+
+    /**
+     * Lets the report of this week go out again, because the attempt to send its failed entry from the log was refused as well.
+     * $newest is the entry that attempt has left. If its number cannot be stored, or somebody has already sent it again, the
+     * week stays done.
+     */
+    public static function reopen(int $entry, int $newest): void
+    {
+        if (
+            in_array($entry, self::failed() ?? [], true) &&
+            self::note($newest) &&
+            ($newest === $entry || self::newest($newest))
+        ) {
+            self::insist(static fn(): bool => delete_option(self::LAST_SUMMARY));
+        }
+    }
+
+    /**
+     * Ends the search for another attempt once a failed report was sent again from the log and was accepted or may have arrived.
+     */
+    public static function settle(int $entry): void
+    {
+        if (in_array($entry, self::failed() ?? [], true)) {
+            self::forget();
+        }
     }
 }

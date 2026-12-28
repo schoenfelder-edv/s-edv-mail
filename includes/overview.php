@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -22,7 +23,8 @@ final class Overview
     private const DAYS = 7;
 
     /**
-     * Adds the dashboard box and the own entry for the other plugins by Schönfelder EDV.
+     * Adds the dashboard box and the own entry for the other plugins by Schönfelder EDV. An entry that is already there, as
+     * line() sends it along, is not worked out.
      */
     public static function register(): void
     {
@@ -33,7 +35,11 @@ final class Overview
         });
         add_filter(self::FILTER, static function ($entries): array {
             $entries = is_array($entries) ? $entries : [];
-            $entries[self::SLUG] = ['label' => __('Email', 's-edv-mail'), 'text' => self::text(), 'url' => admin_url('admin.php?page=s-edv-mail')];
+            $entries[self::SLUG] ??= [
+                'label' => __('Email', 's-edv-mail'),
+                'text' => self::text(),
+                'url' => admin_url('admin.php?page=s-edv-mail'),
+            ];
             return $entries;
         });
     }
@@ -43,15 +49,23 @@ final class Overview
      */
     private static function text(): string
     {
-        if (!Transport::active()) {
+        if (!Settings::enabled()) {
             return __('Sending is off', 's-edv-mail');
         }
-        if (SiteCopy::held()) {
-            return __('Emails are held back, possible test copy', 's-edv-mail');
+        $delivery = Health::delivery();
+        if ($delivery['state'] !== 'good') {
+            return $delivery['text'];
         }
         $totals = Reports::totals(self::DAYS);
-        /* translators: 1: number of accepted emails, 2: number of failed emails. */
-        $text = sprintf(__('last 7 days: %1$s accepted, %2$s failed', 's-edv-mail'), number_format_i18n($totals['accepted']), number_format_i18n($totals['failed']));
+        if ($totals === null) {
+            return Reports::unreadable();
+        }
+        $text = sprintf(
+            /* translators: 1: number of accepted emails, 2: number of failed emails. */
+            __('last 7 days: %1$s accepted, %2$s failed', 's-edv-mail'),
+            number_format_i18n($totals['accepted']),
+            number_format_i18n($totals['failed']),
+        );
         foreach (Reports::others($totals) as $label => $number) {
             $text .= ' · ' . $label . ': ' . number_format_i18n($number);
         }
@@ -59,15 +73,39 @@ final class Overview
     }
 
     /**
-     * Prints the box on the dashboard.
+     * Prints what the box on the dashboard says while sending is off. A test copy sends nothing even then, any other website
+     * gets a button to the setup.
+     */
+    private static function off(): void
+    {
+        if (SiteCopy::state() === 'copy') {
+            echo '<p><strong>' . esc_html(SiteCopy::text()) . '</strong></p>';
+            return;
+        }
+        ?>
+        <p><?php esc_html_e('Sending through this plugin is off. WordPress sends the emails itself.', 's-edv-mail'); ?></p>
+        <p><a class="button button-primary" href="<?php echo esc_url(Admin::url(Admin::SETUP)); ?>"><?php echo esc_html(Settings::ready() ? __('Turn on sending', 's-edv-mail') : __('Set up now', 's-edv-mail')); ?></a></p>
+        <?php
+    }
+
+    /**
+     * Prints the box on the dashboard. A problem stands above the numbers.
      */
     public static function widget(): void
     {
+        if (!Settings::enabled()) {
+            self::off();
+            return;
+        }
+        $delivery = Health::delivery();
+        $problem = SiteCopy::held() ? SiteCopy::text() : ($delivery['state'] === 'good' ? '' : $delivery['text']);
+        if ($problem !== '') {
+            echo '<p><strong>' . esc_html($problem) . '</strong></p>';
+        }
         $totals = Reports::totals(self::DAYS);
-        if (!Transport::active()) {
-            echo '<p><strong>' . esc_html__('Sending is off', 's-edv-mail') . '</strong></p>';
-        } elseif (SiteCopy::held()) {
-            echo '<p><strong>' . esc_html(SiteCopy::text()) . '</strong></p>';
+        if ($totals === null) {
+            echo '<p>' . esc_html(Reports::unreadable()) . '</p>';
+            return;
         }
         ?>
         <p><?php esc_html_e('Emails of the last 7 days', 's-edv-mail'); ?></p>
@@ -80,7 +118,7 @@ final class Overview
         </ul>
         <p>
             <a href="<?php echo esc_url(Admin::url(Admin::LOG)); ?>"><?php esc_html_e('Open the email log', 's-edv-mail'); ?></a>
-            <?php if ($totals['attempts'] > $totals['accepted']) : ?>
+            <?php if ($totals['failed'] > 0) : ?>
                 · <a href="<?php echo esc_url(Admin::url(Admin::LOG, ['status' => 'failed'])); ?>"><?php esc_html_e('Show failed emails', 's-edv-mail'); ?></a>
             <?php endif; ?>
         </p>
@@ -93,14 +131,22 @@ final class Overview
     public static function line(): void
     {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- shared by the plugins by Schönfelder EDV.
-        $entries = apply_filters(self::FILTER, []);
+        $entries = apply_filters(self::FILTER, [self::SLUG => []]);
         $parts = [];
         foreach (is_array($entries) ? $entries : [] as $slug => $entry) {
-            if ($slug === self::SLUG || !is_array($entry) || !is_string($entry['label'] ?? null) || !is_string($entry['text'] ?? null)) {
+            if (
+                $slug === self::SLUG ||
+                !is_array($entry) ||
+                !is_string($entry['label'] ?? null) ||
+                !is_string($entry['text'] ?? null)
+            ) {
                 continue;
             }
             $text = esc_html(Settings::utf8(sanitize_text_field($entry['label'] . ': ' . $entry['text']), 200));
-            $parts[] = is_string($entry['url'] ?? null) && $entry['url'] !== '' ? '<a href="' . esc_url($entry['url']) . '">' . $text . '</a>' : $text;
+            $parts[] =
+                is_string($entry['url'] ?? null) && $entry['url'] !== ''
+                    ? '<a href="' . esc_url($entry['url']) . '">' . $text . '</a>'
+                    : $text;
         }
         if ($parts !== []) {
             echo '<p class="s-edv-mail-others">' . wp_kses(implode(' · ', $parts), ['a' => ['href' => []]]) . '</p>';

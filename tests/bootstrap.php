@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -10,16 +11,20 @@ use SchoenfelderEDV\Mail\Alerts;
 use SchoenfelderEDV\Mail\Connections;
 use SchoenfelderEDV\Mail\Log;
 use SchoenfelderEDV\Mail\Settings;
+use SchoenfelderEDV\Mail\Transport;
 
 if (PHP_SAPI !== 'cli') {
     exit;
 }
 if (ini_get('sendmail_path') !== '/bin/false') {
-    fwrite(STDERR, "Start the tests with tests/run.sh. It takes the mail program away from PHP, so no email can leave.\n");
+    fwrite(
+        STDERR,
+        "Start the tests with tests/run.sh. It takes the mail program away from PHP, so no email can leave.\n",
+    );
     exit(1);
 }
 
-// The maintenance task would run in a process of its own, past the prepared answers below.
+// The background task would run in a process of its own, past the prepared answers below.
 define('DISABLE_WP_CRON', true);
 
 $_SERVER['HTTP_HOST'] = 'localhost';
@@ -46,6 +51,14 @@ set_error_handler(static function (int $level, string $text, string $file, int $
     return false;
 });
 
+// Every test has a folder of its own for its files, so it touches no file of somebody else.
+define('WP_TEMP_DIR', sys_get_temp_dir() . '/s-edv-mail-' . bin2hex(random_bytes(8)));
+mkdir(WP_TEMP_DIR);
+register_shutdown_function(static function (): void {
+    array_map('unlink', glob(WP_TEMP_DIR . '/*'));
+    rmdir(WP_TEMP_DIR);
+});
+
 require getenv('S_EDV_MAIL_TEST_SITE') . '/wp-load.php';
 
 if (wp_get_environment_type() !== 'local') {
@@ -58,10 +71,15 @@ if (!class_exists(Settings::class)) {
 }
 
 // No request leaves the test. Without a prepared answer it fails like a server that cannot be reached.
-add_filter('pre_http_request', static function ($result, $arguments, $url) {
-    Run::$requests[] = ['url' => $url, 'body' => (string) ($arguments['body'] ?? '')];
-    return Run::$answer ?? new \WP_Error('http_request_failed', 'cURL error 6: Could not resolve host');
-}, PHP_INT_MAX, 3);
+add_filter(
+    'pre_http_request',
+    static function ($result, $arguments, $url) {
+        Run::$requests[] = ['url' => $url, 'body' => (string) ($arguments['body'] ?? '')];
+        return Run::$answer ?? new \WP_Error('http_request_failed', 'cURL error 6: Could not resolve host');
+    },
+    PHP_INT_MAX,
+    3,
+);
 
 /**
  * Counts one check and prints it. $found is shown when the check fails.
@@ -88,7 +106,13 @@ function finish(): void
  */
 function answer(int $status, array $body, array $headers = []): void
 {
-    Run::$answer = ['headers' => $headers, 'body' => wp_json_encode($body), 'response' => ['code' => $status, 'message' => ''], 'cookies' => [], 'filename' => null];
+    Run::$answer = [
+        'headers' => $headers,
+        'body' => wp_json_encode($body),
+        'response' => ['code' => $status, 'message' => ''],
+        'cookies' => [],
+        'filename' => null,
+    ];
     Run::$requests = [];
 }
 
@@ -102,13 +126,37 @@ function no_answer(): void
 }
 
 /**
+ * Number of the newest entry in the log, 0 if there is none.
+ */
+function newest(): int
+{
+    global $wpdb;
+    return (int) $wpdb->get_var($wpdb->prepare('SELECT MAX(id) FROM %i', Log::table()));
+}
+
+/**
+ * Forgets which settings this request has read, as if a new one began. The tests change them directly, without the plugin.
+ */
+function forget_settings(): void
+{
+    \Closure::bind(static fn() => (Settings::$seen = []), null, Settings::class)();
+}
+
+foreach (['added_option', 'updated_option', 'deleted_option'] as $hook) {
+    add_action($hook, __NAMESPACE__ . '\\forget_settings');
+}
+
+/**
  * Deletes the settings and the stored emails of the plugin.
  */
 function reset_plugin(): void
 {
     global $wpdb;
-    foreach ([Settings::OPTION, Connections::OPTION, Alerts::OPTION, Alerts::STATE, 's_edv_mail_delivery_token', 's_edv_mail_site'] as $option) {
+    foreach ([Settings::OPTION, Connections::OPTION, Alerts::OPTION, Alerts::STATE, Transport::MAILBOX] as $option) {
         delete_option($option);
+    }
+    foreach (['delivery_token', 'released', 'site', 'summary_failed'] as $name) {
+        delete_option('s_edv_mail_' . $name);
     }
     foreach (['log', 'queue', 'rate', 'tracking', 'delivery', 'blocked'] as $table) {
         $wpdb->query($wpdb->prepare('DELETE FROM %i', $wpdb->prefix . 's_edv_mail_' . $table));
@@ -120,7 +168,14 @@ function reset_plugin(): void
  */
 function service_setup(): array
 {
-    return ['mailer' => 'resend', 'api_key' => 'made-up-key-4711', 'from' => 'sender@example.test', 'from_name' => 'Tests', 'force_from' => 1, 'enabled' => 1];
+    return [
+        'mailer' => 'resend',
+        'api_key' => 'made-up-key-4711',
+        'from' => 'sender@example.test',
+        'from_name' => 'Tests',
+        'force_from' => 1,
+        'enabled' => 1,
+    ];
 }
 
 /**
@@ -128,8 +183,18 @@ function service_setup(): array
  */
 function server_setup(): array
 {
-    return ['mailer' => 'smtp', 'host' => 'smtp.example.test', 'port' => 587, 'encryption' => 'tls', 'auth' => 'password', 'username' => 'user@example.test',
-        'password' => 'made-up-password', 'from' => 'sender@example.test', 'from_name' => 'Tests', 'enabled' => 1];
+    return [
+        'mailer' => 'smtp',
+        'host' => 'smtp.example.test',
+        'port' => 587,
+        'encryption' => 'tls',
+        'auth' => 'password',
+        'username' => 'user@example.test',
+        'password' => 'made-up-password',
+        'from' => 'sender@example.test',
+        'from_name' => 'Tests',
+        'enabled' => 1,
+    ];
 }
 
 /**

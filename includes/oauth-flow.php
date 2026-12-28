@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mail by Schönfelder EDV
  * Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
@@ -42,7 +43,11 @@ final class OAuthFlow
                 // The request is authorised by the single-use state value and the browser cookie, both checked in pending().
                 'permission_callback' => '__return_true',
                 'callback' => [self::class, 'callback'],
-                'args' => ['state' => ['type' => 'string'], 'code' => ['type' => 'string'], 'error' => ['type' => 'string']],
+                'args' => [
+                    'state' => ['type' => 'string'],
+                    'code' => ['type' => 'string'],
+                    'error' => ['type' => 'string'],
+                ],
             ]);
         });
     }
@@ -77,7 +82,8 @@ final class OAuthFlow
      */
     private static function split_hosts(): bool
     {
-        return strtolower((string) wp_parse_url(admin_url(), PHP_URL_HOST)) !== strtolower((string) wp_parse_url(self::redirect_uri(), PHP_URL_HOST));
+        return strtolower((string) wp_parse_url(admin_url(), PHP_URL_HOST)) !==
+            strtolower((string) wp_parse_url(self::redirect_uri(), PHP_URL_HOST));
     }
 
     /**
@@ -86,16 +92,19 @@ final class OAuthFlow
     private static function endpoint(array $config, string $kind): string
     {
         if ($config['provider'] === 'google') {
-            return $kind === 'authorize' ? 'https://accounts.google.com/o/oauth2/v2/auth' : 'https://oauth2.googleapis.com/token';
+            return $kind === 'authorize'
+                ? 'https://accounts.google.com/o/oauth2/v2/auth'
+                : 'https://oauth2.googleapis.com/token';
         }
         return 'https://login.microsoftonline.com/' . rawurlencode($config['tenant']) . '/oauth2/v2.0/' . $kind;
     }
 
     /**
-     * Starts a sign-in for the saved client data. Returns the address of the provider and the value
-     * for the cookie that ties the sign-in to this browser, or an empty array.
+     * Starts a sign-in for the saved client data. With $turn_on sending is turned on once the account is connected.
+     * Returns the address of the provider and the value for the cookie that ties the sign-in to this browser, or an empty
+     * array.
      */
-    public static function start(): array
+    public static function start(bool $turn_on = false): array
     {
         $config = Settings::oauth(false);
         if ($config === []) {
@@ -104,12 +113,17 @@ final class OAuthFlow
         $state = bin2hex(random_bytes(32));
         $browser = bin2hex(random_bytes(32));
         $verifier = bin2hex(random_bytes(32));
-        set_transient(self::STATE . hash('sha256', $state), [
-            'user' => get_current_user_id(),
-            'browser' => hash('sha256', $browser),
-            'account' => self::fingerprint($config),
-            'verifier' => Vault::lock($verifier),
-        ], self::LIFETIME);
+        set_transient(
+            self::STATE . hash('sha256', $state),
+            [
+                'user' => get_current_user_id(),
+                'browser' => hash('sha256', $browser),
+                'account' => self::fingerprint($config),
+                'verifier' => Vault::lock($verifier),
+                'turn_on' => $turn_on,
+            ],
+            self::LIFETIME,
+        );
         $params = [
             'client_id' => $config['client_id'],
             'redirect_uri' => self::redirect_uri(),
@@ -119,9 +133,10 @@ final class OAuthFlow
             'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),
             'code_challenge_method' => 'S256',
         ];
-        $params += $config['provider'] === 'google'
-            ? ['access_type' => 'offline', 'prompt' => 'consent']
-            : ['response_mode' => 'query'];
+        $params +=
+            $config['provider'] === 'google'
+                ? ['access_type' => 'offline', 'prompt' => 'consent']
+                : ['response_mode' => 'query'];
         return [
             'url' => self::endpoint($config, 'authorize') . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986),
             'browser' => $browser,
@@ -158,11 +173,18 @@ final class OAuthFlow
         if (!is_array($pending)) {
             return [];
         }
-        $browser = isset($_COOKIE[self::COOKIE]) && is_string($_COOKIE[self::COOKIE]) ? sanitize_text_field(wp_unslash($_COOKIE[self::COOKIE])) : '';
+        $browser =
+            isset($_COOKIE[self::COOKIE]) && is_string($_COOKIE[self::COOKIE])
+                ? sanitize_text_field(wp_unslash($_COOKIE[self::COOKIE]))
+                : '';
         $config = Settings::oauth(false);
-        if ($browser === '' || !hash_equals((string) ($pending['browser'] ?? ''), hash('sha256', $browser))
-            || $config === [] || !hash_equals((string) ($pending['account'] ?? ''), self::fingerprint($config))
-            || !user_can((int) ($pending['user'] ?? 0), Settings::capability())) {
+        if (
+            $browser === '' ||
+            !hash_equals((string) ($pending['browser'] ?? ''), hash('sha256', $browser)) ||
+            $config === [] ||
+            !hash_equals((string) ($pending['account'] ?? ''), self::fingerprint($config)) ||
+            !user_can((int) ($pending['user'] ?? 0), Settings::capability())
+        ) {
             return [];
         }
         // The state is used up only by the browser that started the sign-in, and only once.
@@ -173,7 +195,7 @@ final class OAuthFlow
     }
 
     /**
-     * Completes the sign-in and redirects to the settings. Returns an error object if the sign-in is not valid.
+     * Completes the sign-in and redirects to the next step of the setup. Returns an error object if the sign-in is not valid.
      */
     public static function callback(\WP_REST_Request $request)
     {
@@ -182,64 +204,81 @@ final class OAuthFlow
         $error = sanitize_key((string) $request->get_param('error'));
         if (!isset($_COOKIE[self::COOKIE]) && self::split_hosts() && preg_match('/^[a-f0-9]{64}$/D', $state)) {
             // The cookie is only sent to the dashboard. The browser goes there once and the sign-in is completed there.
-            $dashboard = (string) wp_parse_url(admin_url(), PHP_URL_HOST);
-            add_filter('allowed_redirect_hosts', static fn(array $hosts): array => array_merge($hosts, [$dashboard]));
-            wp_safe_redirect(add_query_arg(
-                ['action' => 's_edv_mail_oauth_return', 'state' => $state, 'code' => rawurlencode($code), 'error' => $error !== '' ? $error : false],
-                admin_url('admin-post.php')
-            ));
-            exit;
+            Flash::show_on(
+                add_query_arg(
+                    [
+                        'action' => 's_edv_mail_oauth_return',
+                        'state' => $state,
+                        'code' => rawurlencode($code),
+                        'error' => $error !== '' ? $error : false,
+                    ],
+                    admin_url('admin-post.php'),
+                ),
+            );
         }
-        if (!self::complete($state, $code, $error)) {
+        $step = self::complete($state, $code, $error);
+        if ($step === '') {
             return new \WP_Error('s_edv_mail_oauth_state', self::expired(), ['status' => 400]);
         }
-        wp_safe_redirect(admin_url('admin.php?page=s-edv-mail'));
-        exit;
+        Flash::show_on(admin_url('admin.php?page=s-edv-mail-setup&step=' . $step));
     }
 
     /**
-     * Exchanges the code of the provider for the tokens of the account and tells the person who started
-     * the sign-in how it ended. False if the sign-in is unknown, used up or belongs to another browser.
+     * Exchanges the code of the provider for the tokens of the account, turns sending on if the sign-in was started for it, and
+     * tells the person who started it how it ended. Emails that waited because of a refused sign-in are due again at once.
+     * Returns the step of the setup that follows: test if the account is connected and sending is on, otherwise sender. Empty
+     * if the sign-in is unknown, used up or belongs to another browser.
      */
-    public static function complete(string $state, string $code, string $error = ''): bool
+    public static function complete(string $state, string $code, string $error = ''): string
     {
         $pending = self::pending($state);
         if ($pending === []) {
-            return false;
+            return '';
         }
 
         $config = $pending['config'];
-        $data = $code !== '' ? self::request($config, [
-            'grant_type' => 'authorization_code',
-            'code' => $code,
-            'redirect_uri' => self::redirect_uri(),
-            'code_verifier' => Vault::unlock((string) $pending['verifier']),
-        ]) : [];
+        $data =
+            $code !== ''
+                ? self::request($config, [
+                    'grant_type' => 'authorization_code',
+                    'code' => $code,
+                    'redirect_uri' => self::redirect_uri(),
+                    'code_verifier' => Vault::unlock((string) $pending['verifier']),
+                ])
+                : [];
         $connected = is_string($data['refresh_token'] ?? null) && $data['refresh_token'] !== '';
-        if ($connected) {
-            Settings::update(['oauth_refresh_token' => Vault::lock($data['refresh_token'])]);
+        $stored = $connected && Settings::update(['oauth_refresh_token' => Vault::lock($data['refresh_token'])]);
+        if ($stored) {
             delete_transient(self::REFUSED);
             self::remember($config, $data);
+            if (!empty($pending['turn_on']) && Settings::ready()) {
+                Settings::update(['enabled' => true]);
+            }
+            Queue::retry_now([Connections::PRIMARY]);
         }
+        $sending = $stored && Settings::enabled();
         Flash::add(
             (int) $pending['user'],
-            $connected ? 'success' : 'error',
+            $stored ? 'success' : 'error',
             match (true) {
+                $connected && !$stored => Settings::not_stored(),
+                $sending => __('The account is connected and sending is on. Now send a test email.', 's-edv-mail'),
                 $connected => __('The account is connected. Turn on sending and send a test email.', 's-edv-mail'),
-                $code === '' && $error === 'access_denied' => __('The sign-in was cancelled, or the account may not allow this app. Start it again and agree to the access. In a company account an administrator may have to allow the app first.', 's-edv-mail'),
+                $code === '' && $error === 'access_denied' => __('The sign-in was cancelled, or this account is not permitted to allow the app. Start it again and agree to the access. In a company account an administrator may have to allow the app first.', 's-edv-mail'),
+                self::outage() => __('The provider could not be reached or was busy. Connect the account again in a few minutes. If it keeps failing, ask your hosting provider whether the website may open outgoing HTTPS connections.', 's-edv-mail'),
                 default => __('The provider did not confirm the connection. Check client ID, client secret and the redirect address.', 's-edv-mail'),
-            }
+            },
         );
-        return true;
+        return $sending ? 'test' : 'sender';
     }
 
     /**
-     * Forgets the connected account and turns sending off.
+     * Forgets the connected account and turns sending off. False if the database refused it.
      */
-    public static function disconnect(): void
+    public static function disconnect(): bool
     {
         self::forget();
-        Settings::update(['oauth_refresh_token' => '', 'enabled' => false]);
+        return Settings::update(['oauth_refresh_token' => '', 'enabled' => false]);
     }
 
     /**
@@ -263,7 +302,10 @@ final class OAuthFlow
         self::$outage = false;
         $account = self::fingerprint($config);
         $cache = get_transient(self::CACHE);
-        $cached = is_array($cache) && hash_equals($account, (string) ($cache['account'] ?? '')) ? Vault::unlock((string) ($cache['token'] ?? '')) : '';
+        $cached =
+            is_array($cache) && hash_equals($account, (string) ($cache['account'] ?? ''))
+                ? Vault::unlock((string) ($cache['token'] ?? ''))
+                : '';
         if ($cached !== '') {
             return $cached;
         }
@@ -305,12 +347,23 @@ final class OAuthFlow
      */
     private static function renew(array $config, string $token): void
     {
-        wp_cache_delete(Settings::OPTION, 'options');
-        wp_cache_delete('alloptions', 'options');
-        $current = Settings::oauth();
-        if (($current['refresh_token'] ?? '') === $config['refresh_token'] && self::fingerprint($current) === self::fingerprint($config)) {
-            Settings::update(['oauth_refresh_token' => Vault::lock($token)]);
-            return;
+        // The provider may no longer accept the former one, so a refusal of the database gets a second try.
+        for ($try = 0; $try < 2; $try++) {
+            wp_cache_delete(Settings::OPTION, 'options');
+            wp_cache_delete('alloptions', 'options');
+            $current = Settings::oauth();
+            if (
+                ($current['refresh_token'] ?? '') !== $config['refresh_token'] ||
+                self::fingerprint($current) !== self::fingerprint($config)
+            ) {
+                break;
+            }
+            $valid = static fn(array $stored): bool => Vault::unlock(
+                (string) ($stored['oauth_refresh_token'] ?? ''),
+            ) === $config['refresh_token'];
+            if (Settings::exchange(['oauth_refresh_token' => Vault::lock($token)], $valid)) {
+                return;
+            }
         }
         self::forget();
     }
@@ -320,7 +373,14 @@ final class OAuthFlow
      */
     private static function fingerprint(array $config): string
     {
-        return substr(hash('sha256', implode('|', [$config['provider'], $config['client_id'], $config['tenant'], $config['username']])), 0, 32);
+        return substr(
+            hash(
+                'sha256',
+                implode('|', [$config['provider'], $config['client_id'], $config['tenant'], $config['username']]),
+            ),
+            0,
+            32,
+        );
     }
 
     /**
@@ -335,7 +395,11 @@ final class OAuthFlow
         }
         $lifetime = min(3600, (int) ($data['expires_in'] ?? 0)) - 120;
         if ($lifetime > 0) {
-            set_transient(self::CACHE, ['account' => self::fingerprint($config), 'token' => Vault::lock($token)], $lifetime);
+            set_transient(
+                self::CACHE,
+                ['account' => self::fingerprint($config), 'token' => Vault::lock($token)],
+                $lifetime,
+            );
         }
         return $token;
     }
