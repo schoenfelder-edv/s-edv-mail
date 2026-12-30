@@ -49,10 +49,11 @@ final class RemoteDashboard
      */
     private static function key(): string
     {
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
+        // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
         $access = has_filter('mainwp_extension_enabled_check')
             ? apply_filters('mainwp_extension_enabled_check', PLUGIN_FILE)
             : null;
+        // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
         return is_array($access) ? (string) ($access['key'] ?? '') : '';
     }
 
@@ -61,9 +62,9 @@ final class RemoteDashboard
      */
     private static function allowed(): bool
     {
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
         return current_user_can('manage_options') &&
             self::key() !== '' &&
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of MainWP.
             (bool) apply_filters('mainwp_currentusercan', true, 'extension', self::EXTENSION);
     }
 

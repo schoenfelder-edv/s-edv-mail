@@ -9,6 +9,8 @@ namespace SchoenfelderEDV\Mail;
 
 defined('ABSPATH') || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- the settings are locked and read without a cache in between.
+
 /**
  * The settings of a website, together with the network defaults and the values fixed in wp-config.php.
  */
@@ -995,8 +997,8 @@ final class Settings
             return null;
         }
         $values = [];
+        // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- the filters of WordPress for these options.
         foreach ($rows as $row) {
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the filter of WordPress for this option.
             $values[$row->option_name] = apply_filters(
                 "option_$row->option_name",
                 maybe_unserialize($row->option_value),
@@ -1005,17 +1007,15 @@ final class Settings
         }
         foreach (array_diff(self::RELATED, array_keys($values)) as $name) {
             // As in WordPress false stands for an option that does not exist, unless the website has a default for it.
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the filter of WordPress for this option.
             $values[$name] = apply_filters("default_option_$name", false, $name, false);
         }
         foreach ($values as $name => $value) {
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the filter of WordPress for this option.
             $fixed = apply_filters("pre_option_$name", false, $name, false);
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the filter of WordPress for every option.
             $fixed = apply_filters('pre_option', $fixed, $name, false);
             self::$fixed[$name] = $fixed !== false;
             $values[$name] = $fixed === false ? $value : $fixed;
         }
+        // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals
         return $values;
     }
 

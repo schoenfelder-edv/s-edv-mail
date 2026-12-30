@@ -1125,6 +1125,7 @@ final class Log
     {
         global $wpdb;
         $rows = Settings::read(
+            // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- the condition is prepared.
             static fn() => $wpdb->get_results(
                 $wpdb->prepare(
                     "SELECT id, created_at, sent_at, failure, recipients, subject,
@@ -1133,7 +1134,7 @@ final class Log
                  WHEN LOCATE('\"resent\":{\"result\":\"replaced\"', details) > 0 THEN 'replaced'
                  WHEN LOCATE('\"resent\":{\"result\":\"sending\"', details) > 0 THEN 'sending' ELSE 'sent' END AS resent,
              LOCATE('\"fallback\":true', details) > 0 AS fallback FROM %i WHERE " .
-                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the condition is prepared.
+                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the condition is prepared.
                         $where .
                         ' ORDER BY id DESC LIMIT %d OFFSET %d',
                     self::table(),
@@ -1164,10 +1165,11 @@ final class Log
     {
         global $wpdb;
         return (int) Settings::read(
+            // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- matching() returns a prepared condition.
             static fn() => $wpdb->get_var(
                 $wpdb->prepare(
                     'SELECT COUNT(*) FROM %i WHERE ' .
-                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the condition is prepared.
+                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the condition is prepared.
                         self::matching($filter),
                     self::table(),
                 ),
@@ -1204,12 +1206,13 @@ final class Log
     {
         global $wpdb;
         $rows = Settings::read(
+            // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- matching() returns a prepared condition.
             static fn() => $wpdb->get_results(
                 $wpdb->prepare(
                     "SELECT id, created_at, sent_at, failure, subject,
              CASE WHEN LOCATE(',\"cc\":', details) > 0 THEN LEFT(details, LOCATE(',\"cc\":', details) - 1) ELSE '' END AS head,
              LOCATE('\"blocked\":[\"', details) > 0 AS reduced FROM %i WHERE id < %d AND " .
-                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the condition is prepared.
+                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the condition is prepared.
                         self::matching($filter) .
                         ' ORDER BY id DESC LIMIT %d',
                     self::table(),
@@ -1429,9 +1432,10 @@ final class Log
     {
         global $wpdb;
         $held = self::quoted([...self::HELD, ...self::UNCLEAR]);
+        // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed names of this class.
         return $wpdb->get_row(
             $wpdb->prepare(
-                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed names of this class.
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed names of this class.
                 "SELECT id, created_at, failure, details FROM %i WHERE failure NOT IN ('', $held) AND erased = 0
              AND created_at > %s AND COALESCE(sent_at, created_at) > %s AND LOCATE('\"resent\":{', details) = 0
              AND (LOCATE('\"test\":true', details) = 0 OR id = %d) ORDER BY id DESC LIMIT 1",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+### Changed
+
+- In the plugin directory and in the list of plugins the name is now “Schönfelder EDV Mail”. Settings, menu and screens stay the same
+- The forms remove markup from what is typed before it is used or shown again. Passwords, keys, tokens and the texts of routing rules are not affected
+
 ## 1.1.0
 
 ### New

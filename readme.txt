@@ -1,10 +1,10 @@
-=== Mail by Schönfelder EDV – SMTP & Email Log ===
+=== Schönfelder EDV Mail – SMTP & Email Log ===
 Contributors: schoenfelderedv
 Tags: smtp, email, email log, email delivery, mail queue
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Professional SMTP, email logging and delivery monitoring for WordPress. Reliable
 
 == Description ==
 
-WordPress sends its emails with the mail function of the web server by default. Many of these emails end up in the spam folder or never arrive. Mail by Schönfelder EDV hands every email to the SMTP server of your mailbox or to a mail service instead, with a proper sign-in and an encrypted connection.
+WordPress sends its emails with the mail function of the web server by default. Many of these emails end up in the spam folder or never arrive. Schönfelder EDV Mail hands every email to the SMTP server of your mailbox or to a mail service instead, with a proper sign-in and an encrypted connection.
 
 If something fails, the plugin does not show a cryptic server answer. It says in plain words what happened, shows the step at which the sending stopped and lists what you can do now. The technical answer stays available for your provider.
 
@@ -242,7 +242,7 @@ On websites where `DISALLOW_FILE_MODS` is set, and for website administrators in
 
 = Can I use it together with another SMTP plugin? =
 
-Only one plugin should send the emails. Mail by Schönfelder EDV shows a notice if it finds another active mail plugin.
+Only one plugin should send the emails. Schönfelder EDV Mail shows a notice if it finds another active mail plugin.
 
 = Does the plugin measure opens and clicks? =
 
@@ -256,7 +256,7 @@ No. If WP Mail SMTP, FluentSMTP, Post SMTP, Easy WP SMTP or SureMail has an SMTP
 
 = Why does my copied website send no emails? =
 
-A copy knows your real customers. When the address of the website has changed, Mail by Schönfelder EDV holds emails back and asks whether this is a test copy or whether the website has moved. Answer soon: an email waits for three days, or one period longer if a send limit is set. After a move the waiting emails go out. If you mark the website as a test copy, they are deleted without being sent. The plugin then stops all emails sent through `wp_mail()`, also while sending is off, except test emails and password resets for administrators. Plugins that send on a way of their own are not covered. Set a fixed address if your wp-config.php takes WP_HOME from the name a visitor asks for. Otherwise calls under a foreign name can delay the queue.
+A copy knows your real customers. When the address of the website has changed, Schönfelder EDV Mail holds emails back and asks whether this is a test copy or whether the website has moved. Answer soon: an email waits for three days, or one period longer if a send limit is set. After a move the waiting emails go out. If you mark the website as a test copy, they are deleted without being sent. The plugin then stops all emails sent through `wp_mail()`, also while sending is off, except test emails and password resets for administrators. Plugins that send on a way of their own are not covered. Set a fixed address if your wp-config.php takes WP_HOME from the name a visitor asks for. Otherwise calls under a foreign name can delay the queue.
 
 = What happens to my data when I delete the plugin? =
 
@@ -284,7 +284,7 @@ Yes. An email can wait in the queue or be archived with up to 256 KB of text and
 * `S_EDV_MAIL_KEY` in wp-config.php sets your own encryption key (32 random bytes, base64 encoded)
 * `wp s-edv-mail test <address>` sends the test email with WP-CLI, lists the steps of the attempt and ends with an error when the email was not accepted; `--technical` adds the raw answer of the server after a failure and `--connection=<name>` tests an additional connection
 * Filters: `s_edv_mail_connections`, `s_edv_mail_options`, `s_edv_mail_ports`, `s_edv_mail_allow_private_host`, `s_edv_mail_dns_texts`, `s_edv_mail_queue_priority`, `s_edv_mail_queue_source_limit`, `s_edv_mail_send_synchronously`, `s_edv_mail_sensitive_mail`, `s_edv_mail_archive_content`, `s_edv_mail_archive_attachments`, `s_edv_mail_alert_channels`, `s_edv_mail_alert_interval`, `s_edv_mail_tracking_consent`, `s_edv_mail_tracking_link_allowed`
-* Filter `s_edv_status` adds a line with the state of another plugin to the pages of Mail by Schönfelder EDV: an array with `label`, `text` and `url` under the slug of the plugin
+* Filter `s_edv_status` adds a line with the state of another plugin to the pages of Schönfelder EDV Mail: an array with `label`, `text` and `url` under the slug of the plugin
 * Action: `s_edv_mail_tracking_withdrawn` removes the measuring data of an email address
 
 The source code is on GitHub: https://github.com/schoenfelder-edv/s-edv-mail
@@ -302,6 +302,10 @@ The source code is on GitHub: https://github.com/schoenfelder-edv/s-edv-mail
 9. Options for archive, WordPress notifications, queue and send limit
 
 == Changelog ==
+
+= 1.1.1 =
+* Changed: in the plugin directory and in the list of plugins the name is now “Schönfelder EDV Mail”. Settings, menu and screens stay the same.
+* Changed: the forms remove markup from what is typed before it is used or shown again. Passwords, keys, tokens and the texts of routing rules are not affected.
 
 = 1.1.0 =
 * New: a simple view leads through provider, sender, test email and alerts. The expert view shows all fields and tabs. Every user can switch at the top right.
@@ -361,6 +365,9 @@ The source code is on GitHub: https://github.com/schoenfelder-edv/s-edv-mail
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+New name in the plugin directory, and the forms remove markup from what is typed. Settings stay the same.
 
 = 1.1.0 =
 A simple view leads through the setup step by step. All fields and tabs are in the expert view, the switch is at the top right.

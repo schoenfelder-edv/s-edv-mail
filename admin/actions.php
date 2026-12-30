@@ -27,6 +27,17 @@ final class Actions
     private const BULK_RESEND_LIMIT = 10;
 
     /**
+     * Passwords, keys and tokens. They only lose control characters and never come back into a form.
+     */
+    private const SECRETS = [
+        ...Connections::SECRETS,
+        'oauth_client_secret',
+        'webhook_token',
+        'sms_token',
+        'telegram_token',
+    ];
+
+    /**
      * Hooks the form handlers into admin-post.php and the network form into the network dashboard.
      */
     public static function register(): void
@@ -80,12 +91,39 @@ final class Actions
     }
 
     /**
-     * A group of submitted fields as they were typed. The class that stores them validates every value.
+     * A group of submitted fields, each sanitized by its kind. The class that stores them also validates every value.
      */
     private static function fields(string $key): array
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every handler verifies its nonce first, each field is validated by the class that stores it.
-        return isset($_POST[$key]) && is_array($_POST[$key]) ? wp_unslash($_POST[$key]) : [];
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every handler verifies its nonce first, sanitize() cleans every field.
+        return isset($_POST[$key]) && is_array($_POST[$key]) ? self::sanitize(wp_unslash($_POST[$key])) : [];
+    }
+
+    /**
+     * Removes markup and control characters from every field, also from the groups inside. Secrets only lose control characters,
+     * and so do the texts of routing rules, because a rule can look for markup in the message. Only names of senders and
+     * connections go through sanitize_text_field(). It deletes text in angle brackets and a percent sign with two hexadecimal
+     * digits after it, which would turn an invalid address or number into another one.
+     */
+    private static function sanitize(array $fields): array
+    {
+        foreach ($fields as $name => $value) {
+            if (is_array($value)) {
+                $fields[$name] = self::sanitize($value);
+                continue;
+            }
+            $line = Settings::clean_line($value);
+            $fields[$name] = match (true) {
+                in_array($name, self::SECRETS, true) => Settings::secret($value),
+                $name === 'pattern' => $line,
+                in_array($name, ['label', 'from_name'], true) => sanitize_text_field($line),
+                // A sign-in name can contain a bracket. Only one that would open a tag is removed, with its counterpart.
+                $name === 'username' => preg_replace('~<+([a-z/!?][^<>]*)>?~i', '$1', $line),
+                // A copied address can stand in brackets. Any other bracket is replaced, so that the value is refused.
+                default => strtr(preg_replace('/^<([^<>\s][^<>]*)>$/', '$1', $line), '<>', '[]'),
+            };
+        }
+        return $fields;
     }
 
     /**
@@ -795,13 +833,13 @@ final class Actions
     {
         Admin::authorize();
         // The request carries no nonce. It is authorised by the single-use state value and the cookie of the browser
-        // that started the sign-in. The code of the provider is passed on unchanged.
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- see the comment above.
-        $state = isset($_GET['state']) && is_string($_GET['state']) ? wp_unslash($_GET['state']) : '';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- see the comment above.
-        $code = isset($_GET['code']) && is_string($_GET['code']) ? wp_unslash($_GET['code']) : '';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- see the comment above.
+        // that started the sign-in.
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- see the comment above.
+        $state =
+            isset($_GET['state']) && is_string($_GET['state']) ? sanitize_text_field(wp_unslash($_GET['state'])) : '';
+        $code = isset($_GET['code']) && is_string($_GET['code']) ? sanitize_text_field(wp_unslash($_GET['code'])) : '';
         $error = isset($_GET['error']) && is_string($_GET['error']) ? sanitize_key(wp_unslash($_GET['error'])) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $step = OAuthFlow::complete($state, $code, $error);
         if ($step === '') {
             Admin::notice('error', OAuthFlow::expired());

@@ -17,6 +17,7 @@ use SchoenfelderEDV\Mail\OAuthFlow;
 use SchoenfelderEDV\Mail\Providers;
 use SchoenfelderEDV\Mail\Settings;
 use SchoenfelderEDV\Mail\SetupPage;
+use SchoenfelderEDV\Mail\Vault;
 use SchoenfelderEDV\Mail\View;
 
 use const SchoenfelderEDV\Mail\PLUGIN_FILE;
@@ -830,6 +831,223 @@ check(
     isset(Connections::stored()['spare']) && !str_contains($address, 'via='),
     $address,
 );
+Flash::take(1);
+
+// What is typed loses its markup before it is used or kept for the next screen. Passwords, keys and percent signs stay.
+$markup = '<<B onclick="x()">Shop</b><script>alert(1)</script>';
+$kept = static fn(string $name): string => serialize(get_transient($name . get_current_user_id()));
+reset_plugin();
+submit('save', [
+    'section' => 'setup',
+    's_edv_mail' =>
+        ['from' => 'nobody', 'from_name' => $markup, 'username' => $markup, 'host' => $markup] + server_setup(),
+]);
+$form = $kept('s_edv_mail_form_');
+check(
+    'a refused setup comes back without markup',
+    str_contains($form, 'nobody') && str_contains($form, 'Shop') && !str_contains($form, '<'),
+    $form,
+);
+Flash::take_form(1);
+Settings::save_setup(server_setup());
+submit('save', [
+    'section' => 'connections',
+    's_edv_mail' => ['new' => spare(['label' => $markup, 'from' => 'nobody', 'username' => $markup])],
+]);
+$form = $kept(Actions::REFUSED);
+check(
+    'so does a refused connection',
+    str_contains($form, 'nobody') && str_contains($form, 'Shop') && !str_contains($form, '<'),
+    $form,
+);
+delete_transient(Actions::REFUSED . 1);
+submit('backup', ['to' => 'nobody', 's_edv_mail' => ['provider' => 'smtp', 'from' => $markup, 'username' => $markup]]);
+$form = $kept(Actions::BACKUP);
+check('and a refused backup connection', str_contains($form, 'Shop') && !str_contains($form, '<'), $form);
+delete_transient(Actions::BACKUP . 1);
+Flash::take(1);
+
+// sanitize_text_field() would change every one of these values.
+$typed = ' made-up \\ <pass> %41 word ';
+$emails = array_combine(
+    ['reply_to', 'bcc', 'bounce_to', 'email_to', 'summary_to'],
+    [
+        'reply%ab@example.test',
+        'copy%ab@example.test',
+        'back%ab@example.test',
+        'alert%ab@example.test',
+        'week%ab@example.test',
+    ],
+);
+submit('save', [
+    'section' => 'setup',
+    's_edv_mail' => ['username' => 'user<42%fa', 'password' => $typed] + $emails + server_setup(),
+]);
+submit('save', ['section' => 'options', 's_edv_mail' => $emails]);
+save_connections([
+    'new' => spare(['username' => 'A>B%fa', 'password' => $typed]),
+    'routes' => [
+        ['type' => 'subject', 'pattern' => '50%ab today', 'connection' => Connections::PRIMARY],
+        ['type' => 'body', 'pattern' => '<div id="shop">', 'connection' => Connections::PRIMARY],
+    ],
+]);
+$settings = Settings::get();
+$spare = Connections::all()['spare'] ?? [];
+$names = ['reply_to' => '', 'bcc' => '', 'bounce_to' => '', 'summary_to' => ''];
+check(
+    'passwords, sign-in names, addresses and rules are stored as typed',
+    [Settings::password(), $settings['username']] === [$typed, 'user<42%fa'] &&
+        [$spare['password'] ?? '', $spare['username'] ?? ''] === [$typed, 'A>B%fa'] &&
+        array_intersect_key($settings, $names) == array_intersect_key($emails, $names) &&
+        array_column($settings['routes'], 'pattern') === ['50%ab today', '<div id="shop">'],
+    [$settings, $spare],
+);
+// Stored without the form, as the version before did it.
+Settings::save_setup(['username' => 'user<42%fa'] + server_setup());
+Connections::save(['connections' => ['spare' => spare(['username' => 'A>B%fa'])]]);
+$before = [Settings::get(), Connections::stored()];
+submit('save', form(screen(Admin::SETUP), 'setup'));
+save_connections();
+check(
+    'saving both screens unchanged keeps every sign-in name',
+    [$before[0]['username'], $before[1]['spare']['username'] ?? ''] === ['user<42%fa', 'A>B%fa'] &&
+        [Settings::get(), Connections::stored()] === $before,
+    [$before, Settings::get(), Connections::stored()],
+);
+$fields = ['provider' => 'smtp', 'username' => 'guide<42%fa', 'password' => $typed] + server_setup();
+submit('save', ['section' => 'setup', 'guided' => '1', 's_edv_mail' => $fields]);
+check('so does the simple view', Settings::get()['username'] === 'guide<42%fa', Settings::get()['username']);
+submit('save', [
+    'section' => 'setup',
+    's_edv_mail' => ['from' => 'nobody', 'username' => 'user<42%fa'] + server_setup(),
+]);
+$form = $kept('s_edv_mail_form_');
+check('a refused setup comes back with the name as typed', str_contains($form, '"user<42%fa"'), $form);
+Flash::take_form(1);
+$address = 'https://hooks.example.test/run?sp=%2Ftriggers%2Fmanual%2Frun&sig=a%2Bb';
+$sms = ['sms_account' => 'AC' . str_repeat('a', 32), 'sms_from' => '+491234567', 'sms_to' => '+491234568'];
+submit('save', [
+    'section' => 'alerts',
+    's_edv_mail' =>
+        array_fill_keys(['slack_url', 'teams_url', 'discord_url', 'webhook_url'], $address) + [
+            'webhook_token' => 'made<b>up',
+            'telegram_token' => '123456789:' . str_repeat('A', 35) . '%41',
+        ] + ['sms_token' => $typed] +
+        $sms +
+        $emails,
+]);
+$stored = Alerts::stored();
+$addresses = [$stored['slack'], $stored['teams'], $stored['discord'], $stored['webhook']['url']];
+check(
+    'so are the addresses and the token of the alert channels',
+    array_unique(array_map([Vault::class, 'unlock'], $addresses)) === [$address] &&
+        Vault::unlock($stored['sms']['token']) === $typed &&
+        $stored['email']['to'] === $emails['email_to'],
+    $stored,
+);
+check(
+    'a token with a wrong character is refused instead of changed',
+    $stored['webhook']['token'] === '' && $stored['telegram']['token'] === '',
+    $stored,
+);
+if (Connections::oauth_available()) {
+    submit('save', [
+        'section' => 'setup',
+        's_edv_mail' =>
+            ['host' => 'smtp.office365.com', 'auth' => 'microsoft', 'oauth_tenant' => 'common'] + [
+                'oauth_client_id' => 'client-1',
+                'oauth_client_secret' => $typed,
+            ] +
+            server_setup(),
+    ]);
+    check(
+        'the client secret is stored as typed',
+        Vault::unlock((string) Settings::get()['oauth_client_secret']) === $typed,
+        Settings::get(),
+    );
+}
+submit('save', [
+    'section' => 'setup',
+    's_edv_mail' => ['mailer' => 'mailjet', 'api_key' => trim($typed), 'api_secret' => trim($typed)] + service_setup(),
+]);
+$settings = Settings::get();
+check(
+    'so are the keys of a mail service',
+    [Vault::unlock($settings['api_key']), Vault::unlock($settings['api_secret'])] === [trim($typed), trim($typed)],
+    $settings,
+);
+Settings::save_setup(server_setup());
+submit('save', [
+    'section' => 'setup',
+    's_edv_mail' =>
+        ['host' => '<other.example.test>', 'from' => '<other@example.test>', 'username' => '<other@example.test>'] +
+        server_setup(),
+]);
+check(
+    'a server and an address in angle brackets are not taken for an empty field',
+    [Settings::get()['host'], Settings::get()['from'], Settings::get()['username']] === [
+        'other.example.test',
+        'other@example.test',
+        'other@example.test',
+    ],
+    [Settings::get()['host'], Settings::get()['from'], Settings::get()['username']],
+);
+$named = 'Name<info@example.test>';
+$server = 'Name<mail.example.test>';
+$complete = ['port' => 587, 'encryption' => 'tls', 'auth' => 'password'];
+$refused = [
+    ['setup', ['host' => $server] + server_setup()],
+    ['setup', ['port' => '25<587>'] + server_setup()],
+    ['setup', ['from' => $named] + server_setup()],
+    ['setup', ['reply_to' => $named] + server_setup()],
+    ['setup', ['bcc' => $named] + server_setup()],
+    ['setup', ['bounce_to' => $named] + server_setup()],
+    ['setup', ['bounce_to' => '<>'] + server_setup()],
+    ['setup', ['bounce_to' => '< >'] + server_setup()],
+    ['setup', ['mailer' => 'mailgun', 'api_domain' => $server] + service_setup()],
+    ['connections', ['new' => spare(['host' => $server] + $complete)]],
+    ['connections', ['new' => spare(['from' => $named] + $complete)]],
+    ['options', ['summary_to' => $named]],
+    ['alerts', ['email_to' => $named] + $sms],
+    ['alerts', ['slack_url' => 'Name<https://hooks.example.test/other>'] + $sms + $emails],
+    ['alerts', ['slack_url' => '<https://hooks.example.test/other>,'] + $sms + $emails],
+    ['alerts', ['sms_to' => '+49123456<9>'] + $sms + $emails],
+    ['alerts', ['sms_from' => '+49123%4567'] + $sms + $emails],
+    ['alerts', ['telegram_chat' => '@other%20'] + $sms + $emails],
+];
+$stored = static fn(): array => [
+    array_intersect_key(
+        Settings::get(),
+        ['mailer' => '', 'host' => '', 'port' => '', 'from' => '', 'api_domain' => ''] + $names,
+    ),
+    Connections::stored(),
+    Vault::unlock(Alerts::stored()['slack']),
+    array_diff_key(Alerts::stored()['sms'], ['token' => '']),
+    [Alerts::stored()['email']['to'], Alerts::stored()['telegram']['chat']],
+];
+$before = $stored();
+$changed = [];
+foreach ($refused as [$section, $fields]) {
+    submit('save', ['section' => $section, 's_edv_mail' => $fields]);
+    if ($stored() !== $before) {
+        $changed[] = [$fields, $stored()];
+    }
+}
+check(
+    'an address, a number or a server with a part in brackets is refused and does not become another one',
+    $changed === [],
+    $changed,
+);
+Flash::take_form(1);
+delete_transient(Actions::REFUSED . 1);
+submit('save', [
+    'section' => 'setup',
+    's_edv_mail' =>
+        ['from' => 'nobody', 'username' => "<\nb onclick=x>", 'from_name' => "<\x0bb>Shop"] + server_setup(),
+]);
+$form = $kept('s_edv_mail_form_');
+check('a control character does not hide markup', str_contains($form, 'nobody') && !str_contains($form, '<'), $form);
+Flash::take_form(1);
 Flash::take(1);
 
 finish();

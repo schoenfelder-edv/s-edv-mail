@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Mail by Schönfelder EDV 1.1.0\n"
+"Project-Id-Version: Mail by Schönfelder EDV 1.1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/schoenfelder-edv/s-edv-mail/issues\n"
-"POT-Creation-Date: 2026-12-28 15:41+0100\n"
+"POT-Creation-Date: 2026-12-30 15:27+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: Schönfelder EDV\n"
 "Language-Team: Schönfelder EDV\n"
@@ -16,424 +16,424 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: admin/actions.php:136
+#: admin/actions.php:174
 msgid "Simple view: connections and reports are hidden, and their settings stay in effect."
 msgstr "Ansicht „Einfach“: Verbindungen und Berichte sind ausgeblendet. Die Einstellungen dort gelten weiter."
 
-#: admin/actions.php:225
+#: admin/actions.php:263
 msgid "Sending is off. The settings are still saved."
 msgstr "Der Versand ist aus. Die Einstellungen bleiben gespeichert."
 
-#: admin/actions.php:232 admin/actions.php:1416
+#: admin/actions.php:270 admin/actions.php:1454
 msgid "Unknown form."
 msgstr "Unbekanntes Formular."
 
-#: admin/actions.php:238 admin/actions.php:334 admin/actions.php:362
-#: admin/actions.php:372 admin/actions.php:407
+#: admin/actions.php:276 admin/actions.php:372 admin/actions.php:400
+#: admin/actions.php:410 admin/actions.php:445
 msgid "Settings saved."
 msgstr "Einstellungen gespeichert."
 
 #. translators: %s: name of the new main connection.
-#: admin/actions.php:265
+#: admin/actions.php:303
 #, php-format
 msgid "“%s” is now the main connection."
 msgstr "„%s“ ist jetzt die Hauptverbindung."
 
 #. translators: 1: name of the new main connection, 2: name of the former main connection.
-#: admin/actions.php:268
+#: admin/actions.php:306
 #, php-format
 msgid "“%1$s” is now the main connection. The former main connection stays as “%2$s”."
 msgstr "„%1$s“ ist jetzt die Hauptverbindung. Die bisherige Hauptverbindung bleibt als „%2$s“ erhalten."
 
-#: admin/actions.php:276
+#: admin/actions.php:314
 msgid "The backup connection is now off, because it became the main connection. Choose another one in the “Connections” tab (expert view) if you want one."
 msgstr "Die Ersatzverbindung ist jetzt aus, weil sie zur Hauptverbindung geworden ist. Bei Bedarf im Reiter „Verbindungen“ (Ansicht „Experte“) eine andere wählen."
 
 #. translators: 1: number of rules, 2: name of the new main connection.
-#: admin/actions.php:284
+#: admin/actions.php:322
 #, php-format
 msgid "%1$s routing rule leads to the main connection and now sends through “%2$s”. Check it in the “Connections” tab (expert view)."
 msgid_plural "%1$s routing rules lead to the main connection and now send through “%2$s”. Check them in the “Connections” tab (expert view)."
 msgstr[0] "%1$s Regel führt zur Hauptverbindung und sendet jetzt über „%2$s“. Bitte im Reiter „Verbindungen“ (Ansicht „Experte“) prüfen."
 msgstr[1] "%1$s Regeln führen zur Hauptverbindung und senden jetzt über „%2$s“. Bitte im Reiter „Verbindungen“ (Ansicht „Experte“) prüfen."
 
-#: admin/actions.php:297
+#: admin/actions.php:335
 msgid "Nothing was saved. Correct the points below and save again. Your entries are still in the form. Only new passwords and keys have to be entered again."
 msgstr "Es wurde nichts gespeichert. Die Punkte unten berichtigen und noch einmal speichern. Die Eingaben stehen noch im Formular. Nur neue Passwörter und Schlüssel müssen erneut eingegeben werden."
 
-#: admin/actions.php:344
+#: admin/actions.php:382
 msgid "This port and this encryption do not usually fit together: port 465 goes with SSL/TLS and port 587 with STARTTLS. If the test email arrives, your provider uses it this way and you can ignore this."
 msgstr "Dieser Port und diese Verschlüsselung passen meist nicht zusammen: Zu Port 465 gehört SSL/TLS, zu Port 587 STARTTLS. Kommt die Test-E-Mail an, nutzt der Anbieter es so, und der Hinweis ist ohne Bedeutung."
 
-#: admin/actions.php:352 admin/actions.php:363
+#: admin/actions.php:390 admin/actions.php:401
 msgid "Settings saved. Now send a test email to check that sending works."
 msgstr "Einstellungen gespeichert. Jetzt eine Test-E-Mail senden, um den Versand zu prüfen."
 
-#: admin/actions.php:373
+#: admin/actions.php:411
 msgid "Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use Mail by Schönfelder EDV."
 msgstr "Einstellungen gespeichert. Der Versand ist aus. WordPress sendet seine E-Mails also weiter wie ohne dieses Plugin. „Versand“ einschalten, um Mail by Schönfelder EDV zu nutzen."
 
 #. translators: %s: name of a connection.
-#: admin/actions.php:398
+#: admin/actions.php:436
 #, php-format
 msgid "Settings saved. A test email now shows whether “%s” works."
 msgstr "Einstellungen gespeichert. Eine Test-E-Mail zeigt jetzt, ob „%s“ funktioniert."
 
-#: admin/actions.php:440
+#: admin/actions.php:478
 msgid "The setup is complete. You can turn on alerts at any time in the “Alerts” tab."
 msgstr "Die Einrichtung ist fertig. Alarme lassen sich jederzeit im Reiter „Alarme“ einschalten."
 
-#: admin/actions.php:441
+#: admin/actions.php:479
 msgid "Alerts are on. The setup is complete."
 msgstr "Die Alarme sind an. Die Einrichtung ist fertig."
 
-#: admin/actions.php:442
+#: admin/actions.php:480
 msgid "Alerts are on."
 msgstr "Die Alarme sind an."
 
-#: admin/actions.php:460 includes/alerts.php:251
+#: admin/actions.php:498 includes/alerts.php:251
 msgid "Enter one valid email address."
 msgstr "Eine gültige E-Mail-Adresse eingeben."
 
 #. translators: %s: name of a hosting provider.
-#: admin/actions.php:468
+#: admin/actions.php:506
 #, php-format
 msgid "Found: %s. The server is already filled in."
 msgstr "Gefunden: %s. Der Server ist schon eingetragen."
 
-#: admin/actions.php:475
+#: admin/actions.php:513
 msgid "The provider of this address is not known here. Enter its mail server, or go back and choose the provider from the list."
 msgstr "Der Anbieter dieser Adresse ist hier nicht bekannt. Den Mailserver eingeben oder zurückgehen und den Anbieter aus der Liste wählen."
 
-#: admin/actions.php:508
+#: admin/actions.php:546
 msgid "There already is a backup connection. Change it in the “Connections” tab (expert view)."
 msgstr "Es gibt schon eine Ersatzverbindung. Sie lässt sich im Reiter „Verbindungen“ (Ansicht „Experte“) ändern."
 
-#: admin/actions.php:542
+#: admin/actions.php:580
 msgid "The backup connection was not saved. Correct the entries and enter the password or key again."
 msgstr "Die Ersatzverbindung wurde nicht gespeichert. Die Angaben korrigieren und Passwort oder Schlüssel noch einmal eingeben."
 
-#: admin/actions.php:543
+#: admin/actions.php:581
 msgid "The database could not remove the backup connection again. Delete it in the “Connections” tab (expert view)."
 msgstr "Die Datenbank konnte die Ersatzverbindung nicht wieder entfernen. Sie lässt sich im Reiter „Verbindungen“ (Ansicht „Experte“) löschen."
 
-#: admin/actions.php:595 admin/pages-log.php:831
+#: admin/actions.php:633 admin/pages-log.php:831
 msgid "no rule matched"
 msgstr "keine Regel traf zu"
 
 #. translators: 1: name of a connection, 2: the reason, for example “no rule matched”.
-#: admin/actions.php:599
+#: admin/actions.php:637
 #, php-format
 msgid "This email would go through “%1$s”: %2$s."
 msgstr "Diese E-Mail ginge über „%1$s“: %2$s."
 
-#: admin/actions.php:614
+#: admin/actions.php:652
 msgid "You are not allowed to deactivate plugins."
 msgstr "Für das Deaktivieren von Plugins fehlt die Berechtigung."
 
 #. translators: %s: names of plugins.
-#: admin/actions.php:622
+#: admin/actions.php:660
 #, php-format
 msgid "Deactivated: %s. No settings were deleted."
 msgstr "Deaktiviert: %s. Es wurden keine Einstellungen gelöscht."
 
-#: admin/actions.php:639
+#: admin/actions.php:677
 msgid "Not everything could be deleted yet. Click the button again."
 msgstr "Es konnte noch nicht alles gelöscht werden. Den Knopf noch einmal anklicken."
 
-#: admin/actions.php:640 admin/pages-guide.php:1528
+#: admin/actions.php:678 admin/pages-guide.php:1528
 msgid "The email log is empty."
 msgstr "Das E-Mail-Protokoll ist leer."
 
-#: admin/actions.php:641
+#: admin/actions.php:679
 msgid "The archived texts and attachments were deleted. The entries stay."
 msgstr "Die archivierten Texte und Anhänge wurden gelöscht. Die Einträge bleiben."
 
-#: admin/actions.php:666
+#: admin/actions.php:704
 msgid "There is no connection with this name."
 msgstr "Es gibt keine Verbindung mit diesem Namen."
 
-#: admin/actions.php:735
+#: admin/actions.php:773
 msgid "This alert channel does not exist."
 msgstr "Diesen Alarmkanal gibt es nicht."
 
-#: admin/actions.php:755
+#: admin/actions.php:793
 msgid "The account is disconnected. Sending is turned off."
 msgstr "Das Konto ist getrennt. Der Versand ist ausgeschaltet."
 
-#: admin/actions.php:778
+#: admin/actions.php:816
 msgid "Save the client ID, the client secret and the tenant first."
 msgstr "Zuerst Client-ID, Client-Secret und Mandant speichern."
 
-#: admin/actions.php:779
+#: admin/actions.php:817
 msgid "Save the client ID and the client secret first."
 msgstr "Zuerst Client-ID und Client-Secret speichern."
 
-#: admin/actions.php:926 admin/actions.php:931 admin/actions.php:1015
+#: admin/actions.php:964 admin/actions.php:969 admin/actions.php:1053
 msgid "This action is not available for the entry."
 msgstr "Diese Aktion ist für den Eintrag nicht verfügbar."
 
-#: admin/actions.php:928
+#: admin/actions.php:966
 msgid "Forwarding is turned off. Allow it in the “Options” tab under “Email log and archive”."
 msgstr "Das Weiterleiten ist ausgeschaltet. Es lässt sich im Reiter „Optionen“ unter „E-Mail-Protokoll und Archiv“ erlauben."
 
-#: admin/actions.php:929
+#: admin/actions.php:967
 msgid "Enter the email address of the new recipient."
 msgstr "Die E-Mail-Adresse des neuen Empfängers eingeben."
 
-#: admin/actions.php:930
+#: admin/actions.php:968
 msgid "Enter one valid email address as the new recipient."
 msgstr "Als neuen Empfänger eine gültige E-Mail-Adresse eingeben."
 
-#: admin/actions.php:946
+#: admin/actions.php:984
 msgid "The copy was sent and accepted. Only the inbox can tell you whether it arrived."
 msgstr "Die Kopie wurde gesendet und angenommen. Ob sie angekommen ist, zeigt nur der Posteingang."
 
-#: admin/actions.php:969 admin/pages-log.php:435
+#: admin/actions.php:1007 admin/pages-log.php:435
 msgid "The log entry has expired or does not exist."
 msgstr "Der Protokolleintrag ist abgelaufen oder existiert nicht."
 
-#: admin/actions.php:978
+#: admin/actions.php:1016
 msgid "The log entry was deleted."
 msgstr "Der Protokolleintrag wurde gelöscht."
 
-#: admin/actions.php:979
+#: admin/actions.php:1017
 msgid "The log entry could not be deleted."
 msgstr "Der Protokolleintrag konnte nicht gelöscht werden."
 
-#: admin/actions.php:988
+#: admin/actions.php:1026
 msgid "From now on the content of failed emails is kept encrypted, so they can be sent again."
 msgstr "Ab jetzt wird der Inhalt fehlgeschlagener E-Mails verschlüsselt aufbewahrt, damit sie sich erneut senden lassen."
 
-#: admin/actions.php:1030
+#: admin/actions.php:1068
 msgid "Select at least one entry in the list."
 msgstr "Mindestens einen Eintrag in der Liste auswählen."
 
-#: admin/actions.php:1031
+#: admin/actions.php:1069
 msgid "Choose an action for the selected entries."
 msgstr "Eine Aktion für die ausgewählten Einträge wählen."
 
 #. translators: %d: maximum number of emails.
-#: admin/actions.php:1035
+#: admin/actions.php:1073
 #, php-format
 msgid "You can send at most %d emails again in one step."
 msgstr "In einem Schritt lassen sich höchstens %d E-Mails erneut senden."
 
-#: admin/actions.php:1038
+#: admin/actions.php:1076
 msgid "Nothing was sent again, because sending is off."
 msgstr "Es wurde nichts erneut gesendet, weil der Versand aus ist."
 
 #. translators: 1: number of deleted entries, 2: number of skipped entries.
-#: admin/actions.php:1049
+#: admin/actions.php:1087
 #, php-format
 msgid "Deleted: %1$d. Skipped: %2$d."
 msgstr "Gelöscht: %1$d. Übersprungen: %2$d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1079
+#: admin/actions.php:1117
 #, php-format
 msgid "Accepted again: %d."
 msgstr "Erneut angenommen: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1081
+#: admin/actions.php:1119
 #, php-format
 msgid "Waiting in the queue: %d."
 msgstr "In der Warteschlange: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1083
+#: admin/actions.php:1121
 #, php-format
 msgid "Already sent again earlier, so left out: %d."
 msgstr "Schon früher erneut gesendet, daher ausgelassen: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1085
+#: admin/actions.php:1123
 #, php-format
 msgid "Another request is sending it or the database gave no answer, so left out: %d."
 msgstr "Ausgelassen, weil eine andere Anfrage sie gerade sendet oder die Datenbank nicht geantwortet hat: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1087
+#: admin/actions.php:1125
 #, php-format
 msgid "Already accepted for some of the recipients, so left out: %d."
 msgstr "Für einen Teil der Empfänger schon angenommen, daher ausgelassen: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1089
+#: admin/actions.php:1127
 #, php-format
 msgid "Not sent, because the log has no complete, readable copy of the content: %d."
 msgstr "Nicht gesendet, weil das Protokoll keine vollständige, lesbare Kopie des Inhalts hat: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1091
+#: admin/actions.php:1129
 #, php-format
 msgid "Result unclear: %d. Ask these recipients before you send once more."
 msgstr "Ergebnis unklar: %d. Vor einem weiteren Versuch bei diesen Empfängern nachfragen."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1093
+#: admin/actions.php:1131
 #, php-format
 msgid "Not accepted: %d."
 msgstr "Nicht angenommen: %d."
 
-#: admin/actions.php:1123
+#: admin/actions.php:1161
 msgid "The settings file could not be created."
 msgstr "Die Einstellungsdatei konnte nicht erstellt werden."
 
-#: admin/actions.php:1159
+#: admin/actions.php:1197
 msgid "The file is too large to be a settings file of Mail by Schönfelder EDV."
 msgstr "Die Datei ist zu groß für eine Einstellungsdatei von Mail by Schönfelder EDV."
 
-#: admin/actions.php:1160
+#: admin/actions.php:1198
 msgid "Choose the settings file first."
 msgstr "Zuerst die Einstellungsdatei auswählen."
 
-#: admin/actions.php:1161
+#: admin/actions.php:1199
 msgid "The file could not be uploaded. Try again."
 msgstr "Die Datei konnte nicht hochgeladen werden. Erneut versuchen."
 
-#: admin/actions.php:1162
+#: admin/actions.php:1200
 msgid "This file is not a settings file of Mail by Schönfelder EDV."
 msgstr "Diese Datei ist keine Einstellungsdatei von Mail by Schönfelder EDV."
 
-#: admin/actions.php:1163
+#: admin/actions.php:1201
 msgid "Enter the passphrase that was chosen for the export."
 msgstr "Die Passphrase eingeben, die beim Export gewählt wurde."
 
-#: admin/actions.php:1175
+#: admin/actions.php:1213
 msgid "The passphrase does not fit this file, or the file was changed after the export."
 msgstr "Die Passphrase passt nicht zu dieser Datei, oder die Datei wurde nach dem Export verändert."
 
-#: admin/actions.php:1177
+#: admin/actions.php:1215
 msgid "Nothing was changed."
 msgstr "Es wurde nichts geändert."
 
-#: admin/actions.php:1184
+#: admin/actions.php:1222
 msgid "The settings file was not imported. Nothing was changed. These points do not fit this website:"
 msgstr "Die Einstellungsdatei wurde nicht importiert. Es wurde nichts geändert. Diese Punkte passen nicht zu dieser Website:"
 
-#: admin/actions.php:1196
+#: admin/actions.php:1234
 msgid "Nothing was changed yet. To import the file anyway, choose it again and confirm the deletion."
 msgstr "Es wurde noch nichts geändert. Um die Datei trotzdem zu importieren, sie erneut auswählen und das Löschen bestätigen."
 
-#: admin/actions.php:1204
+#: admin/actions.php:1242
 msgid "The import was interrupted. The former settings were restored."
 msgstr "Der Import wurde unterbrochen. Die bisherigen Einstellungen wurden wiederhergestellt."
 
-#: admin/actions.php:1205
+#: admin/actions.php:1243
 msgid "The import was interrupted and the former settings could not be restored completely. Check all tabs before you turn on sending."
 msgstr "Der Import wurde unterbrochen, und die bisherigen Einstellungen konnten nicht vollständig wiederhergestellt werden. Vor dem Einschalten des Versands alle Reiter prüfen."
 
-#: admin/actions.php:1212
+#: admin/actions.php:1250
 msgid "The settings were imported. Sending through Mail by Schönfelder EDV is off. Check the connection, turn sending on and send a test email."
 msgstr "Die Einstellungen wurden importiert. Der Versand über Mail by Schönfelder EDV ist aus. Verbindung prüfen, den Versand einschalten und eine Test-E-Mail senden."
 
-#: admin/actions.php:1213
+#: admin/actions.php:1251
 msgid "The settings were imported. Sending through Mail by Schönfelder EDV is off. Until you turn it on again, WordPress sends its emails on its own, as without this plugin. Check the connection, turn sending on and send a test email."
 msgstr "Die Einstellungen wurden importiert. Der Versand über Mail by Schönfelder EDV ist aus. Bis er wieder eingeschaltet ist, sendet WordPress seine E-Mails selbst, wie ohne dieses Plugin. Verbindung prüfen, den Versand einschalten und eine Test-E-Mail senden."
 
-#: admin/actions.php:1221
+#: admin/actions.php:1259
 msgid "This website is not connected to the Google or Microsoft account yet. Connect the account below. Each connection only works for one website."
 msgstr "Diese Website ist noch nicht mit dem Google- oder Microsoft-Konto verbunden. Das Konto unten verbinden. Eine Verbindung gilt immer nur für eine Website."
 
-#: admin/actions.php:1241 admin/pages-log.php:228 includes/shop.php:125
+#: admin/actions.php:1279 admin/pages-log.php:228 includes/shop.php:125
 msgid "Time"
 msgstr "Zeit"
 
-#: admin/actions.php:1242
+#: admin/actions.php:1280
 msgid "Log number"
 msgstr "Protokollnummer"
 
-#: admin/actions.php:1243 admin/pages-log.php:231 includes/privacy.php:228
+#: admin/actions.php:1281 admin/pages-log.php:231 includes/privacy.php:228
 #: includes/privacy.php:265 includes/shop.php:128
 msgid "Status"
 msgstr "Status"
 
-#: admin/actions.php:1244 admin/pages-log.php:229 admin/pages-log.php:855
+#: admin/actions.php:1282 admin/pages-log.php:229 admin/pages-log.php:855
 #: admin/pages-log.php:1169
 msgid "Recipients"
 msgstr "Empfänger"
 
-#: admin/actions.php:1245 admin/pages-log.php:230 admin/pages-log.php:1063
+#: admin/actions.php:1283 admin/pages-log.php:230 admin/pages-log.php:1063
 #: admin/pages-log.php:1170 admin/pages-options.php:445
 #: admin/pages-setup.php:1024 includes/privacy.php:227 includes/shop.php:126
 msgid "Subject"
 msgstr "Betreff"
 
-#: admin/actions.php:1265
+#: admin/actions.php:1303
 msgid "The CSV file could not be created, because the server has no room for temporary files."
 msgstr "Die CSV-Datei konnte nicht erstellt werden, weil auf dem Server kein Platz für temporäre Dateien ist."
 
-#: admin/actions.php:1328
+#: admin/actions.php:1366
 msgid "The access token was removed. Delivery feedback is turned off."
 msgstr "Das Zugriffstoken wurde entfernt. Die Zustellrückmeldung ist ausgeschaltet."
 
-#: admin/actions.php:1342
+#: admin/actions.php:1380
 msgid "The new access token could not be stored or shown. Create another one."
 msgstr "Das neue Zugriffstoken konnte nicht gespeichert oder angezeigt werden. Bitte ein weiteres erstellen."
 
-#: admin/actions.php:1358
+#: admin/actions.php:1396
 msgid "The domain of the sender address has no public DNS records that could be checked."
 msgstr "Die Domain der Absenderadresse hat keine öffentlichen DNS-Einträge, die sich prüfen lassen."
 
 #. translators: %s: name of a mail plugin.
-#: admin/actions.php:1383
+#: admin/actions.php:1421
 #, php-format
 msgid "Server and sender were imported from %s. Its password cannot be read, so enter it below and save."
 msgstr "Server und Absender wurden aus %s übernommen. Das Passwort dort ist nicht lesbar. Bitte unten eingeben und speichern."
 
 #. translators: %s: name of a mail plugin.
-#: admin/actions.php:1398
+#: admin/actions.php:1436
 #, php-format
 msgid "The connection was imported from %s. If the other plugin is still active, deactivate it first with the button above. Its settings are kept. Then send a test email."
 msgstr "Die Verbindung aus %s wurde übernommen. Ist das andere Plugin noch aktiv, es zuerst mit dem Knopf oben deaktivieren. Seine Einstellungen bleiben gespeichert. Danach eine Test-E-Mail senden."
 
-#: admin/actions.php:1421 admin/actions.php:1436
+#: admin/actions.php:1459 admin/actions.php:1474
 msgid "The answer could not be stored completely. Please answer again."
 msgstr "Die Antwort konnte nicht vollständig gespeichert werden. Bitte noch einmal antworten."
 
 #. translators: %s: number of emails.
-#: admin/actions.php:1429
+#: admin/actions.php:1467
 #, php-format
 msgid "The number of waiting emails has changed. %s email would be deleted without being sent. Nothing was changed yet. Please confirm again."
 msgid_plural "The number of waiting emails has changed. %s emails would be deleted without being sent. Nothing was changed yet. Please confirm again."
 msgstr[0] "Die Zahl der wartenden E-Mails hat sich geändert. %s E-Mail würde ungesendet gelöscht. Es wurde noch nichts geändert. Bitte erneut bestätigen."
 msgstr[1] "Die Zahl der wartenden E-Mails hat sich geändert. %s E-Mails würden ungesendet gelöscht. Es wurde noch nichts geändert. Bitte erneut bestätigen."
 
-#: admin/actions.php:1440
+#: admin/actions.php:1478
 msgid "This website is now marked as a test copy."
 msgstr "Diese Website ist jetzt als Testkopie markiert."
 
-#: admin/actions.php:1441
+#: admin/actions.php:1479
 msgid "This website is marked as the live website. Sending is off, so waiting emails stay in the queue."
 msgstr "Diese Website ist als echte Website markiert. Der Versand ist aus. Wartende E-Mails bleiben deshalb in der Warteschlange."
 
-#: admin/actions.php:1442
+#: admin/actions.php:1480
 msgid "This website sends emails again. Waiting emails that are not too old go out with the next runs of the background task, within the send limit."
 msgstr "Diese Website sendet wieder E-Mails. Wartende E-Mails, die nicht zu alt sind, gehen mit den nächsten Läufen der Hintergrundaufgabe hinaus, im Rahmen der Sendegrenze."
 
 #. translators: %s: number of emails.
-#: admin/actions.php:1449
+#: admin/actions.php:1487
 #, php-format
 msgid "%s waiting email was deleted without being sent."
 msgid_plural "%s waiting emails were deleted without being sent."
 msgstr[0] "%s wartende E-Mail wurde ungesendet gelöscht."
 msgstr[1] "%s wartende E-Mails wurden ungesendet gelöscht."
 
-#: admin/actions.php:1467
+#: admin/actions.php:1505
 msgid "The address was released and gets emails again."
 msgstr "Die Adresse ist freigegeben und bekommt wieder E-Mails."
 
-#: admin/actions.php:1468
+#: admin/actions.php:1506
 msgid "The address could not be released."
 msgstr "Die Adresse konnte nicht freigegeben werden."
 
-#: admin/actions.php:1483 admin/pages-options.php:873
+#: admin/actions.php:1521 admin/pages-options.php:873
 msgid "You are not allowed to manage the network settings."
 msgstr "Keine Berechtigung, die Netzwerkeinstellungen zu verwalten."
 
-#: admin/actions.php:1493
+#: admin/actions.php:1531
 msgid "Network defaults saved."
 msgstr "Netzwerkvorgaben gespeichert."
 
@@ -554,7 +554,7 @@ msgstr "DNS-Einträge ansehen"
 msgid "Open the alerts"
 msgstr "Alarme öffnen"
 
-#: admin/admin.php:289 includes/remote-dashboard.php:286
+#: admin/admin.php:289 includes/remote-dashboard.php:287
 msgid "You are not allowed to manage Mail by Schönfelder EDV."
 msgstr "Keine Berechtigung, Mail by Schönfelder EDV zu verwalten."
 
@@ -576,7 +576,7 @@ msgid "Not set up yet"
 msgstr "Noch nicht eingerichtet"
 
 #: admin/admin.php:424 includes/overview.php:53
-#: includes/remote-dashboard.php:212
+#: includes/remote-dashboard.php:213
 msgid "Sending is off"
 msgstr "Versand ist aus"
 
@@ -592,7 +592,7 @@ msgstr "Versand ist gestört"
 msgid "On, not confirmed yet"
 msgstr "An, noch nicht bestätigt"
 
-#: admin/admin.php:434 includes/remote-dashboard.php:220
+#: admin/admin.php:434 includes/remote-dashboard.php:221
 msgid "Sending is on"
 msgstr "Versand ist an"
 
@@ -1173,7 +1173,7 @@ msgstr "Speichern und weiter"
 #: admin/pages-guide.php:726 admin/pages-guide.php:1075
 #: admin/pages-guide.php:1338 admin/pages-guide.php:1515 admin/pages-log.php:96
 #: admin/pages-setup.php:689 admin/pages-setup.php:1070
-#: includes/remote-dashboard.php:301
+#: includes/remote-dashboard.php:302
 msgid "Send test email"
 msgstr "Test-E-Mail senden"
 
@@ -2776,7 +2776,7 @@ msgstr "Netzwerkvorgaben speichern"
 msgid "Websites"
 msgstr "Websites"
 
-#: admin/pages-options.php:940 includes/remote-dashboard.php:321
+#: admin/pages-options.php:940 includes/remote-dashboard.php:322
 msgid "Website"
 msgstr "Website"
 
@@ -3309,7 +3309,7 @@ msgstr "Einfach"
 msgid "Expert"
 msgstr "Experte"
 
-#: includes/alerts.php:45 includes/dns-check.php:705 includes/health.php:407
+#: includes/alerts.php:45 includes/dns-check.php:706 includes/health.php:407
 #: includes/overview.php:39
 msgid "Email"
 msgstr "E-Mail"
@@ -3731,133 +3731,133 @@ msgstr "Die Zeit liegt außerhalb des erlaubten Bereichs."
 msgid "The delivery status could not be saved."
 msgstr "Der Zustellstatus konnte nicht gespeichert werden."
 
-#: includes/dns-check.php:228
+#: includes/dns-check.php:229
 msgid "The DNS lookup got no answer, so nothing can be said about this record. Try again later. If this stays the same, your hosting provider may have turned off DNS lookups."
 msgstr "Die DNS-Abfrage bekam keine Antwort. Deshalb lässt sich über diesen Eintrag nichts sagen. Bitte später noch einmal versuchen. Bleibt es dabei, hat der Hoster DNS-Abfragen vielleicht abgeschaltet."
 
-#: includes/dns-check.php:236
+#: includes/dns-check.php:237
 msgid "This domain belongs to a mail provider, which manages its DNS records itself. There is nothing for you to change here. Emails from this address should go out through that provider."
 msgstr "Diese Domain gehört einem Mailanbieter, der seine DNS-Einträge selbst verwaltet. Hier ist nichts zu ändern. E-Mails von dieser Adresse sollten über diesen Anbieter hinausgehen."
 
-#: includes/dns-check.php:250
+#: includes/dns-check.php:251
 msgid "The domain of the address that undeliverable emails return to is checked here, because receivers look there."
 msgstr "Geprüft wird hier die Domain der Adresse, an die unzustellbare E-Mails zurückkommen, denn dort sehen Empfänger nach."
 
-#: includes/dns-check.php:454
+#: includes/dns-check.php:455
 msgid "There is more than one SPF record. Receivers then cannot use any of them. Combine them into one record that covers every service that sends with your domain. Your mail provider can help."
 msgstr "Es gibt mehr als einen SPF-Eintrag. Empfänger können dann keinen davon nutzen. Die Einträge zu einem zusammenfassen, der jeden Dienst abdeckt, der mit der Domain sendet. Der Mailanbieter kann helfen."
 
-#: includes/dns-check.php:459
+#: includes/dns-check.php:460
 msgid "The SPF record allows every server in the world to send with your domain. It should end with ~all or -all."
 msgstr "Der SPF-Eintrag erlaubt jedem Server der Welt, mit dieser Domain zu senden. Er sollte mit ~all oder -all enden."
 
-#: includes/dns-check.php:464
+#: includes/dns-check.php:465
 msgid "Your domain has an SPF record. Whether it matters for your sending method cannot be seen from here, because the technical sender address can have another domain."
 msgstr "Die Domain hat einen SPF-Eintrag. Ob er für die gewählte Versandart zählt, ist von hier aus nicht zu sehen, weil die technische Absenderadresse eine andere Domain haben kann."
 
-#: includes/dns-check.php:469
+#: includes/dns-check.php:470
 msgid "The SPF record allows no server at all to send with your domain, so receivers can refuse your emails. Ask your mail provider for the right record."
 msgstr "Der SPF-Eintrag erlaubt gar keinem Server, mit dieser Domain zu senden. Empfänger können die E-Mails deshalb ablehnen. Der Mailanbieter nennt den richtigen Eintrag."
 
 #. translators: %s: name of a DNS record.
-#: includes/dns-check.php:477
+#: includes/dns-check.php:478
 #, php-format
 msgid "The SPF record covers the servers that your mail provider names for sending (%s)."
 msgstr "Der SPF-Eintrag deckt die Server ab, die der Mailanbieter für den Versand nennt (%s)."
 
 #. translators: %s: host name of the mail server.
-#: includes/dns-check.php:482
+#: includes/dns-check.php:483
 #, php-format
 msgid "The SPF record allows the addresses of your mail server %s. If your provider delivers emails through other servers, the record must cover them too."
 msgstr "Der SPF-Eintrag erlaubt die Adressen des Mailservers %s. Stellt der Anbieter E-Mails über andere Server zu, muss der Eintrag auch diese abdecken."
 
-#: includes/dns-check.php:489
+#: includes/dns-check.php:490
 msgid "Your domain has an SPF record. Whether it covers the servers that deliver your emails could not be confirmed. Compare it with the instructions of your mail provider."
 msgstr "Die Domain hat einen SPF-Eintrag. Ob er die Server abdeckt, die die E-Mails zustellen, ließ sich nicht bestätigen. Den Eintrag mit der Anleitung des Mailanbieters vergleichen."
 
 #. translators: %s: part of a DNS record.
-#: includes/dns-check.php:497
+#: includes/dns-check.php:498
 #, php-format
 msgid "There is no SPF record. Receivers cannot see which servers may send for your domain and can treat emails as spam. Your mail provider usually names %s as part of the record. Check its current instructions, and include every other service that sends with your domain."
 msgstr "Es gibt keinen SPF-Eintrag. Empfänger sehen nicht, welche Server für die Domain senden dürfen, und können E-Mails als Spam aussortieren. Der Mailanbieter nennt meist %s als Teil des Eintrags. Seine aktuelle Anleitung prüfen und jeden weiteren Dienst aufnehmen, der mit der Domain sendet."
 
-#: includes/dns-check.php:503
+#: includes/dns-check.php:504
 msgid "There is no SPF record. Receivers cannot see which servers may send for your domain and can treat emails as spam. Ask your mail provider for the right record, and include every other service that sends with your domain."
 msgstr "Es gibt keinen SPF-Eintrag. Empfänger sehen nicht, welche Server für die Domain senden dürfen, und können E-Mails als Spam aussortieren. Den richtigen Eintrag beim Mailanbieter erfragen und jeden weiteren Dienst aufnehmen, der mit der Domain sendet."
 
-#: includes/dns-check.php:561
+#: includes/dns-check.php:562
 msgid "A valid DKIM key was found under a name your mail provider uses. Whether your emails are signed with it can only be seen in an email you received."
 msgstr "Unter einem Namen, den der Mailanbieter nutzt, wurde ein gültiger DKIM-Schlüssel gefunden. Ob die E-Mails damit signiert werden, zeigt nur eine empfangene E-Mail."
 
-#: includes/dns-check.php:574
+#: includes/dns-check.php:575
 msgid "There is a DKIM record under a name your mail provider uses, but no valid key could be confirmed in it. Compare it with the record your mail provider shows you."
 msgstr "Unter einem Namen, den der Mailanbieter nutzt, gibt es einen DKIM-Eintrag, aber darin ließ sich kein gültiger Schlüssel bestätigen. Den Eintrag mit dem vergleichen, den der Mailanbieter anzeigt."
 
-#: includes/dns-check.php:606
+#: includes/dns-check.php:607
 msgid "There is more than one DMARC record. Receivers then ignore all of them. Keep only one."
 msgstr "Es gibt mehr als einen DMARC-Eintrag. Empfänger ignorieren dann alle. Nur einen behalten."
 
-#: includes/dns-check.php:623
+#: includes/dns-check.php:624
 msgid "Several domains above yours have a DMARC record. Which one receivers apply could not be determined."
 msgstr "Mehrere übergeordnete Domains haben einen DMARC-Eintrag. Welchen davon Empfänger anwenden, ließ sich nicht feststellen."
 
 #. translators: %s: name of the DNS record.
-#: includes/dns-check.php:631
+#: includes/dns-check.php:632
 #, php-format
 msgid "There is no valid DMARC record. Google and Yahoo require one from senders of many emails, and other receivers can take it into account. It is a text record (TXT) with the name %s. Many start with the rule p=none, which only observes. Your domain or mail provider can help."
 msgstr "Es gibt keinen gültigen DMARC-Eintrag. Wer viele E-Mails verschickt, braucht für Google und Yahoo einen solchen Eintrag, und auch andere Empfänger können ihn berücksichtigen. Es ist ein Texteintrag (TXT) mit dem Namen %s. Viele beginnen mit der Regel p=none, die nur beobachtet. Der Domain- oder Mailanbieter kann helfen."
 
-#: includes/dns-check.php:648
+#: includes/dns-check.php:649
 msgid "The DMARC record has no valid rule. Receivers need p=none, p=quarantine or p=reject to know what your domain asks for."
 msgstr "Der DMARC-Eintrag hat keine gültige Regel. Empfänger brauchen p=none, p=quarantine oder p=reject, um zu wissen, was die Domain verlangt."
 
-#: includes/dns-check.php:662
+#: includes/dns-check.php:663
 msgid "There is a DMARC record. Which rule receivers apply to your domain could not be determined."
 msgstr "Es gibt einen DMARC-Eintrag. Welche Regel Empfänger auf die Domain anwenden, ließ sich nicht feststellen."
 
-#: includes/dns-check.php:667
+#: includes/dns-check.php:668
 msgid "There is a DMARC record with the rule none. It only observes and does not ask receivers to treat emails that fail the check differently."
 msgstr "Es gibt einen DMARC-Eintrag mit der Regel none. Er beobachtet nur und bittet Empfänger nicht, E-Mails anders zu behandeln, die die Prüfung nicht bestehen."
 
-#: includes/dns-check.php:668
+#: includes/dns-check.php:669
 msgid "There is a DMARC record with the rule quarantine. It asks receivers to treat emails that fail the check as suspicious. Each receiver decides for itself."
 msgstr "Es gibt einen DMARC-Eintrag mit der Regel quarantine. Er bittet Empfänger, E-Mails als verdächtig zu behandeln, die die Prüfung nicht bestehen. Jeder Empfänger entscheidet selbst."
 
-#: includes/dns-check.php:669
+#: includes/dns-check.php:670
 msgid "There is a DMARC record with the rule reject. It asks receivers to refuse emails that fail the check. Each receiver decides for itself."
 msgstr "Es gibt einen DMARC-Eintrag mit der Regel reject. Er bittet Empfänger, E-Mails abzulehnen, die die Prüfung nicht bestehen. Jeder Empfänger entscheidet selbst."
 
 #. translators: %s: domain name.
-#: includes/dns-check.php:673
+#: includes/dns-check.php:674
 #, php-format
 msgid "The rule comes from the record of %s."
 msgstr "Die Regel stammt aus dem Eintrag von %s."
 
-#: includes/dns-check.php:693
+#: includes/dns-check.php:694
 msgid "This check only sees public DNS records. It cannot show whether an email is signed with DKIM or arrives in the inbox."
 msgstr "Diese Prüfung sieht nur öffentliche DNS-Einträge. Sie kann nicht zeigen, ob eine E-Mail mit DKIM signiert ist oder im Posteingang ankommt."
 
-#: includes/dns-check.php:698
+#: includes/dns-check.php:699
 msgid "The sender domain has no public DNS records to check"
 msgstr "Die Absenderdomain hat keine öffentlichen DNS-Einträge, die sich prüfen lassen"
 
-#: includes/dns-check.php:699
+#: includes/dns-check.php:700
 msgid "DNS records of the sender domain are missing or wrong"
 msgstr "DNS-Einträge der Absenderdomain fehlen oder sind falsch"
 
-#: includes/dns-check.php:700
+#: includes/dns-check.php:701
 msgid "The DNS records of the sender domain could not be checked"
 msgstr "Die DNS-Einträge der Absenderdomain konnten nicht geprüft werden"
 
-#: includes/dns-check.php:701
+#: includes/dns-check.php:702
 msgid "The DNS records of the sender domain could only be checked in part"
 msgstr "Die DNS-Einträge der Absenderdomain ließen sich nur teilweise prüfen"
 
-#: includes/dns-check.php:702
+#: includes/dns-check.php:703
 msgid "No problem was found in the DNS records of the sender domain that were checked"
 msgstr "In den geprüften DNS-Einträgen der Absenderdomain wurde kein Problem gefunden"
 
-#: includes/dns-check.php:711 includes/health.php:415
+#: includes/dns-check.php:712 includes/health.php:415
 msgid "Open Mail by Schönfelder EDV"
 msgstr "Mail by Schönfelder EDV öffnen"
 
@@ -4630,11 +4630,11 @@ msgstr "Grund anzeigen"
 msgid "Last email: %s"
 msgstr "Letzte E-Mail: %s"
 
-#: includes/health.php:198 includes/remote-dashboard.php:213
+#: includes/health.php:198 includes/remote-dashboard.php:214
 msgid "Marked as a test copy, emails are stopped"
 msgstr "Als Testkopie markiert, E-Mails werden aufgehalten"
 
-#: includes/health.php:199 includes/remote-dashboard.php:214
+#: includes/health.php:199 includes/remote-dashboard.php:215
 msgid "Emails are held back, possible test copy"
 msgstr "E-Mails werden zurückgehalten, mögliche Testkopie"
 
@@ -5190,126 +5190,126 @@ msgid "Queue: email could not be read"
 msgstr "Warteschlange: E-Mail konnte nicht gelesen werden"
 
 #. translators: 1: name of a website, 2: number of emails.
-#: includes/remote-dashboard.php:117
+#: includes/remote-dashboard.php:118
 #, php-format
 msgid "%1$s: the shorter storage time deletes %2$s waiting email without sending it. Transfer the options to this website?"
 msgid_plural "%1$s: the shorter storage time deletes %2$s waiting emails without sending them. Transfer the options to this website?"
 msgstr[0] "%1$s: Die kürzere Aufbewahrungszeit löscht %2$s wartende E-Mail ungesendet. Die Optionen auf diese Website übertragen?"
 msgstr[1] "%1$s: Die kürzere Aufbewahrungszeit löscht %2$s wartende E-Mails ungesendet. Die Optionen auf diese Website übertragen?"
 
-#: includes/remote-dashboard.php:199
+#: includes/remote-dashboard.php:200
 msgid "not checked yet"
 msgstr "noch nicht geprüft"
 
-#: includes/remote-dashboard.php:202
+#: includes/remote-dashboard.php:203
 msgid "Website not reachable"
 msgstr "Website nicht erreichbar"
 
-#: includes/remote-dashboard.php:203
+#: includes/remote-dashboard.php:204
 msgid "Mail by Schönfelder EDV is not active there"
 msgstr "Dort ist Mail by Schönfelder EDV nicht aktiv"
 
-#: includes/remote-dashboard.php:204
+#: includes/remote-dashboard.php:205
 msgid "Not allowed there. On that website, open the “Options” tab of Mail by Schönfelder EDV in expert view and turn on “Allow the connected MainWP dashboard”."
 msgstr "Dort nicht zugelassen. Auf der betroffenen Website in Mail by Schönfelder EDV den Reiter „Optionen“ in der Ansicht „Experte“ öffnen und „Das verbundene MainWP-Dashboard zulassen“ einschalten."
 
-#: includes/remote-dashboard.php:205
+#: includes/remote-dashboard.php:206
 msgid "The website refused the command"
 msgstr "Die Website hat den Befehl abgelehnt"
 
-#: includes/remote-dashboard.php:206
+#: includes/remote-dashboard.php:207
 msgid "Nothing was changed: that website cannot tell how many waiting emails would be deleted. Update Mail by Schönfelder EDV there."
 msgstr "Es wurde nichts geändert: Die betroffene Website kann nicht angeben, wie viele wartende E-Mails gelöscht würden. Mail by Schönfelder EDV dort aktualisieren."
 
 #. translators: %s: number of emails.
-#: includes/remote-dashboard.php:209
+#: includes/remote-dashboard.php:210
 #, php-format
 msgid "Nothing was changed: the number of waiting emails is now %s. Start the transfer again."
 msgstr "Es wurde nichts geändert: Die Zahl der wartenden E-Mails ist jetzt %s. Die Übertragung erneut starten."
 
 #. translators: %s: number of notices.
-#: includes/remote-dashboard.php:217
+#: includes/remote-dashboard.php:218
 #, php-format
 msgid "Sending is on, %s notice"
 msgid_plural "Sending is on, %s notices"
 msgstr[0] "Versand ist an, %s Hinweis"
 msgstr[1] "Versand ist an, %s Hinweise"
 
-#: includes/remote-dashboard.php:223
+#: includes/remote-dashboard.php:224
 msgid "Test email accepted"
 msgstr "Test-E-Mail angenommen"
 
-#: includes/remote-dashboard.php:223
+#: includes/remote-dashboard.php:224
 msgid "Test email failed"
 msgstr "Test-E-Mail fehlgeschlagen"
 
-#: includes/remote-dashboard.php:225
+#: includes/remote-dashboard.php:226
 msgid "Options transferred"
 msgstr "Optionen übertragen"
 
 #. translators: 1: number of accepted emails, 2: number of failed emails, 3: number of waiting emails.
-#: includes/remote-dashboard.php:233
+#: includes/remote-dashboard.php:234
 #, php-format
 msgid "%1$s accepted, %2$s failed, %3$s waiting"
 msgstr "%1$s angenommen, %2$s fehlgeschlagen, %3$s wartend"
 
-#: includes/remote-dashboard.php:242
+#: includes/remote-dashboard.php:243
 msgid "numbers not available"
 msgstr "Zahlen nicht verfügbar"
 
-#: includes/remote-dashboard.php:269
+#: includes/remote-dashboard.php:270
 msgid "working …"
 msgstr "läuft …"
 
-#: includes/remote-dashboard.php:270
+#: includes/remote-dashboard.php:271
 msgid "Not transferred"
 msgstr "Nicht übertragen"
 
-#: includes/remote-dashboard.php:271
+#: includes/remote-dashboard.php:272
 msgid "The request failed. Reload the page and try again."
 msgstr "Die Anfrage ist fehlgeschlagen. Die Seite neu laden und noch einmal versuchen."
 
-#: includes/remote-dashboard.php:272
+#: includes/remote-dashboard.php:273
 msgid "Select at least one website."
 msgstr "Mindestens eine Website auswählen."
 
-#: includes/remote-dashboard.php:299
+#: includes/remote-dashboard.php:300
 msgid "Check state"
 msgstr "Zustand prüfen"
 
-#: includes/remote-dashboard.php:302
+#: includes/remote-dashboard.php:303
 msgid "Send a test email to the administrator address of every selected website?"
 msgstr "Auf jeder ausgewählten Website eine Test-E-Mail an die Administrator-Adresse senden?"
 
-#: includes/remote-dashboard.php:305
+#: includes/remote-dashboard.php:306
 msgid "Transfer options"
 msgstr "Optionen übertragen"
 
-#: includes/remote-dashboard.php:306
+#: includes/remote-dashboard.php:307
 msgid "Replace the storage time and the WordPress notifications on every selected website with those of this website? With a shorter storage time, older log entries there are deleted at once. If waiting emails are affected, you are asked for each website."
 msgstr "Die Aufbewahrungszeit und die WordPress-Benachrichtigungen dieser Website auf alle ausgewählten Websites übertragen und die dortigen Einstellungen ersetzen? Bei einer kürzeren Aufbewahrungszeit werden ältere Protokolleinträge dort sofort gelöscht. Sind wartende E-Mails betroffen, folgt für jede Website eine Rückfrage."
 
-#: includes/remote-dashboard.php:311
+#: includes/remote-dashboard.php:312
 msgid "This page shows the state of the emails on your websites. Each website must allow this in its Mail by Schönfelder EDV options. “Transfer options” copies the storage time and the WordPress notifications from the Mail by Schönfelder EDV options of this website to the selected websites. Sign-in details, recipients and email content are never transferred."
 msgstr "Diese Seite zeigt den Zustand der E-Mails auf den verbundenen Websites. Jede Website muss das in ihren Optionen von Mail by Schönfelder EDV zulassen. „Optionen übertragen“ verteilt die Aufbewahrungszeit und die WordPress-Benachrichtigungen aus den Optionen von Mail by Schönfelder EDV auf dieser Website an die ausgewählten Websites. Zugangsdaten, Empfänger und Inhalte von E-Mails werden nie übertragen."
 
-#: includes/remote-dashboard.php:320
+#: includes/remote-dashboard.php:321
 msgid "Select all websites"
 msgstr "Alle Websites auswählen"
 
-#: includes/remote-dashboard.php:322
+#: includes/remote-dashboard.php:323
 msgid "State"
 msgstr "Zustand"
 
-#: includes/remote-dashboard.php:323
+#: includes/remote-dashboard.php:324
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
 
-#: includes/remote-dashboard.php:324
+#: includes/remote-dashboard.php:325
 msgid "Last accepted email"
 msgstr "Letzte angenommene E-Mail"
 
-#: includes/remote-dashboard.php:325
+#: includes/remote-dashboard.php:326
 msgid "Checked"
 msgstr "Geprüft"
 
@@ -5350,26 +5350,26 @@ msgid "The numbers are not available right now, because the database gave no ans
 msgstr "Die Zahlen sind gerade nicht verfügbar, weil die Datenbank nicht geantwortet hat. Bitte die Seite später neu laden."
 
 #. translators: date format for PHP, see https://www.php.net/manual/datetime.format.php
-#: includes/settings.php:176
+#: includes/settings.php:178
 msgid "F j, Y"
 msgstr "j. F Y"
 
 #. translators: time format for PHP, see https://www.php.net/manual/datetime.format.php
-#: includes/settings.php:186
+#: includes/settings.php:188
 msgid "g:i a"
 msgstr "H:i"
 
-#: includes/settings.php:562
+#: includes/settings.php:564
 msgid "The port must be a number between 1 and 65535."
 msgstr "Der Port muss eine Zahl zwischen 1 und 65535 sein."
 
 #. translators: %s: list of port numbers.
-#: includes/settings.php:565
+#: includes/settings.php:567
 #, php-format
 msgid "This website accepts only these ports for mail servers: %s."
 msgstr "Diese Website lässt für Mailserver nur diese Ports zu: %s."
 
-#: includes/settings.php:578
+#: includes/settings.php:580
 msgid "S_EDV_MAIL_KEY in wp-config.php is not a valid encryption key, so passwords and keys cannot be encrypted. Nothing was changed. Correct the encryption key and try again."
 msgstr "S_EDV_MAIL_KEY in der wp-config.php ist kein gültiger Verschlüsselungsschlüssel. Passwörter und Schlüssel lassen sich deshalb nicht verschlüsseln. Es wurde nichts geändert. Den Verschlüsselungsschlüssel korrigieren und es erneut versuchen."
 

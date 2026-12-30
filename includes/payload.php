@@ -119,7 +119,7 @@ final class Payload
                     'type' => '',
                 ];
                 if ($group === 'embeds') {
-                    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- filter of WordPress core.
+                    // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- filter of WordPress core.
                     $file =
                         (array) apply_filters('wp_mail_embed_args', [
                             'path' => $path,
@@ -129,6 +129,7 @@ final class Payload
                             'type' => '',
                             'disposition' => 'inline',
                         ]) + $file;
+                    // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
                 }
                 $path = (string) $file['path'];
                 // WordPress also sends an email without a file that does not exist.

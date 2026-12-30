@@ -130,7 +130,7 @@ final class Overview
      */
     public static function line(): void
     {
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- shared by the plugins by Schönfelder EDV.
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- shared by the plugins by Schönfelder EDV.
         $entries = apply_filters(self::FILTER, [self::SLUG => []]);
         $parts = [];
         foreach (is_array($entries) ? $entries : [] as $slug => $entry) {

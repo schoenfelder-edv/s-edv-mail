@@ -173,6 +173,7 @@ final class DnsCheck
     public static function records(string $name, int $type): ?array
     {
         // A failed lookup warns instead of only returning false.
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- restored right after the lookup.
         set_error_handler(static fn(): bool => true);
         try {
             // The trailing dot keeps the resolver from adding the search domain of the server.
