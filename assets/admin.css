@@ -610,8 +610,21 @@
     overflow-wrap: anywhere;
 }
 
+/* The box and its text stay together when the line breaks. */
 .s-edv-mail-inline {
+    display: inline-flex;
+    align-items: center;
+    margin: 6px 10px 0 0;
+}
+
+.s-edv-mail-badge + .s-edv-mail-inline {
     margin-left: 10px;
+}
+
+@media (max-width: 480px) {
+    .s-edv-mail-badge + .s-edv-mail-inline {
+        margin-left: 0;
+    }
 }
 
 /* A text to copy */
@@ -1190,6 +1203,39 @@
 
 .s-edv-mail-buttons .s-edv-mail-back:hover {
     color: var(--sem-ink);
+}
+
+/* The assistant for a changed encryption key */
+
+.s-edv-mail-renewed {
+    flex-direction: column;
+    margin: 0;
+    padding-bottom: 22px;
+}
+
+.s-edv-mail-renewed li {
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.s-edv-mail-renewed li[aria-current] {
+    border-color: var(--sem-navy);
+    color: var(--sem-ink);
+}
+
+.s-edv-mail-ask form + .s-edv-mail-muted {
+    margin: 24px 0 0;
+}
+
+.s-edv-mail-former {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--sem-line);
+}
+
+.s-edv-mail-former summary {
+    padding: 4px 0;
 }
 
 /* Mail providers to choose from. A letter in a tile or circle stands for a provider or a person. */

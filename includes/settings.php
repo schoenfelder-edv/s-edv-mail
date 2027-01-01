@@ -1425,6 +1425,43 @@ final class Settings
     }
 
     /**
+     * The entered passwords and keys among $names, encrypted. What was left empty is not among them.
+     */
+    public static function resealed(#[\SensitiveParameter] array $input, array $names): array
+    {
+        $sealed = [];
+        foreach ($names as $name) {
+            $secret = self::secret($input[$name] ?? '');
+            $sealed[$name] = Vault::lock($name === 'password' ? $secret : trim($secret));
+        }
+        return array_filter($sealed);
+    }
+
+    /**
+     * Stores passwords and keys of the main connection that were entered again after a change of the encryption key. Everything
+     * else stays as it is, also whether sending is on. An account has to be connected again. Returns the list of problems.
+     */
+    public static function renew(#[\SensitiveParameter] array $input): array
+    {
+        if (self::sealing_problem() !== '') {
+            return [self::sealing_problem()];
+        }
+        $names = Vault::unreadable_secrets()['main'];
+        $changes = self::resealed($input, array_diff($names, ['oauth_refresh_token']));
+        if (isset($changes['password']) && self::fixed_host() !== '') {
+            // The form names the server from wp-config.php, so the password belongs to it and not to the one saved before.
+            $changes['host'] = self::fixed_host();
+            // A local server may have been saved without encryption, which must not remain for this one.
+            $changes['encryption'] = self::get()['encryption'];
+        }
+        $before = Connections::access();
+        return $changes === [] ||
+            self::together(static fn(): bool => self::update($changes) && Connections::retry_changed($before))
+            ? []
+            : [self::not_stored()];
+    }
+
+    /**
      * Validates and stores only the address for the weekly report, empty to turn the report off. If the address was blocked
      * before, it is released. Returns the list of problems found, and with an invalid address the saved one stays.
      */

@@ -282,7 +282,7 @@ final class OptionsPage
         $saved = static fn(string $key): bool => ($stored[$key] ?? '') !== '';
         switch ($name) {
             case 'telegram':
-                Fields::secret('s_edv_mail[telegram_token]', __('Bot token', 's-edv-mail'), $saved('token'), [
+                Fields::secret('s_edv_mail[telegram_token]', __('Bot token', 's-edv-mail'), $stored['token'] ?? '', [
                     'remove' => 's_edv_mail[telegram_remove]',
                     'description' => $saved('token') ? __('“Remove” also deletes the chat ID.', 's-edv-mail') : '',
                 ]);
@@ -291,17 +291,17 @@ final class OptionsPage
                 ]);
                 break;
             case 'webhook':
-                Fields::secret('s_edv_mail[webhook_url]', __('Your own webhook address', 's-edv-mail'), $saved('url'), [
+                Fields::secret('s_edv_mail[webhook_url]', __('Your own webhook address', 's-edv-mail'), $stored['url'] ?? '', [
                     'remove' => 's_edv_mail[webhook_remove]',
                 ]);
-                Fields::secret('s_edv_mail[webhook_token]', __('Webhook bearer token', 's-edv-mail'), $saved('token'), [
+                Fields::secret('s_edv_mail[webhook_token]', __('Webhook bearer token', 's-edv-mail'), $stored['token'] ?? '', [
                     'remove' => 's_edv_mail[webhook_token_remove]',
                     'description' => __('Optional. Sent in the Authorization header to your own webhook.', 's-edv-mail'),
                 ]);
                 break;
             case 'sms':
                 Fields::text('s_edv_mail[sms_account]', __('Account SID', 's-edv-mail'), $stored['account'] ?? '');
-                Fields::secret('s_edv_mail[sms_token]', __('Auth token', 's-edv-mail'), $saved('token'), [
+                Fields::secret('s_edv_mail[sms_token]', __('Auth token', 's-edv-mail'), $stored['token'] ?? '', [
                     'remove' => 's_edv_mail[sms_remove]',
                     'description' => $saved('token')
                         ? __('“Remove” also deletes the account SID and both numbers.', 's-edv-mail')
@@ -315,7 +315,7 @@ final class OptionsPage
                     's_edv_mail[' . $name . '_url]',
                     /* translators: %s: name of the chat service. */
                     sprintf(__('%s webhook address', 's-edv-mail'), Alerts::labels()[$name]),
-                    implode('', $stored) !== '',
+                    implode('', $stored),
                     ['remove' => 's_edv_mail[' . $name . '_remove]'],
                 );
         }

@@ -65,6 +65,7 @@ final class Actions
                 'route',
                 'rivals',
                 'clear',
+                'renew',
             ] as $action
         ) {
             add_action('admin_post_s_edv_mail_' . $action, [self::class, $action]);
@@ -445,6 +446,57 @@ final class Actions
             Admin::notice('success', __('Settings saved.', 's-edv-mail'));
         }
         self::back(Admin::CONNECTIONS);
+    }
+
+    /**
+     * Stores the sign-in details of one step of the assistant for a changed encryption key and goes on: to the next place, to the
+     * sign-in of an account, and at the end to the test email. What is still missing keeps the step open.
+     */
+    public static function renew(): void
+    {
+        self::guard('s_edv_mail_renew');
+        $place = sanitize_key(self::text('place'));
+        $carried = self::text('steps');
+        $account = $place === 'main' && in_array('oauth_refresh_token', Vault::unreadable_secrets()['main'], true);
+        $problems = RenewPage::save($place, self::fields('s_edv_mail'));
+        foreach ($problems as $problem) {
+            Admin::notice('warning', $problem, [], 'test');
+        }
+        $left = Vault::unreadable_secrets()[$place] ?? [];
+        if ($account && $left === ['oauth_refresh_token'] && $problems === []) {
+            self::connect(Settings::enabled());
+        }
+        if ($left !== []) {
+            if ($problems === []) {
+                Admin::notice(
+                    'warning',
+                    __('Something is still missing here. Enter it, remove it or go on without it.', 's-edv-mail'),
+                    [],
+                    'test',
+                );
+            }
+            Flash::show_on(RenewPage::url($place, $carried));
+        }
+        // A result from before says nothing about the new sign-in details.
+        delete_transient(self::TESTED . get_current_user_id());
+        $next = RenewPage::next($place, $carried);
+        if ($next !== '') {
+            Flash::show_on(RenewPage::url($next, $carried));
+        }
+        if (Vault::unreadable() === []) {
+            Admin::notice(
+                'success',
+                Transport::active()
+                    ? __('All sign-in details can be read again. Now send a test email to check that sending works.', 's-edv-mail')
+                    : __('All sign-in details can be read again.', 's-edv-mail'),
+                [],
+                'test',
+            );
+        }
+        if (Transport::active()) {
+            self::back(Admin::OVERVIEW, ['step' => 'test'], GuidePage::NOW);
+        }
+        self::back(Admin::SETUP);
     }
 
     /**

@@ -504,11 +504,10 @@ final class GuidePage
     }
 
     /**
-     * Prints how far the setup is, as a text and as a bar below it.
+     * Prints how far the setup, or the assistant with this number of steps, is, as a text and as a bar below it.
      */
-    private static function progress(int $step): void
+    public static function progress(int $step, int $steps = 4): void
     {
-        $steps = max(self::STEPS);
         echo '<p class="s-edv-mail-count">' .
             /* translators: 1: number of the current step, 2: number of all steps. */
             esc_html(sprintf(__('Step %1$d of %2$d', 's-edv-mail'), $step, $steps)) .
@@ -523,7 +522,7 @@ final class GuidePage
     /**
      * Prints the question of the current step with its explanation and the notices that belong to it.
      */
-    private static function question(string $title, string $text, string $help = ''): void
+    public static function question(string $title, string $text, string $help = ''): void
     {
         ?>
         <div class="s-edv-mail-head">
@@ -538,7 +537,7 @@ final class GuidePage
     /**
      * Prints a quiet link to an earlier step or screen.
      */
-    private static function back(string $url, string $label): void
+    public static function back(string $url, string $label): void
     {
         echo '<a class="s-edv-mail-back" href="' . esc_url($url) . '">' . esc_html($label) . '</a>';
     }
@@ -793,7 +792,7 @@ final class GuidePage
             self::app_fields(
                 $form,
                 $auth,
-                $same && $settings['auth'] === $auth && $settings['oauth_client_secret'] !== '',
+                $same && $settings['auth'] === $auth ? $settings['oauth_client_secret'] : '',
             );
         }
         Fields::text('s_edv_mail[from]', __('Email address', 's-edv-mail'), $form['from'], [
@@ -813,7 +812,7 @@ final class GuidePage
             $host = $named ? $form['host'] : self::presets()[$provider]['host'] ?? $settings['host'];
             self::password(
                 $provider,
-                $same && $form['host'] === $settings['host'] && $settings['password'] !== '',
+                $same && $form['host'] === $settings['host'] ? $settings['password'] : '',
                 Settings::password_bound_to($host),
             );
         }
@@ -860,17 +859,17 @@ final class GuidePage
     }
 
     /**
-     * Prints the fields of the app that a Google or Microsoft account is connected with. $saved tells that its secret is
-     * stored.
+     * Prints the fields of the app that a Google or Microsoft account is connected with. $saved is its stored
+     * secret.
      */
-    private static function app_fields(array $form, string $auth, bool $saved): void
+    private static function app_fields(array $form, string $auth, string $saved): void
     {
         SetupPage::redirect_row($auth === 'microsoft');
         Fields::text('s_edv_mail[oauth_client_id]', __('Client ID', 's-edv-mail'), $form['oauth_client_id'], [
             'required' => true,
         ]);
         Fields::secret('s_edv_mail[oauth_client_secret]', __('Client secret', 's-edv-mail'), $saved, [
-            'required' => !$saved,
+            'required' => Vault::unlock($saved) === '',
         ]);
         if ($auth === 'microsoft') {
             Fields::text('s_edv_mail[oauth_tenant]', __('Tenant', 's-edv-mail'), $form['oauth_tenant'], [
@@ -905,10 +904,10 @@ final class GuidePage
     }
 
     /**
-     * Prints the password of a mailbox with a hint which one this provider means. $saved tells that one is stored for its
+     * Prints the password of a mailbox with a hint which one this provider means. $saved is the one stored for its
      * server, $fixed that wp-config.php holds it.
      */
-    private static function password(string $provider, bool $saved, bool $fixed): void
+    private static function password(string $provider, string $saved, bool $fixed): void
     {
         if ($fixed) {
             Fields::info(
@@ -919,7 +918,7 @@ final class GuidePage
             return;
         }
         Fields::secret('s_edv_mail[password]', __('Password', 's-edv-mail'), $saved, [
-            'required' => !$saved,
+            'required' => Vault::unlock($saved) === '',
             'description' => match (true) {
                 $provider === 'gmail' => __('Google needs an app password. You create it in your Google account under “Security”. Two-step verification has to be on for this.', 's-edv-mail'),
                 $provider === 'ionos', $provider === 'strato' => __('Enter the password of the mailbox, not the one for your customer account.', 's-edv-mail'),
@@ -943,8 +942,8 @@ final class GuidePage
                 'is-good',
             );
         } else {
-            Fields::secret('s_edv_mail[api_key]', __('API key', 's-edv-mail'), ($saved['api_key'] ?? '') !== '', [
-                'required' => ($saved['api_key'] ?? '') === '',
+            Fields::secret('s_edv_mail[api_key]', __('API key', 's-edv-mail'), $saved['api_key'] ?? '', [
+                'required' => Vault::unlock($saved['api_key'] ?? '') === '',
                 'description' => __('Stored encrypted in the database.', 's-edv-mail'),
             ]);
         }
@@ -952,8 +951,8 @@ final class GuidePage
             Fields::secret(
                 's_edv_mail[api_secret]',
                 __('Secret key', 's-edv-mail'),
-                ($saved['api_secret'] ?? '') !== '',
-                ['required' => ($saved['api_secret'] ?? '') === ''],
+                $saved['api_secret'] ?? '',
+                ['required' => Vault::unlock($saved['api_secret'] ?? '') === ''],
             );
         }
         if ($service['domain']) {
@@ -1295,9 +1294,9 @@ final class GuidePage
                 self::service($service, $form, [], false);
             } elseif (self::own_name($provider)) {
                 self::user_name($provider, $form);
-                self::password($provider, false, false);
+                self::password($provider, '', false);
             } else {
-                self::password($provider, false, false);
+                self::password($provider, '', false);
                 self::user_name($provider, $form);
             }
             Fields::text('to', __('Send the test email to', 's-edv-mail'), self::recipient(), [

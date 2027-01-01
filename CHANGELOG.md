@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.2
+
+### New
+
+- An assistant for a changed encryption key, for example after a backup was restored to another website. It asks for the passwords and keys that can no longer be read, one step after the other, and leads to a test email
+
+### Changed
+
+- The name at the top of the screens is now “S-EDV Mail”, as in the menu
+
+### Fixed
+
+- A saved password or key that can no longer be read is marked as such instead of “Saved encrypted”
+
 ## 1.1.1
 
 ### Changed

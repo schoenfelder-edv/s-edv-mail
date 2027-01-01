@@ -1,439 +1,451 @@
 # Mail by Schönfelder EDV. Entwicklung: Schönfelder EDV, Marcel Schönfelder, Dresden, schoenfelder-edv.de
-# Copyright (C) 2026 Schönfelder EDV
+# Copyright (C) 2027 Schönfelder EDV
 # This file is distributed under the same license as the Mail by Schönfelder EDV package.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Mail by Schönfelder EDV 1.1.1\n"
+"Project-Id-Version: Mail by Schönfelder EDV 1.1.2\n"
 "Report-Msgid-Bugs-To: https://github.com/schoenfelder-edv/s-edv-mail/issues\n"
-"POT-Creation-Date: 2026-12-30 15:27+0100\n"
+"POT-Creation-Date: 2027-01-01 08:32+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: admin/actions.php:174
+#: admin/actions.php:175
 msgid "Simple view: connections and reports are hidden, and their settings stay in effect."
 msgstr ""
 
-#: admin/actions.php:263
+#: admin/actions.php:264
 msgid "Sending is off. The settings are still saved."
 msgstr ""
 
-#: admin/actions.php:270 admin/actions.php:1454
+#: admin/actions.php:271 admin/actions.php:1506
 msgid "Unknown form."
 msgstr ""
 
-#: admin/actions.php:276 admin/actions.php:372 admin/actions.php:400
-#: admin/actions.php:410 admin/actions.php:445
+#: admin/actions.php:277 admin/actions.php:373 admin/actions.php:401
+#: admin/actions.php:411 admin/actions.php:446
 msgid "Settings saved."
 msgstr ""
 
 #. translators: %s: name of the new main connection.
-#: admin/actions.php:303
+#: admin/actions.php:304
 #, php-format
 msgid "“%s” is now the main connection."
 msgstr ""
 
 #. translators: 1: name of the new main connection, 2: name of the former main connection.
-#: admin/actions.php:306
+#: admin/actions.php:307
 #, php-format
 msgid "“%1$s” is now the main connection. The former main connection stays as “%2$s”."
 msgstr ""
 
-#: admin/actions.php:314
+#: admin/actions.php:315
 msgid "The backup connection is now off, because it became the main connection. Choose another one in the “Connections” tab (expert view) if you want one."
 msgstr ""
 
 #. translators: 1: number of rules, 2: name of the new main connection.
-#: admin/actions.php:322
+#: admin/actions.php:323
 #, php-format
 msgid "%1$s routing rule leads to the main connection and now sends through “%2$s”. Check it in the “Connections” tab (expert view)."
 msgid_plural "%1$s routing rules lead to the main connection and now send through “%2$s”. Check them in the “Connections” tab (expert view)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/actions.php:335
+#: admin/actions.php:336
 msgid "Nothing was saved. Correct the points below and save again. Your entries are still in the form. Only new passwords and keys have to be entered again."
 msgstr ""
 
-#: admin/actions.php:382
+#: admin/actions.php:383
 msgid "This port and this encryption do not usually fit together: port 465 goes with SSL/TLS and port 587 with STARTTLS. If the test email arrives, your provider uses it this way and you can ignore this."
 msgstr ""
 
-#: admin/actions.php:390 admin/actions.php:401
+#: admin/actions.php:391 admin/actions.php:402
 msgid "Settings saved. Now send a test email to check that sending works."
 msgstr ""
 
-#: admin/actions.php:411
+#: admin/actions.php:412
 msgid "Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use Mail by Schönfelder EDV."
 msgstr ""
 
 #. translators: %s: name of a connection.
-#: admin/actions.php:436
+#: admin/actions.php:437
 #, php-format
 msgid "Settings saved. A test email now shows whether “%s” works."
 msgstr ""
 
-#: admin/actions.php:478
+#: admin/actions.php:473
+msgid "Something is still missing here. Enter it, remove it or go on without it."
+msgstr ""
+
+#: admin/actions.php:490
+msgid "All sign-in details can be read again. Now send a test email to check that sending works."
+msgstr ""
+
+#: admin/actions.php:491
+msgid "All sign-in details can be read again."
+msgstr ""
+
+#: admin/actions.php:530
 msgid "The setup is complete. You can turn on alerts at any time in the “Alerts” tab."
 msgstr ""
 
-#: admin/actions.php:479
+#: admin/actions.php:531
 msgid "Alerts are on. The setup is complete."
 msgstr ""
 
-#: admin/actions.php:480
+#: admin/actions.php:532
 msgid "Alerts are on."
 msgstr ""
 
-#: admin/actions.php:498 includes/alerts.php:251
+#: admin/actions.php:550 includes/alerts.php:286
 msgid "Enter one valid email address."
 msgstr ""
 
 #. translators: %s: name of a hosting provider.
-#: admin/actions.php:506
+#: admin/actions.php:558
 #, php-format
 msgid "Found: %s. The server is already filled in."
 msgstr ""
 
-#: admin/actions.php:513
+#: admin/actions.php:565
 msgid "The provider of this address is not known here. Enter its mail server, or go back and choose the provider from the list."
 msgstr ""
 
-#: admin/actions.php:546
+#: admin/actions.php:598
 msgid "There already is a backup connection. Change it in the “Connections” tab (expert view)."
 msgstr ""
 
-#: admin/actions.php:580
+#: admin/actions.php:632
 msgid "The backup connection was not saved. Correct the entries and enter the password or key again."
 msgstr ""
 
-#: admin/actions.php:581
+#: admin/actions.php:633
 msgid "The database could not remove the backup connection again. Delete it in the “Connections” tab (expert view)."
 msgstr ""
 
-#: admin/actions.php:633 admin/pages-log.php:831
+#: admin/actions.php:685 admin/pages-log.php:831
 msgid "no rule matched"
 msgstr ""
 
 #. translators: 1: name of a connection, 2: the reason, for example “no rule matched”.
-#: admin/actions.php:637
+#: admin/actions.php:689
 #, php-format
 msgid "This email would go through “%1$s”: %2$s."
 msgstr ""
 
-#: admin/actions.php:652
+#: admin/actions.php:704
 msgid "You are not allowed to deactivate plugins."
 msgstr ""
 
 #. translators: %s: names of plugins.
-#: admin/actions.php:660
+#: admin/actions.php:712
 #, php-format
 msgid "Deactivated: %s. No settings were deleted."
 msgstr ""
 
-#: admin/actions.php:677
+#: admin/actions.php:729
 msgid "Not everything could be deleted yet. Click the button again."
 msgstr ""
 
-#: admin/actions.php:678 admin/pages-guide.php:1528
+#: admin/actions.php:730 admin/pages-guide.php:1527
 msgid "The email log is empty."
 msgstr ""
 
-#: admin/actions.php:679
+#: admin/actions.php:731
 msgid "The archived texts and attachments were deleted. The entries stay."
 msgstr ""
 
-#: admin/actions.php:704
+#: admin/actions.php:756
 msgid "There is no connection with this name."
 msgstr ""
 
-#: admin/actions.php:773
+#: admin/actions.php:825
 msgid "This alert channel does not exist."
 msgstr ""
 
-#: admin/actions.php:793
+#: admin/actions.php:845
 msgid "The account is disconnected. Sending is turned off."
 msgstr ""
 
-#: admin/actions.php:816
+#: admin/actions.php:868
 msgid "Save the client ID, the client secret and the tenant first."
 msgstr ""
 
-#: admin/actions.php:817
+#: admin/actions.php:869
 msgid "Save the client ID and the client secret first."
 msgstr ""
 
-#: admin/actions.php:964 admin/actions.php:969 admin/actions.php:1053
+#: admin/actions.php:1016 admin/actions.php:1021 admin/actions.php:1105
 msgid "This action is not available for the entry."
 msgstr ""
 
-#: admin/actions.php:966
+#: admin/actions.php:1018
 msgid "Forwarding is turned off. Allow it in the “Options” tab under “Email log and archive”."
 msgstr ""
 
-#: admin/actions.php:967
+#: admin/actions.php:1019
 msgid "Enter the email address of the new recipient."
 msgstr ""
 
-#: admin/actions.php:968
+#: admin/actions.php:1020
 msgid "Enter one valid email address as the new recipient."
 msgstr ""
 
-#: admin/actions.php:984
+#: admin/actions.php:1036
 msgid "The copy was sent and accepted. Only the inbox can tell you whether it arrived."
 msgstr ""
 
-#: admin/actions.php:1007 admin/pages-log.php:435
+#: admin/actions.php:1059 admin/pages-log.php:435
 msgid "The log entry has expired or does not exist."
 msgstr ""
 
-#: admin/actions.php:1016
+#: admin/actions.php:1068
 msgid "The log entry was deleted."
 msgstr ""
 
-#: admin/actions.php:1017
+#: admin/actions.php:1069
 msgid "The log entry could not be deleted."
 msgstr ""
 
-#: admin/actions.php:1026
+#: admin/actions.php:1078
 msgid "From now on the content of failed emails is kept encrypted, so they can be sent again."
 msgstr ""
 
-#: admin/actions.php:1068
+#: admin/actions.php:1120
 msgid "Select at least one entry in the list."
 msgstr ""
 
-#: admin/actions.php:1069
+#: admin/actions.php:1121
 msgid "Choose an action for the selected entries."
 msgstr ""
 
 #. translators: %d: maximum number of emails.
-#: admin/actions.php:1073
+#: admin/actions.php:1125
 #, php-format
 msgid "You can send at most %d emails again in one step."
 msgstr ""
 
-#: admin/actions.php:1076
+#: admin/actions.php:1128
 msgid "Nothing was sent again, because sending is off."
 msgstr ""
 
 #. translators: 1: number of deleted entries, 2: number of skipped entries.
-#: admin/actions.php:1087
+#: admin/actions.php:1139
 #, php-format
 msgid "Deleted: %1$d. Skipped: %2$d."
 msgstr ""
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1117
+#: admin/actions.php:1169
 #, php-format
 msgid "Accepted again: %d."
 msgstr ""
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1119
+#: admin/actions.php:1171
 #, php-format
 msgid "Waiting in the queue: %d."
 msgstr ""
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1121
+#: admin/actions.php:1173
 #, php-format
 msgid "Already sent again earlier, so left out: %d."
 msgstr ""
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1123
+#: admin/actions.php:1175
 #, php-format
 msgid "Another request is sending it or the database gave no answer, so left out: %d."
 msgstr ""
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1125
+#: admin/actions.php:1177
 #, php-format
 msgid "Already accepted for some of the recipients, so left out: %d."
 msgstr ""
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1127
+#: admin/actions.php:1179
 #, php-format
 msgid "Not sent, because the log has no complete, readable copy of the content: %d."
 msgstr ""
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1129
+#: admin/actions.php:1181
 #, php-format
 msgid "Result unclear: %d. Ask these recipients before you send once more."
 msgstr ""
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1131
+#: admin/actions.php:1183
 #, php-format
 msgid "Not accepted: %d."
 msgstr ""
 
-#: admin/actions.php:1161
+#: admin/actions.php:1213
 msgid "The settings file could not be created."
 msgstr ""
 
-#: admin/actions.php:1197
+#: admin/actions.php:1249
 msgid "The file is too large to be a settings file of Mail by Schönfelder EDV."
 msgstr ""
 
-#: admin/actions.php:1198
+#: admin/actions.php:1250
 msgid "Choose the settings file first."
 msgstr ""
 
-#: admin/actions.php:1199
+#: admin/actions.php:1251
 msgid "The file could not be uploaded. Try again."
 msgstr ""
 
-#: admin/actions.php:1200
+#: admin/actions.php:1252
 msgid "This file is not a settings file of Mail by Schönfelder EDV."
 msgstr ""
 
-#: admin/actions.php:1201
+#: admin/actions.php:1253
 msgid "Enter the passphrase that was chosen for the export."
 msgstr ""
 
-#: admin/actions.php:1213
+#: admin/actions.php:1265
 msgid "The passphrase does not fit this file, or the file was changed after the export."
 msgstr ""
 
-#: admin/actions.php:1215
+#: admin/actions.php:1267
 msgid "Nothing was changed."
 msgstr ""
 
-#: admin/actions.php:1222
+#: admin/actions.php:1274
 msgid "The settings file was not imported. Nothing was changed. These points do not fit this website:"
 msgstr ""
 
-#: admin/actions.php:1234
+#: admin/actions.php:1286
 msgid "Nothing was changed yet. To import the file anyway, choose it again and confirm the deletion."
 msgstr ""
 
-#: admin/actions.php:1242
+#: admin/actions.php:1294
 msgid "The import was interrupted. The former settings were restored."
 msgstr ""
 
-#: admin/actions.php:1243
+#: admin/actions.php:1295
 msgid "The import was interrupted and the former settings could not be restored completely. Check all tabs before you turn on sending."
 msgstr ""
 
-#: admin/actions.php:1250
+#: admin/actions.php:1302
 msgid "The settings were imported. Sending through Mail by Schönfelder EDV is off. Check the connection, turn sending on and send a test email."
 msgstr ""
 
-#: admin/actions.php:1251
+#: admin/actions.php:1303
 msgid "The settings were imported. Sending through Mail by Schönfelder EDV is off. Until you turn it on again, WordPress sends its emails on its own, as without this plugin. Check the connection, turn sending on and send a test email."
 msgstr ""
 
-#: admin/actions.php:1259
+#: admin/actions.php:1311
 msgid "This website is not connected to the Google or Microsoft account yet. Connect the account below. Each connection only works for one website."
 msgstr ""
 
-#: admin/actions.php:1279 admin/pages-log.php:228 includes/shop.php:125
+#: admin/actions.php:1331 admin/pages-log.php:228 includes/shop.php:125
 msgid "Time"
 msgstr ""
 
-#: admin/actions.php:1280
+#: admin/actions.php:1332
 msgid "Log number"
 msgstr ""
 
-#: admin/actions.php:1281 admin/pages-log.php:231 includes/privacy.php:228
+#: admin/actions.php:1333 admin/pages-log.php:231 includes/privacy.php:228
 #: includes/privacy.php:265 includes/shop.php:128
 msgid "Status"
 msgstr ""
 
-#: admin/actions.php:1282 admin/pages-log.php:229 admin/pages-log.php:855
+#: admin/actions.php:1334 admin/pages-log.php:229 admin/pages-log.php:855
 #: admin/pages-log.php:1169
 msgid "Recipients"
 msgstr ""
 
-#: admin/actions.php:1283 admin/pages-log.php:230 admin/pages-log.php:1063
+#: admin/actions.php:1335 admin/pages-log.php:230 admin/pages-log.php:1063
 #: admin/pages-log.php:1170 admin/pages-options.php:445
 #: admin/pages-setup.php:1024 includes/privacy.php:227 includes/shop.php:126
 msgid "Subject"
 msgstr ""
 
-#: admin/actions.php:1303
+#: admin/actions.php:1355
 msgid "The CSV file could not be created, because the server has no room for temporary files."
 msgstr ""
 
-#: admin/actions.php:1366
+#: admin/actions.php:1418
 msgid "The access token was removed. Delivery feedback is turned off."
 msgstr ""
 
-#: admin/actions.php:1380
+#: admin/actions.php:1432
 msgid "The new access token could not be stored or shown. Create another one."
 msgstr ""
 
-#: admin/actions.php:1396
+#: admin/actions.php:1448
 msgid "The domain of the sender address has no public DNS records that could be checked."
 msgstr ""
 
 #. translators: %s: name of a mail plugin.
-#: admin/actions.php:1421
+#: admin/actions.php:1473
 #, php-format
 msgid "Server and sender were imported from %s. Its password cannot be read, so enter it below and save."
 msgstr ""
 
 #. translators: %s: name of a mail plugin.
-#: admin/actions.php:1436
+#: admin/actions.php:1488
 #, php-format
 msgid "The connection was imported from %s. If the other plugin is still active, deactivate it first with the button above. Its settings are kept. Then send a test email."
 msgstr ""
 
-#: admin/actions.php:1459 admin/actions.php:1474
+#: admin/actions.php:1511 admin/actions.php:1526
 msgid "The answer could not be stored completely. Please answer again."
 msgstr ""
 
 #. translators: %s: number of emails.
-#: admin/actions.php:1467
+#: admin/actions.php:1519
 #, php-format
 msgid "The number of waiting emails has changed. %s email would be deleted without being sent. Nothing was changed yet. Please confirm again."
 msgid_plural "The number of waiting emails has changed. %s emails would be deleted without being sent. Nothing was changed yet. Please confirm again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/actions.php:1478
+#: admin/actions.php:1530
 msgid "This website is now marked as a test copy."
 msgstr ""
 
-#: admin/actions.php:1479
+#: admin/actions.php:1531
 msgid "This website is marked as the live website. Sending is off, so waiting emails stay in the queue."
 msgstr ""
 
-#: admin/actions.php:1480
+#: admin/actions.php:1532
 msgid "This website sends emails again. Waiting emails that are not too old go out with the next runs of the background task, within the send limit."
 msgstr ""
 
 #. translators: %s: number of emails.
-#: admin/actions.php:1487
+#: admin/actions.php:1539
 #, php-format
 msgid "%s waiting email was deleted without being sent."
 msgid_plural "%s waiting emails were deleted without being sent."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/actions.php:1505
+#: admin/actions.php:1557
 msgid "The address was released and gets emails again."
 msgstr ""
 
-#: admin/actions.php:1506
+#: admin/actions.php:1558
 msgid "The address could not be released."
 msgstr ""
 
-#: admin/actions.php:1521 admin/pages-options.php:873
+#: admin/actions.php:1573 admin/pages-options.php:873
 msgid "You are not allowed to manage the network settings."
 msgstr ""
 
-#: admin/actions.php:1531
+#: admin/actions.php:1583
 msgid "Network defaults saved."
 msgstr ""
 
-#: admin/admin.php:58 admin/pages-guide.php:1590
+#: admin/admin.php:58 admin/pages-guide.php:1589
 msgid "Set up"
 msgstr ""
 
@@ -453,7 +465,7 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: admin/admin.php:102 includes/health.php:334
+#: admin/admin.php:102 includes/health.php:336
 msgid "Setup"
 msgstr ""
 
@@ -461,8 +473,8 @@ msgstr ""
 msgid "Connections"
 msgstr ""
 
-#: admin/admin.php:106 admin/pages-guide.php:1566 admin/pages-setup.php:827
-#: includes/health.php:336
+#: admin/admin.php:106 admin/pages-guide.php:1565 admin/pages-renew.php:81
+#: admin/pages-setup.php:827 includes/health.php:338
 msgid "Alerts"
 msgstr ""
 
@@ -603,64 +615,72 @@ msgid "Deactivate %s now"
 msgstr ""
 
 #: admin/admin.php:550
+msgid "Solve this now"
+msgstr ""
+
+#: admin/admin.php:558
 msgid "The expert view shows more settings: additional connections, routing rules, send limit and reports."
 msgstr ""
 
 #. translators: 1: plugin version, 2: link to the developer.
-#: admin/admin.php:556
+#: admin/admin.php:564
 #, php-format
 msgid "Version %1$s · developed by %2$s"
 msgstr ""
 
-#: admin/fields.php:178
+#: admin/fields.php:183
 msgid "Saved. Leave empty to keep it."
 msgstr ""
 
-#: admin/fields.php:180
+#: admin/fields.php:185
+msgid "No longer readable, enter it again"
+msgstr ""
+
+#: admin/fields.php:187
 msgid "Saved encrypted"
 msgstr ""
 
-#: admin/fields.php:183 admin/pages-setup.php:847
+#: admin/fields.php:190 admin/pages-setup.php:847
 msgid "Remove"
 msgstr ""
 
-#: admin/fields.php:297
+#: admin/fields.php:304
 msgid "587 with STARTTLS (usual)"
 msgstr ""
 
-#: admin/fields.php:298
+#: admin/fields.php:305
 msgid "465 with SSL/TLS"
 msgstr ""
 
-#: admin/fields.php:303 includes/health.php:102
+#: admin/fields.php:310 includes/health.php:102
 msgid "Port and encryption"
 msgstr ""
 
-#: admin/fields.php:304
+#: admin/fields.php:311
 msgid "Other port"
 msgstr ""
 
-#: admin/fields.php:310
+#: admin/fields.php:317
 msgid "If your provider names no port, keep 587. With STARTTLS and SSL/TLS the server’s certificate is always checked."
 msgstr ""
 
-#: admin/fields.php:314
+#: admin/fields.php:321
 msgid "Port"
 msgstr ""
 
-#: admin/fields.php:322
+#: admin/fields.php:329
 msgid "Encryption"
 msgstr ""
 
-#: admin/fields.php:333
+#: admin/fields.php:340
 msgid "STARTTLS (usually port 587)"
 msgstr ""
 
-#: admin/fields.php:334
+#: admin/fields.php:341
 msgid "SSL/TLS (usually port 465)"
 msgstr ""
 
-#: admin/fields.php:335
+#: admin/fields.php:342
 msgid "None (local relay only)"
 msgstr ""
 
@@ -1090,13 +1110,13 @@ msgstr ""
 msgid "Web server"
 msgstr ""
 
-#: admin/pages-guide.php:456 admin/pages-guide.php:1303
+#: admin/pages-guide.php:456 admin/pages-guide.php:1302
 #: admin/pages-setup.php:1062
 msgid "Send the test email to"
 msgstr ""
 
-#: admin/pages-guide.php:494 admin/pages-guide.php:1528
-#: admin/pages-setup.php:669
+#: admin/pages-guide.php:494 admin/pages-guide.php:1527
+#: admin/pages-renew.php:301 admin/pages-setup.php:669
 msgid "Test email"
 msgstr ""
 
@@ -1105,543 +1125,546 @@ msgid "This is how recipients see the sender."
 msgstr ""
 
 #. translators: 1: number of the current step, 2: number of all steps.
-#: admin/pages-guide.php:514
+#: admin/pages-guide.php:513
 #, php-format
 msgid "Step %1$d of %2$d"
 msgstr ""
 
-#: admin/pages-guide.php:572
+#: admin/pages-guide.php:571
 msgid "All providers and mail services"
 msgstr ""
 
-#: admin/pages-guide.php:601
+#: admin/pages-guide.php:600
 msgid "Who hosts your email?"
 msgstr ""
 
-#: admin/pages-guide.php:602
+#: admin/pages-guide.php:601
 msgid "Enter the email address of the sender or choose the provider. The plugin fills in server and port."
 msgstr ""
 
-#: admin/pages-guide.php:607
+#: admin/pages-guide.php:606
 msgid "Sender email address"
 msgstr ""
 
-#: admin/pages-guide.php:611
+#: admin/pages-guide.php:610
 msgid "Find provider"
 msgstr ""
 
-#: admin/pages-guide.php:625
+#: admin/pages-guide.php:624
 msgid "Import the settings from another website"
 msgstr ""
 
-#: admin/pages-guide.php:626
+#: admin/pages-guide.php:625
 msgid "On the other website, export the settings in the “Options” tab. Choose the file here."
 msgstr ""
 
-#: admin/pages-guide.php:686
+#: admin/pages-guide.php:685
 msgid "Everything is saved, but sending is off. WordPress still sends its emails without this plugin."
 msgstr ""
 
-#: admin/pages-guide.php:689 includes/overview.php:87
+#: admin/pages-guide.php:688 includes/overview.php:87
 msgid "Turn on sending"
 msgstr ""
 
-#: admin/pages-guide.php:701
+#: admin/pages-guide.php:700
 msgid "If you change the details of your app, such as the client ID or the client secret, saving turns sending off until the account is connected again. Until then WordPress sends its emails as it does without this plugin."
 msgstr ""
 
-#: admin/pages-guide.php:702
+#: admin/pages-guide.php:701
 msgid "Saving turns the current sending off. After the sign-in at the provider it is on again. Until then WordPress sends its emails as it does without this plugin."
 msgstr ""
 
-#: admin/pages-guide.php:714
+#: admin/pages-guide.php:713 admin/pages-renew.php:126
 msgid "Save and connect account"
 msgstr ""
 
-#: admin/pages-guide.php:715
+#: admin/pages-guide.php:714
 msgid "Save"
 msgstr ""
 
-#: admin/pages-guide.php:716
+#: admin/pages-guide.php:715 admin/pages-renew.php:127
 msgid "Save and continue"
 msgstr ""
 
-#: admin/pages-guide.php:726 admin/pages-guide.php:1075
-#: admin/pages-guide.php:1338 admin/pages-guide.php:1515 admin/pages-log.php:96
+#: admin/pages-guide.php:725 admin/pages-guide.php:1074
+#: admin/pages-guide.php:1337 admin/pages-guide.php:1514 admin/pages-log.php:96
 #: admin/pages-setup.php:689 admin/pages-setup.php:1070
 #: includes/remote-dashboard.php:302
 msgid "Send test email"
 msgstr ""
 
-#: admin/pages-guide.php:732 admin/pages-guide.php:1079
-#: admin/pages-guide.php:1194 admin/pages-guide.php:1245
-#: admin/pages-guide.php:1313
+#: admin/pages-guide.php:731 admin/pages-guide.php:1078
+#: admin/pages-guide.php:1193 admin/pages-guide.php:1244
+#: admin/pages-guide.php:1312
 msgid "Back"
 msgstr ""
 
-#: admin/pages-guide.php:732
+#: admin/pages-guide.php:731
 msgid "Change provider"
 msgstr ""
 
-#: admin/pages-guide.php:752
+#: admin/pages-guide.php:751
 msgid "Who is the sender?"
 msgstr ""
 
-#: admin/pages-guide.php:753
+#: admin/pages-guide.php:752
 msgid "Mail service and sender"
 msgstr ""
 
-#: admin/pages-guide.php:754
+#: admin/pages-guide.php:753
 msgid "Mailbox and sender"
 msgstr ""
 
-#: admin/pages-guide.php:755
+#: admin/pages-guide.php:754
 msgid "Connect your mail server"
 msgstr ""
 
 #. translators: %s: name of a mail provider or mail service.
-#: admin/pages-guide.php:757
+#: admin/pages-guide.php:756
 #, php-format
 msgid "Connect %s"
 msgstr ""
 
 #. translators: %s: name of a mail provider, mail service or mail server.
-#: admin/pages-guide.php:762
+#: admin/pages-guide.php:761
 #, php-format
 msgid "Your emails go out through %s. Changes take effect when you save."
 msgstr ""
 
-#: admin/pages-guide.php:765
+#: admin/pages-guide.php:764
 msgid "The provider asks for an app of your own. The help next to the title shows every step."
 msgstr ""
 
-#: admin/pages-guide.php:767
+#: admin/pages-guide.php:766
 msgid "The emails of your website show this address as the sender."
 msgstr ""
 
-#: admin/pages-guide.php:799 admin/pages-guide.php:1290
+#: admin/pages-guide.php:798 admin/pages-guide.php:1289
 #: includes/privacy.php:225 includes/privacy.php:263
 msgid "Email address"
 msgstr ""
 
-#: admin/pages-guide.php:823 admin/pages-setup.php:401
+#: admin/pages-guide.php:822 admin/pages-setup.php:401
 msgid "Sender name"
 msgstr ""
 
-#: admin/pages-guide.php:828 admin/pages-guide.php:893
+#: admin/pages-guide.php:827 admin/pages-guide.php:892
 msgid "User name (optional)"
 msgstr ""
 
-#: admin/pages-guide.php:854 admin/pages-options.php:895
+#: admin/pages-guide.php:853 admin/pages-options.php:895
 #: admin/pages-setup.php:244 admin/pages-setup.php:251
 #: admin/pages-setup.php:451 admin/pages-setup.php:881
 msgid "SMTP server"
 msgstr ""
 
-#: admin/pages-guide.php:857 admin/pages-setup.php:247
+#: admin/pages-guide.php:856 admin/pages-setup.php:247
 msgid "Many providers call it outgoing mail server."
 msgstr ""
 
-#: admin/pages-guide.php:869 admin/pages-setup.php:320
+#: admin/pages-guide.php:868 admin/pages-setup.php:320
 msgid "Client ID"
 msgstr ""
 
-#: admin/pages-guide.php:872 admin/pages-setup.php:325
+#: admin/pages-guide.php:871 admin/pages-renew.php:258
+#: admin/pages-setup.php:325
 msgid "Client secret"
 msgstr ""
 
-#: admin/pages-guide.php:876 admin/pages-setup.php:329
+#: admin/pages-guide.php:875 admin/pages-setup.php:329
 msgid "Tenant"
 msgstr ""
 
-#: admin/pages-guide.php:878 admin/pages-setup.php:332
+#: admin/pages-guide.php:877 admin/pages-setup.php:332
 msgid "Directory (tenant) ID of the Microsoft Entra app, or common, organizations, consumers."
 msgstr ""
 
-#: admin/pages-guide.php:893 admin/pages-options.php:897
+#: admin/pages-guide.php:892 admin/pages-options.php:897
 #: admin/pages-setup.php:295 admin/pages-setup.php:302
 #: admin/pages-setup.php:896
 msgid "User name"
 msgstr ""
 
-#: admin/pages-guide.php:899
+#: admin/pages-guide.php:898
 msgid "Only needed if your address is not an alias of the mailbox. Then enter the number of the mailbox, for example p100001p1."
 msgstr ""
 
-#: admin/pages-guide.php:900
+#: admin/pages-guide.php:899
 msgid "If the address belongs to your own domain, enter the main address of your account here."
 msgstr ""
 
-#: admin/pages-guide.php:901
+#: admin/pages-guide.php:900
 msgid "Only needed if it is not the email address."
 msgstr ""
 
-#: admin/pages-guide.php:915 admin/pages-guide.php:921
-#: admin/pages-setup.php:309 admin/pages-setup.php:315
-#: admin/pages-setup.php:460 admin/pages-setup.php:899
+#: admin/pages-guide.php:914 admin/pages-guide.php:920
+#: admin/pages-renew.php:255 admin/pages-setup.php:309
+#: admin/pages-setup.php:315 admin/pages-setup.php:460
+#: admin/pages-setup.php:899
 msgid "Password"
 msgstr ""
 
-#: admin/pages-guide.php:916 admin/pages-setup.php:310
+#: admin/pages-guide.php:915 admin/pages-setup.php:310
 msgid "Set in wp-config.php (S_EDV_MAIL_PASSWORD)"
 msgstr ""
 
-#: admin/pages-guide.php:924
+#: admin/pages-guide.php:923
 msgid "Google needs an app password. You create it in your Google account under “Security”. Two-step verification has to be on for this."
 msgstr ""
 
-#: admin/pages-guide.php:925
+#: admin/pages-guide.php:924
 msgid "Enter the password of the mailbox, not the one for your customer account."
 msgstr ""
 
-#: admin/pages-guide.php:926
+#: admin/pages-guide.php:925
 msgid "Posteo needs an app password, which you create in the settings of your account."
 msgstr ""
 
-#: admin/pages-guide.php:927
+#: admin/pages-guide.php:926
 msgid "The user name and password are the “SMTP credentials” from the Amazon SES console."
 msgstr ""
 
-#: admin/pages-guide.php:928 admin/pages-setup.php:282
+#: admin/pages-guide.php:927 admin/pages-setup.php:282
 #: admin/pages-setup.php:623 includes/settings.php:1334
 msgid "Signing in with a Google or Microsoft account needs WordPress 6.9 or newer."
 msgstr ""
 
-#: admin/pages-guide.php:929
+#: admin/pages-guide.php:928
 msgid "Stored encrypted in the database. Many providers need an app password here, which you create in your account there."
 msgstr ""
 
-#: admin/pages-guide.php:941 admin/pages-guide.php:946 admin/pages-setup.php:64
-#: admin/pages-setup.php:72 includes/guidance.php:914
+#: admin/pages-guide.php:940 admin/pages-guide.php:945
+#: admin/pages-renew.php:256 admin/pages-setup.php:64 admin/pages-setup.php:72
+#: includes/guidance.php:914
 msgid "API key"
 msgstr ""
 
-#: admin/pages-guide.php:942 admin/pages-setup.php:65
+#: admin/pages-guide.php:941 admin/pages-setup.php:65
 msgid "Set in wp-config.php (S_EDV_MAIL_API_KEY)"
 msgstr ""
 
-#: admin/pages-guide.php:948 admin/pages-setup.php:77
+#: admin/pages-guide.php:947 admin/pages-setup.php:77
 msgid "Stored encrypted in the database."
 msgstr ""
 
-#: admin/pages-guide.php:954 admin/pages-setup.php:83
+#: admin/pages-guide.php:953 admin/pages-renew.php:257 admin/pages-setup.php:83
 msgid "Secret key"
 msgstr ""
 
-#: admin/pages-guide.php:960 admin/pages-setup.php:89
+#: admin/pages-guide.php:959 admin/pages-setup.php:89
 msgid "Sending domain"
 msgstr ""
 
-#: admin/pages-guide.php:963 admin/pages-setup.php:92
+#: admin/pages-guide.php:962 admin/pages-setup.php:92
 msgid "The domain you added and confirmed in your account at the mail service."
 msgstr ""
 
-#: admin/pages-guide.php:969 admin/pages-setup.php:96
+#: admin/pages-guide.php:968 admin/pages-setup.php:96
 msgid "Region"
 msgstr ""
 
-#: admin/pages-guide.php:971 admin/pages-setup.php:98
+#: admin/pages-guide.php:970 admin/pages-setup.php:98
 msgid "Standard"
 msgstr ""
 
-#: admin/pages-guide.php:972 admin/pages-setup.php:99
+#: admin/pages-guide.php:971 admin/pages-setup.php:99
 msgid "European Union"
 msgstr ""
 
-#: admin/pages-guide.php:976 admin/pages-setup.php:104
+#: admin/pages-guide.php:975 admin/pages-setup.php:104
 msgid "Choose the European Union only if your account or sending domain at the mail service was set up for it."
 msgstr ""
 
-#: admin/pages-guide.php:989
+#: admin/pages-guide.php:988
 msgid "Use an app password instead"
 msgstr ""
 
-#: admin/pages-guide.php:990
+#: admin/pages-guide.php:989
 msgid "Sign in with user name and password"
 msgstr ""
 
-#: admin/pages-guide.php:993
+#: admin/pages-guide.php:992
 msgid "Connect a Google account instead (needs an app of your own)"
 msgstr ""
 
-#: admin/pages-guide.php:995
+#: admin/pages-guide.php:994
 msgid "Connect an account instead"
 msgstr ""
 
-#: admin/pages-guide.php:1015
+#: admin/pages-guide.php:1014
 msgid "If the provider refuses the sign-in, connect the account again."
 msgstr ""
 
-#: admin/pages-guide.php:1017
+#: admin/pages-guide.php:1016
 msgid "Connect account again"
 msgstr ""
 
-#: admin/pages-guide.php:1026
+#: admin/pages-guide.php:1025
 msgid "Sending can be turned off at any time. The settings stay saved, and WordPress then sends its emails without this plugin."
 msgstr ""
 
-#: admin/pages-guide.php:1029
+#: admin/pages-guide.php:1028
 msgid "Turn off sending? WordPress then sends its emails without this plugin, and they no longer appear in the email log."
 msgstr ""
 
-#: admin/pages-guide.php:1032
+#: admin/pages-guide.php:1031
 msgid "Turn off sending"
 msgstr ""
 
-#: admin/pages-guide.php:1053
+#: admin/pages-guide.php:1052
 msgid "Where should the test email go?"
 msgstr ""
 
-#: admin/pages-guide.php:1054 admin/pages-guide.php:1508
+#: admin/pages-guide.php:1053 admin/pages-guide.php:1507
 msgid "A test email shows whether emails really arrive."
 msgstr ""
 
-#: admin/pages-guide.php:1061
+#: admin/pages-guide.php:1060
 msgid "Change the sign-in details"
 msgstr ""
 
-#: admin/pages-guide.php:1073 admin/pages-guide.php:1145
+#: admin/pages-guide.php:1072 admin/pages-guide.php:1144
 msgid "Send another test"
 msgstr ""
 
-#: admin/pages-guide.php:1102
+#: admin/pages-guide.php:1101
 msgid "Did it arrive?"
 msgstr ""
 
-#: admin/pages-guide.php:1103
+#: admin/pages-guide.php:1102
 msgid "Check the inbox and the spam folder. It can take a few minutes."
 msgstr ""
 
-#: admin/pages-guide.php:1108 admin/pages-guide.php:1146
+#: admin/pages-guide.php:1107 admin/pages-guide.php:1145
 msgid "Yes, it arrived"
 msgstr ""
 
-#: admin/pages-guide.php:1109
+#: admin/pages-guide.php:1108
 msgid "No, what now?"
 msgstr ""
 
-#: admin/pages-guide.php:1122
+#: admin/pages-guide.php:1121
 msgid "The email is missing"
 msgstr ""
 
-#: admin/pages-guide.php:1123
+#: admin/pages-guide.php:1122
 msgid "The mail server or mail service accepted it. It can still be on its way, or it was filtered out afterwards."
 msgstr ""
 
-#: admin/pages-guide.php:1128
+#: admin/pages-guide.php:1127
 msgid "Check your spam folder and wait ten minutes."
 msgstr ""
 
 #. translators: %s: email address.
-#: admin/pages-guide.php:1129
+#: admin/pages-guide.php:1128
 #, php-format
 msgid "Check the address for typos: %s"
 msgstr ""
 
-#: admin/pages-guide.php:1134
+#: admin/pages-guide.php:1133
 msgid "The DNS records of the sender domain have a problem. Receiving servers may filter your emails out because of it."
 msgstr ""
 
-#: admin/pages-guide.php:1135
+#: admin/pages-guide.php:1134
 msgid "Check the DNS records of the sender domain. If an entry can be improved, receiving servers may filter your emails out."
 msgstr ""
 
-#: admin/pages-guide.php:1136
+#: admin/pages-guide.php:1135
 msgid "The check found no problem in the DNS records, so they are probably not the reason."
 msgstr ""
 
-#: admin/pages-guide.php:1142
+#: admin/pages-guide.php:1141
 msgid "Send the test to an address at another provider. If it arrives there, the provider of the first address probably filters your emails out."
 msgstr ""
 
-#: admin/pages-guide.php:1149
+#: admin/pages-guide.php:1148
 msgid "Continue without confirmation"
 msgstr ""
 
-#: admin/pages-guide.php:1170
+#: admin/pages-guide.php:1169
 msgid "Who should know when an email fails?"
 msgstr ""
 
-#: admin/pages-guide.php:1171
+#: admin/pages-guide.php:1170
 msgid "Nobody notices a missing email on their own. This address gets a message with the reason."
 msgstr ""
 
-#: admin/pages-guide.php:1180 admin/pages-options.php:155
+#: admin/pages-guide.php:1179 admin/pages-options.php:155
 msgid "Send alerts to"
 msgstr ""
 
-#: admin/pages-guide.php:1183 admin/pages-options.php:170
+#: admin/pages-guide.php:1182 admin/pages-options.php:170
 msgid "If the mail server itself has a problem, this message does not arrive either. WordPress then shows the problem in the dashboard after you sign in."
 msgstr ""
 
-#: admin/pages-guide.php:1185
+#: admin/pages-guide.php:1184
 msgid "Keep the content of failed emails encrypted, so they can be sent again"
 msgstr ""
 
-#: admin/pages-guide.php:1188
+#: admin/pages-guide.php:1187
 msgid "Turn on alerts"
 msgstr ""
 
-#: admin/pages-guide.php:1190
+#: admin/pages-guide.php:1189
 msgid "Finish without alerts"
 msgstr ""
 
-#: admin/pages-guide.php:1236
+#: admin/pages-guide.php:1235
 msgid "How should emails go out if the main connection fails?"
 msgstr ""
 
-#: admin/pages-guide.php:1237
+#: admin/pages-guide.php:1236
 msgid "Choose another provider if you can. Then an outage does not stop both."
 msgstr ""
 
-#: admin/pages-guide.php:1275
+#: admin/pages-guide.php:1274
 msgid "Connect the second mail server"
 msgstr ""
 
 #. translators: %s: name of a mail provider or mail service.
-#: admin/pages-guide.php:1277
+#: admin/pages-guide.php:1276
 #, php-format
 msgid "Connect %s as backup"
 msgstr ""
 
-#: admin/pages-guide.php:1279
+#: admin/pages-guide.php:1278
 msgid "Emails that go out this way carry the address of this mailbox as sender."
 msgstr ""
 
-#: admin/pages-guide.php:1290 admin/pages-options.php:898
+#: admin/pages-guide.php:1289 admin/pages-options.php:898
 #: admin/pages-setup.php:385 admin/pages-setup.php:455
 #: admin/pages-setup.php:902 admin/pages-setup.php:1025
 #: includes/guidance.php:907 includes/guidance.php:915
 msgid "Sender address"
 msgstr ""
 
-#: admin/pages-guide.php:1312
+#: admin/pages-guide.php:1311
 msgid "Save and test"
 msgstr ""
 
-#: admin/pages-guide.php:1327
+#: admin/pages-guide.php:1326
 msgid "Your backup connection"
 msgstr ""
 
 #. translators: %s: name of a connection.
-#: admin/pages-guide.php:1330
+#: admin/pages-guide.php:1329
 #, php-format
 msgid "“%s” takes over if the main connection fails. The test email only uses this connection."
 msgstr ""
 
-#: admin/pages-guide.php:1340
+#: admin/pages-guide.php:1339
 msgid "To the overview"
 msgstr ""
 
-#: admin/pages-guide.php:1407
+#: admin/pages-guide.php:1406
 msgid "Not chosen yet"
 msgstr ""
 
 #. translators: %s: name of a mail provider or mail service.
-#: admin/pages-guide.php:1409
+#: admin/pages-guide.php:1408
 #, php-format
 msgid "goes via %s"
 msgstr ""
 
-#: admin/pages-guide.php:1413 admin/pages-log.php:802
+#: admin/pages-guide.php:1412 admin/pages-log.php:802
 msgid "Preview of the email"
 msgstr ""
 
-#: admin/pages-guide.php:1418
+#: admin/pages-guide.php:1417
 msgid "No sender yet"
 msgstr ""
 
-#: admin/pages-guide.php:1422
+#: admin/pages-guide.php:1421
 msgid "No recipient yet"
 msgstr ""
 
-#: admin/pages-guide.php:1422
+#: admin/pages-guide.php:1421
 msgid "To"
 msgstr ""
 
-#: admin/pages-guide.php:1429
+#: admin/pages-guide.php:1428
 msgid "Sending …"
 msgstr ""
 
-#: admin/pages-guide.php:1517 admin/pages-setup.php:774 includes/health.php:165
+#: admin/pages-guide.php:1516 admin/pages-setup.php:774 includes/health.php:165
 msgid "Change the setup"
 msgstr ""
 
-#: admin/pages-guide.php:1548
+#: admin/pages-guide.php:1547
 msgid "accepted in the last 7 days"
 msgstr ""
 
-#: admin/pages-guide.php:1549
+#: admin/pages-guide.php:1548
 msgid "not sent in the last 7 days"
 msgstr ""
 
-#: admin/pages-guide.php:1550
+#: admin/pages-guide.php:1549
 msgid "DNS records"
 msgstr ""
 
-#: admin/pages-guide.php:1561
+#: admin/pages-guide.php:1560
 msgid "Sends through"
 msgstr ""
 
-#: admin/pages-guide.php:1567 admin/pages-log.php:342 admin/pages-setup.php:789
+#: admin/pages-guide.php:1566 admin/pages-log.php:342 admin/pages-setup.php:789
 #: admin/pages-setup.php:824 admin/pages-setup.php:914
 #: admin/pages-setup.php:920
 msgid "Backup connection"
 msgstr ""
 
-#: admin/pages-guide.php:1568 admin/pages-setup.php:937
+#: admin/pages-guide.php:1567 admin/pages-setup.php:937
 msgid "Routing rules"
 msgstr ""
 
-#: admin/pages-guide.php:1569 admin/pages-options.php:598
+#: admin/pages-guide.php:1568 admin/pages-options.php:598
 msgid "Send limit"
 msgstr ""
 
 #. translators: 1: number of emails, 2: period, for example “hour”.
-#: admin/pages-guide.php:1574 admin/pages-options.php:563
+#: admin/pages-guide.php:1573 admin/pages-options.php:563
 #, php-format
 msgid "%1$s per %2$s"
 msgstr ""
 
-#: admin/pages-guide.php:1583
+#: admin/pages-guide.php:1582
 msgid "At a glance"
 msgstr ""
 
-#: admin/pages-guide.php:1590
+#: admin/pages-guide.php:1589
 msgid "Change"
 msgstr ""
 
-#: admin/pages-guide.php:1606
+#: admin/pages-guide.php:1605
 msgid "Nobody is told when an email fails."
 msgstr ""
 
 #. translators: %s: name of a connection.
-#: admin/pages-guide.php:1626
+#: admin/pages-guide.php:1625
 #, php-format
 msgid "“%s” takes over if the main connection fails."
 msgstr ""
 
-#: admin/pages-guide.php:1638
+#: admin/pages-guide.php:1637
 msgid "None. If your mail provider has an outage, emails wait for another attempt."
 msgstr ""
 
-#: admin/pages-guide.php:1639
+#: admin/pages-guide.php:1638
 msgid "None. If your mail provider has an outage, emails are not sent."
 msgstr ""
 
-#: admin/pages-guide.php:1641
+#: admin/pages-guide.php:1640
 msgid "An alert by email does not arrive then either."
 msgstr ""
 
 #. translators: %s: number of rules.
-#: admin/pages-guide.php:1657
+#: admin/pages-guide.php:1656
 #, php-format
 msgid "%s rule sends certain emails another way. The test email does not use it."
 msgid_plural "%s rules send certain emails another way. The test email does not use them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages-guide.php:1672
+#: admin/pages-guide.php:1671
 msgid "Recent emails"
 msgstr ""
 
@@ -1649,7 +1672,7 @@ msgstr ""
 msgid "No emails yet. As soon as WordPress sends one, it appears here."
 msgstr ""
 
-#: admin/pages-log.php:94 includes/health.php:427
+#: admin/pages-log.php:94 includes/health.php:435
 msgid "This plugin does not send or log any emails at the moment. Set up a sending method and turn on sending."
 msgstr ""
 
@@ -1783,7 +1806,7 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: admin/pages-log.php:280 includes/alerts.php:887 includes/shop.php:188
+#: admin/pages-log.php:280 includes/alerts.php:929 includes/shop.php:188
 msgid "(no subject)"
 msgstr ""
 
@@ -1896,7 +1919,7 @@ msgstr ""
 msgid "To %1$s · %2$s"
 msgstr ""
 
-#: admin/pages-log.php:506 includes/connections.php:638
+#: admin/pages-log.php:506 includes/connections.php:680
 msgid "Order"
 msgstr ""
 
@@ -2122,7 +2145,7 @@ msgstr ""
 msgid "Delivery confirmed"
 msgstr ""
 
-#: admin/pages-log.php:1039 includes/alerts.php:915
+#: admin/pages-log.php:1039 includes/alerts.php:957
 #: includes/report-mail.php:161
 msgid "Undeliverable"
 msgstr ""
@@ -2316,11 +2339,11 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#: admin/pages-options.php:285
+#: admin/pages-options.php:285 admin/pages-renew.php:233
 msgid "Bot token"
 msgstr ""
 
-#: admin/pages-options.php:287
+#: admin/pages-options.php:287 admin/pages-renew.php:241
 msgid "“Remove” also deletes the chat ID."
 msgstr ""
 
@@ -2336,7 +2359,7 @@ msgstr ""
 msgid "Your own webhook address"
 msgstr ""
 
-#: admin/pages-options.php:297
+#: admin/pages-options.php:297 admin/pages-renew.php:235
 msgid "Webhook bearer token"
 msgstr ""
 
@@ -2348,11 +2371,11 @@ msgstr ""
 msgid "Account SID"
 msgstr ""
 
-#: admin/pages-options.php:304
+#: admin/pages-options.php:304 admin/pages-renew.php:234
 msgid "Auth token"
 msgstr ""
 
-#: admin/pages-options.php:307
+#: admin/pages-options.php:307 admin/pages-renew.php:242
 msgid "“Remove” also deletes the account SID and both numbers."
 msgstr ""
 
@@ -2790,6 +2813,106 @@ msgstr ""
 
 #: admin/pages-options.php:980
 msgid "On, incomplete"
+msgstr ""
+
+#: admin/pages-renew.php:79 includes/connections.php:106
+msgid "Main connection"
+msgstr ""
+
+#: admin/pages-renew.php:80 includes/health.php:105
+msgid "Additional connections"
+msgstr ""
+
+#: admin/pages-renew.php:120
+msgid "After that you sign in at the provider once more, so the account is connected again."
+msgstr ""
+
+#: admin/pages-renew.php:134
+msgid "Later"
+msgstr ""
+
+#: admin/pages-renew.php:134
+msgid "Skip"
+msgstr ""
+
+#: admin/pages-renew.php:139
+msgid "Content archived before the change stays encrypted and cannot be read. The entries of the email log are still there."
+msgstr ""
+
+#: admin/pages-renew.php:153
+msgid "Enter the sign-in details for sending again"
+msgstr ""
+
+#: admin/pages-renew.php:154
+msgid "Enter the sign-in details of the additional connections again"
+msgstr ""
+
+#: admin/pages-renew.php:155
+msgid "Enter the sign-in details for alerts again"
+msgstr ""
+
+#: admin/pages-renew.php:165
+msgid "Everything else is still saved. What you no longer need can be removed here."
+msgstr ""
+
+#. translators: %s: name of a mail service.
+#: admin/pages-renew.php:171
+#, php-format
+msgid "This is about %s."
+msgstr ""
+
+#. translators: 1: name of the mail server, 2: user name of the mailbox.
+#: admin/pages-renew.php:173
+#, php-format
+msgid "This is about the mailbox %2$s at %1$s."
+msgstr ""
+
+#: admin/pages-renew.php:175
+msgid "Server, sender and all other settings are still saved."
+msgstr ""
+
+#: admin/pages-renew.php:206
+msgid "“Remove” deletes this connection."
+msgstr ""
+
+#: admin/pages-renew.php:236
+msgid "Webhook address"
+msgstr ""
+
+#: admin/pages-renew.php:269
+msgid "Do you still have the former wp-config.php?"
+msgstr ""
+
+#: admin/pages-renew.php:270
+msgid "Then you do not have to enter anything, and archived emails can be read again as well:"
+msgstr ""
+
+#: admin/pages-renew.php:272
+msgid "Make a copy of the current wp-config.php."
+msgstr ""
+
+#: admin/pages-renew.php:273
+msgid "Copy the lines with AUTH_KEY, SECURE_AUTH_KEY, AUTH_SALT and SECURE_AUTH_SALT from the former file into the current one, and S_EDV_MAIL_KEY if it is there."
+msgstr ""
+
+#: admin/pages-renew.php:274
+msgid "Sign in again. All users are signed out by this."
+msgstr ""
+
+#: admin/pages-renew.php:276
+msgid "Passwords you enter here before that, and what other plugins have encrypted since the change, cannot be read afterwards."
+msgstr ""
+
+#: admin/pages-renew.php:292
+msgid "New encryption key"
+msgstr ""
+
+#: admin/pages-renew.php:297
+msgid "done"
+msgstr ""
+
+#: admin/pages-renew.php:297
+msgid "open"
 msgstr ""
 
 #: admin/pages-setup.php:31
@@ -3305,7 +3428,7 @@ msgstr ""
 msgid "Expert"
 msgstr ""
 
-#: includes/alerts.php:45 includes/dns-check.php:706 includes/health.php:407
+#: includes/alerts.php:45 includes/dns-check.php:706 includes/health.php:415
 #: includes/overview.php:39
 msgid "Email"
 msgstr ""
@@ -3318,188 +3441,184 @@ msgstr ""
 msgid "SMS (Twilio)"
 msgstr ""
 
-#: includes/alerts.php:179
+#: includes/alerts.php:214
 msgid "The connection chosen for alert emails is missing or cannot be used. No alert emails are sent until you choose another one in the “Alerts” tab."
 msgstr ""
 
-#: includes/alerts.php:239
+#: includes/alerts.php:274
 msgid "SMS: account SID, auth token and both phone numbers in the format +491234567 are required."
 msgstr ""
 
-#: includes/alerts.php:316
+#: includes/alerts.php:351
 msgid "Enter only one alert address. For several people, use the address of a group or a distribution list."
 msgstr ""
 
-#: includes/alerts.php:317
+#: includes/alerts.php:352
 msgid "The alert address is not a valid email address."
 msgstr ""
 
 #. translators: %s: name of the alert channel.
-#: includes/alerts.php:341
+#: includes/alerts.php:376
 #, php-format
 msgid "%s: the address must start with https://."
 msgstr ""
 
-#: includes/alerts.php:360
+#: includes/alerts.php:402
 msgid "The address of the webhook has changed. The saved token was removed. Enter it again if the new address needs one."
 msgstr ""
 
-#: includes/alerts.php:363
+#: includes/alerts.php:405
 msgid "The webhook token contains characters that are not allowed in a bearer token."
 msgstr ""
 
-#: includes/alerts.php:391
+#: includes/alerts.php:433
 msgid "SMS: the account SID begins with AC, followed by 32 letters and digits. The previous value was kept."
 msgstr ""
 
-#: includes/alerts.php:395
+#: includes/alerts.php:437
 msgid "SMS: the sender number needs the format +491234567. The previous value was kept."
 msgstr ""
 
-#: includes/alerts.php:399
+#: includes/alerts.php:441
 msgid "SMS: the recipient number needs the format +491234567. The previous value was kept."
 msgstr ""
 
-#: includes/alerts.php:434
+#: includes/alerts.php:476
 msgid "Telegram: the bot token does not have the format that BotFather issues, for example 123456789:AA…"
 msgstr ""
 
-#: includes/alerts.php:439
+#: includes/alerts.php:481
 msgid "Telegram: the chat ID is a number, for groups with a leading minus, or the public name of a channel such as @mychannel."
 msgstr ""
 
-#: includes/alerts.php:445
+#: includes/alerts.php:487
 msgid "Telegram: bot token and chat ID are both required."
 msgstr ""
 
-#: includes/alerts.php:660
+#: includes/alerts.php:702
 msgid "No alert sent yet."
 msgstr ""
 
 #. translators: %s: result of the test alert.
-#: includes/alerts.php:666
+#: includes/alerts.php:708
 #, php-format
 msgid "Test alert: %s"
 msgstr ""
 
 #. translators: %s: reason, for example “Sign-in failed”.
-#: includes/alerts.php:678
+#: includes/alerts.php:720
 #, php-format
 msgid "The alert email could not be sent: %s"
 msgstr ""
 
-#: includes/alerts.php:683
+#: includes/alerts.php:725
 msgid "Accepted by the receiving service."
 msgstr ""
 
-#: includes/alerts.php:684
+#: includes/alerts.php:726
 msgid "It is unclear whether the receiving service accepted the alert. It is not repeated, so that it does not arrive twice. The events are in the email log."
 msgstr ""
 
-#: includes/alerts.php:685
+#: includes/alerts.php:727
 msgid "The receiving service could not be reached. Check the address and whether the web server may open HTTPS connections."
 msgstr ""
 
-#: includes/alerts.php:686
+#: includes/alerts.php:728
 msgid "WordPress does not connect to this address. Check the spelling. Only addresses on the public internet with port 443 or 8080 are possible."
 msgstr ""
 
-#: includes/alerts.php:687
+#: includes/alerts.php:729
 msgid "This website blocks connections to this service. Check WP_HTTP_BLOCK_EXTERNAL in wp-config.php and plugins that restrict connections."
 msgstr ""
 
-#: includes/alerts.php:688
+#: includes/alerts.php:730
 msgid "The alert email could not be sent. Check the connection chosen for alert emails."
 msgstr ""
 
-#: includes/alerts.php:690
+#: includes/alerts.php:732
 msgid "The alert was not sent, because the database could not record it. It is tried again later."
 msgstr ""
 
-#: includes/alerts.php:691
+#: includes/alerts.php:733
 msgid "The channel is not completely configured. Enter the missing details and save."
 msgstr ""
 
-#: includes/alerts.php:692
+#: includes/alerts.php:734
 msgid "Telegram does not deliver to this chat yet. Open the chat with your bot in Telegram and tap “Start” or send it any message. For a group, add the bot to the group first. Then send the test again. If it still fails, check the chat ID."
 msgstr ""
 
-#: includes/alerts.php:693
+#: includes/alerts.php:735
 msgid "The bot is not allowed to write to this chat. Unblock the bot in Telegram or tap “Start” in the chat with it. In a group or channel, add the bot again and allow it to write. Then send the test again."
 msgstr ""
 
-#: includes/alerts.php:694
+#: includes/alerts.php:736
 msgid "Telegram does not accept the bot token. Copy the token again from BotFather and save it."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:706
+#: includes/alerts.php:748
 #, php-format
 msgid "The receiving service refused the message (status %d). Check the address, the phone numbers or the chat ID."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:708
+#: includes/alerts.php:750
 #, php-format
 msgid "The receiving service refused the sign-in details (status %d). Check the address, the token or the account details of this channel."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:710
+#: includes/alerts.php:752
 #, php-format
 msgid "The receiving service does not know this address or account (status %d). Check the saved data or create a new webhook."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:712
+#: includes/alerts.php:754
 #, php-format
 msgid "The receiving service accepts no more messages at the moment (status %d). Real alerts are tried again automatically. Repeat a test alert later."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:714
+#: includes/alerts.php:756
 #, php-format
 msgid "The receiving service reports a problem of its own (status %d). Real alerts are tried again automatically. Repeat a test alert later."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:716
+#: includes/alerts.php:758
 #, php-format
 msgid "The receiving service answered with status %d. Check the saved data of this channel."
 msgstr ""
 
-#: includes/alerts.php:885
+#: includes/alerts.php:927
 msgid "see the email log"
 msgstr ""
 
 #. translators: %s: address of the website.
-#: includes/alerts.php:905
+#: includes/alerts.php:947
 #, php-format
 msgid "Mail by Schönfelder EDV test alert from %s. The alert channel works."
 msgstr ""
 
-#: includes/alerts.php:916
+#: includes/alerts.php:958
 msgid "Sent through the backup connection"
 msgstr ""
 
 #. translators: 1: address of the website, 2: number of emails.
-#: includes/alerts.php:925
+#: includes/alerts.php:967
 #, php-format
 msgid "Mail by Schönfelder EDV alert from %1$s: %2$d email needs attention."
 msgid_plural "Mail by Schönfelder EDV alert from %1$s: %2$d emails need attention."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/alerts.php:975
+#: includes/alerts.php:1017
 msgid "Mail by Schönfelder EDV alert"
 msgstr ""
 
 #: includes/cli.php:60
 msgid "There is no usable connection with this name. Check the name and its sign-in details."
-msgstr ""
-
-#: includes/connections.php:106
-msgid "Main connection"
 msgstr ""
 
 #. translators: %s: name of a connection.
@@ -3524,185 +3643,185 @@ msgstr[1] ""
 msgid "The alert emails use it and no longer arrive until another connection is chosen."
 msgstr ""
 
-#: includes/connections.php:419 includes/transfer.php:329
+#: includes/connections.php:461 includes/transfer.php:329
 msgid "The maximum number of additional connections is reached."
 msgstr ""
 
 #. translators: %d: number of the rule.
-#: includes/connections.php:461 includes/transfer.php:335
+#: includes/connections.php:503 includes/transfer.php:335
 #, php-format
 msgid "Rule %d was not saved because the value is empty."
 msgstr ""
 
 #. translators: %d: number of rules.
-#: includes/connections.php:468
+#: includes/connections.php:510
 #, php-format
 msgid "At most %d routing rules are possible. Further rules were not saved."
 msgstr ""
 
 #. translators: %d: number of the rule.
-#: includes/connections.php:476
+#: includes/connections.php:518
 #, php-format
 msgid "Rule %d was not saved because no condition is chosen. Choose what the rule checks, for example “Subject contains”."
 msgstr ""
 
 #. translators: %d: number of characters.
-#: includes/connections.php:484
+#: includes/connections.php:526
 #, php-format
 msgid "The text to look for in a routing rule was shortened to %d characters."
 msgstr ""
 
 #. translators: %d: number of the rule.
-#: includes/connections.php:492
+#: includes/connections.php:534
 #, php-format
 msgid "Rule %d was skipped because its condition or connection is not available."
 msgstr ""
 
 #. translators: 1: number of the rule, 2: what is wrong with it.
-#: includes/connections.php:501
+#: includes/connections.php:543
 #, php-format
 msgid "Rule %1$d: %2$s"
 msgstr ""
 
-#: includes/connections.php:524
+#: includes/connections.php:566
 msgid "New connection"
 msgstr ""
 
-#: includes/connections.php:527 includes/providers.php:199
+#: includes/connections.php:569 includes/providers.php:199
 #: includes/settings.php:1176
 msgid "Choose a valid sending method."
 msgstr ""
 
 #. translators: %s: name of the connection.
-#: includes/connections.php:533
+#: includes/connections.php:575
 #, php-format
 msgid "Connection “%s”: the sender address is not a valid email address."
 msgstr ""
 
 #. translators: 1: name of the connection, 2: problem found.
-#: includes/connections.php:549 includes/connections.php:575
+#: includes/connections.php:591 includes/connections.php:617
 #, php-format
 msgid "Connection “%1$s”: %2$s"
 msgstr ""
 
-#: includes/connections.php:566
+#: includes/connections.php:608
 msgid "Enter the SMTP server."
 msgstr ""
 
-#: includes/connections.php:567 includes/settings.php:1318
+#: includes/connections.php:609 includes/settings.php:1318
 msgid "The SMTP server is not a valid host name."
 msgstr ""
 
-#: includes/connections.php:569 includes/settings.php:1326
+#: includes/connections.php:611 includes/settings.php:1326
 msgid "Choose a valid encryption and sign-in method."
 msgstr ""
 
 #. translators: %s: name of the connection.
-#: includes/connections.php:580
+#: includes/connections.php:622
 #, php-format
 msgid "Connection “%s”: user name and password are required."
 msgstr ""
 
 #. translators: %s: name of the connection.
-#: includes/connections.php:586
+#: includes/connections.php:628
 #, php-format
 msgid "Connection “%s”: a sign-in without encryption is only allowed for a local relay."
 msgstr ""
 
-#: includes/connections.php:631
+#: includes/connections.php:673
 msgid "Subject contains"
 msgstr ""
 
-#: includes/connections.php:632
+#: includes/connections.php:674
 msgid "The subject contains this text somewhere. Upper and lower case do not matter."
 msgstr ""
 
-#: includes/connections.php:633
+#: includes/connections.php:675
 msgid "Invoice"
 msgstr ""
 
-#: includes/connections.php:636
+#: includes/connections.php:678
 msgid "Message contains"
 msgstr ""
 
-#: includes/connections.php:637
+#: includes/connections.php:679
 msgid "The text of the email contains this text somewhere. Upper and lower case do not matter."
 msgstr ""
 
-#: includes/connections.php:641
+#: includes/connections.php:683
 msgid "Plugin or theme is"
 msgstr ""
 
-#: includes/connections.php:642
+#: includes/connections.php:684
 msgid "The email comes from this plugin or theme. Choose it from the list. “WordPress” stands for emails that WordPress sends itself."
 msgstr ""
 
-#: includes/connections.php:646
+#: includes/connections.php:688
 msgid "All recipients at the domain"
 msgstr ""
 
-#: includes/connections.php:647
+#: includes/connections.php:689
 msgid "Every recipient address is at exactly this domain. Subdomains do not count. Upper and lower case do not matter."
 msgstr ""
 
-#: includes/connections.php:651
+#: includes/connections.php:693
 msgid "Single recipient is"
 msgstr ""
 
-#: includes/connections.php:652
+#: includes/connections.php:694
 msgid "The email goes to exactly one recipient with this address. Upper and lower case do not matter."
 msgstr ""
 
-#: includes/connections.php:656
+#: includes/connections.php:698
 msgid "Sender address is"
 msgstr ""
 
-#: includes/connections.php:657
+#: includes/connections.php:699
 msgid "The sender address of the email is exactly this address. Upper and lower case do not matter."
 msgstr ""
 
-#: includes/connections.php:715
+#: includes/connections.php:757
 msgid "Enter a domain name here, for example customer.com. To look for a word in the subject, choose “Subject contains”."
 msgstr ""
 
-#: includes/connections.php:720
+#: includes/connections.php:762
 msgid "Enter a complete email address here, for example info@customer.com."
 msgstr ""
 
-#: includes/connections.php:727
+#: includes/connections.php:769
 msgid "Every email gets the main sender address at the moment, so this rule does not match. Turn off “Use this address for every email, even if a plugin sets another one” in the “Setup” tab if other senders should stay."
 msgstr ""
 
-#: includes/connections.php:731
+#: includes/connections.php:773
 msgid "Enter the folder name of a plugin or theme here, for example woocommerce."
 msgstr ""
 
-#: includes/connections.php:737
+#: includes/connections.php:779
 msgid "No installed plugin or theme uses this folder. The rule applies once a plugin or theme with this folder is installed."
 msgstr ""
 
 #. translators: 1: number of the rule, 2: condition, 3: value the rule looks for.
-#: includes/connections.php:750
+#: includes/connections.php:792
 #, php-format
 msgid "rule %1$d: %2$s “%3$s”"
 msgstr ""
 
-#: includes/connections.php:789
+#: includes/connections.php:831
 msgid "Web server (PHP mail)"
 msgstr ""
 
-#: includes/connections.php:808 includes/connections.php:1013
+#: includes/connections.php:850 includes/connections.php:1055
 msgid "This saved connection does not exist any more. Choose another sending method."
 msgstr ""
 
 #. translators: %s: name of a constant in wp-config.php.
-#: includes/connections.php:816
+#: includes/connections.php:858
 #, php-format
 msgid "%s in wp-config.php sets data of the main connection and takes precedence over this saved connection. Nothing was changed. The operator of the website has to change or remove the constant first."
 msgstr ""
 
 #. translators: 1: number of the rule, 2: name of a connection.
-#: includes/connections.php:1033
+#: includes/connections.php:1075
 #, php-format
 msgid "Rule %1$d chose the connection “%2$s”, which cannot be used."
 msgstr ""
@@ -3853,7 +3972,7 @@ msgstr ""
 msgid "No problem was found in the DNS records of the sender domain that were checked"
 msgstr ""
 
-#: includes/dns-check.php:712 includes/health.php:415
+#: includes/dns-check.php:712 includes/health.php:423
 msgid "Open Mail by Schönfelder EDV"
 msgstr ""
 
@@ -4588,10 +4707,6 @@ msgstr ""
 msgid "Once the problem is fixed, send a test email. This notice then disappears."
 msgstr ""
 
-#: includes/health.php:105
-msgid "Additional connections"
-msgstr ""
-
 #: includes/health.php:106 includes/queue.php:117
 msgid "Waiting"
 msgstr ""
@@ -4668,69 +4783,77 @@ msgid "This website sends its emails"
 msgstr ""
 
 #. translators: %s: list of plugin names.
-#: includes/health.php:301
+#: includes/health.php:302
 #, php-format
 msgid "Another mail plugin is active: %s. Only one plugin should send emails. Deactivate the other one."
 msgstr ""
 
-#: includes/health.php:306
+#: includes/health.php:309
 msgid "Sending is turned on, but the connection is incomplete. Emails fail until the sending method, sender address and sign-in details are complete."
 msgstr ""
 
-#: includes/health.php:309
+#: includes/health.php:312
 msgid "S_EDV_MAIL_KEY in wp-config.php is not a valid encryption key. It must be 32 random bytes in base64 notation. Until it is corrected, passwords and email content cannot be stored or read."
 msgstr ""
 
-#: includes/health.php:311
+#: includes/health.php:314
 msgid "The WordPress keys of this website are stored in the database and not in wp-config.php. A copy of the database is then enough to read saved passwords and archived emails. Set the WordPress keys and salts, or S_EDV_MAIL_KEY, in wp-config.php."
 msgstr ""
 
-#: includes/health.php:314
+#: includes/health.php:317
 msgid "S_EDV_MAIL_PASSWORD in wp-config.php is not used. It is only sent to the server named by S_EDV_MAIL_HOST in wp-config.php or by the network defaults. Emails fail until the server matches or a password is saved."
 msgstr ""
 
-#: includes/health.php:317
+#: includes/health.php:320
 msgid "S_EDV_MAIL_API_KEY in wp-config.php is not used. On this website it is only sent to the mail service named by S_EDV_MAIL_API_SERVICE in wp-config.php. Without a matching service the saved key counts, and if no key is saved, emails fail."
 msgstr ""
 
-#: includes/health.php:320
+#: includes/health.php:323
 msgid "Another plugin has replaced the mailer of WordPress. Emails that go through it are not sent or logged by Mail by Schönfelder EDV. Deactivate the other mail plugin."
 msgstr ""
 
-#: includes/health.php:329
+#: includes/health.php:332
 msgid "Emails travel to the SMTP server without encryption. Use this only for a mail relay inside your own network."
 msgstr ""
 
-#: includes/health.php:335
+#: includes/health.php:337
 msgid "Connections (expert view)"
 msgstr ""
 
 #. translators: %s: names of the tabs with affected passwords.
-#: includes/health.php:340
+#: includes/health.php:343
 #, php-format
-msgid "The encryption key of this website has changed. Saved passwords and archived content can no longer be read. Enter the passwords, API keys and other sign-in details again in these tabs: %s."
+msgid "The encryption key of this website has changed. This happens when a backup is restored to another website or the keys in wp-config.php are replaced. Saved passwords, API keys and other sign-in details can no longer be read: %s."
+msgstr ""
+
+#: includes/health.php:348
+msgid "Emails fail until you enter them again."
+msgstr ""
+
+#: includes/health.php:349
+msgid "Enter them again, then everything works as before."
 msgstr ""
 
 #. translators: %s: names of constants in wp-config.php.
-#: includes/health.php:352
+#: includes/health.php:360
 #, php-format
 msgid "The value of these constants in wp-config.php cannot be used: %s. Check the spelling and put the value in quotation marks. S_EDV_MAIL_HOST takes only the name of the server, S_EDV_MAIL_API_SERVICE the short name of a mail service such as brevo."
 msgstr ""
 
-#: includes/health.php:357
+#: includes/health.php:365
 msgid "The database tables could not be created or updated. Check the permissions of the database user."
 msgstr ""
 
-#: includes/health.php:360
+#: includes/health.php:368
 msgid "The email log reported a database error. Entries can be missing or deleted late."
 msgstr ""
 
-#: includes/health.php:363
+#: includes/health.php:371
 msgid "The queue could not store an email. Emails are sent at once as long as the send limit allows it. Check the database."
 msgstr ""
 
 #. translators: %s: number of emails.
-#: includes/health.php:373
+#: includes/health.php:381
 #, php-format
 msgid "Sending is off, but %s email still waits in the queue. It is only sent when sending is turned on again, and it is dropped when it has waited too long."
 msgid_plural "Sending is off, but %s emails still wait in the queue. They are only sent when sending is turned on again, and they are dropped when they have waited too long."
@@ -4738,42 +4861,42 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of emails.
-#: includes/health.php:381
+#: includes/health.php:389
 #, php-format
 msgid "The mail server or mail service could not be reached, or it refused the email for now. %s email waits in the queue for another attempt."
 msgid_plural "The mail server or mail service could not be reached, or it refused the emails for now. %s emails wait in the queue for another attempt."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/health.php:386
+#: includes/health.php:394
 msgid "The background task is not scheduled. Deactivate and activate the plugin to restore it."
 msgstr ""
 
-#: includes/health.php:391
+#: includes/health.php:399
 msgid "The background task has not run for more than an hour. Check the system cron of this website."
 msgstr ""
 
-#: includes/health.php:405
+#: includes/health.php:413
 msgid "Emails are sent with Mail by Schönfelder EDV"
 msgstr ""
 
-#: includes/health.php:410
+#: includes/health.php:418
 msgid "Mail by Schönfelder EDV hands the emails of this website to your mail server or mail service and keeps a log."
 msgstr ""
 
-#: includes/health.php:421
+#: includes/health.php:429
 msgid "Mail by Schönfelder EDV is installed but sending is turned off"
 msgstr ""
 
-#: includes/health.php:432
+#: includes/health.php:440
 msgid "Mail by Schönfelder EDV needs attention"
 msgstr ""
 
-#: includes/health.php:436
+#: includes/health.php:444
 msgid "Emails failed in the last 24 hours"
 msgstr ""
 
-#: includes/health.php:452
+#: includes/health.php:460
 msgid "Open the failed email in the log"
 msgstr ""
 
@@ -5445,41 +5568,41 @@ msgstr ""
 msgid "The SMTP server has changed. Enter the password again, so it is only sent to the server you entered it for."
 msgstr ""
 
-#: includes/settings.php:1439
+#: includes/settings.php:1476
 msgid "The address for the weekly report was not saved, because the database did not store it. Try again."
 msgstr ""
 
-#: includes/settings.php:1458
+#: includes/settings.php:1495
 msgid "The address for the weekly report is not a valid email address."
 msgstr ""
 
-#: includes/settings.php:1469
+#: includes/settings.php:1506
 msgid "The address for the weekly report is saved but still blocked, because the database did not delete the block. Save the address once more."
 msgstr ""
 
 #. translators: %d: highest number.
-#: includes/settings.php:1501
+#: includes/settings.php:1538
 #, php-format
 msgid "The send limit must be a whole number between 0 and %d. The previous value was kept."
 msgstr ""
 
-#: includes/settings.php:1511
+#: includes/settings.php:1548
 msgid "The storage time was not changed, because the number of waiting emails could not be read. Check the database."
 msgstr ""
 
-#: includes/settings.php:1517
+#: includes/settings.php:1554
 msgid "The storage time was not changed. To shorten it, choose it again and confirm the number."
 msgstr ""
 
-#: includes/settings.php:1573
+#: includes/settings.php:1610
 msgid "Check server, port, encryption and sender address."
 msgstr ""
 
-#: includes/settings.php:1577
+#: includes/settings.php:1614
 msgid "Without encryption the sign-in details would travel in plain text. Choose STARTTLS or SSL/TLS, or leave the user name empty for a local relay."
 msgstr ""
 
-#: includes/settings.php:1595
+#: includes/settings.php:1632
 msgid "The network defaults were not saved, because the database did not store them. Try again."
 msgstr ""
 

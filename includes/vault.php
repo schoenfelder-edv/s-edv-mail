@@ -128,46 +128,46 @@ final class Vault
     }
 
     /**
+     * True if something is stored here that the current key cannot open.
+     */
+    public static function locked_out(mixed $sealed): bool
+    {
+        return is_string($sealed) && $sealed !== '' && self::unlock($sealed) === '';
+    }
+
+    /**
      * Places with saved passwords or keys that the current key cannot open: main, connections, alerts.
      */
     public static function unreadable(): array
     {
-        $settings = get_option(Settings::OPTION, []);
+        return array_keys(array_filter(self::unreadable_secrets()));
+    }
+
+    /**
+     * Names of the saved passwords and keys that the current key cannot open, by place. Those of the additional connections
+     * are grouped by the key of the connection.
+     */
+    public static function unreadable_secrets(): array
+    {
+        $settings = Settings::current(Settings::OPTION);
         $settings = is_array($settings) ? $settings : [];
-        $secrets = [
-            'main' => [
-                Settings::fixed_password() ? '' : $settings['password'] ?? '',
-                Settings::fixed_api_key() ? '' : $settings['api_key'] ?? '',
-                $settings['api_secret'] ?? '',
-                $settings['oauth_client_secret'] ?? '',
-                $settings['oauth_refresh_token'] ?? '',
-            ],
-            'connections' => [],
-        ];
-        foreach (Connections::stored() as $item) {
-            foreach (Connections::SECRETS as $name) {
-                $secrets['connections'][] = $item[$name] ?? '';
-            }
+        $names = static fn(array $secrets): array => array_keys(array_filter($secrets, [self::class, 'locked_out']));
+        $connections = [];
+        foreach (Connections::stored() as $key => $item) {
+            $connections[$key] = is_array($item)
+                ? $names(array_intersect_key($item, array_flip(Connections::SECRETS)))
+                : [];
         }
-        $alerts = Alerts::stored();
-        $secrets['alerts'] = [
-            $alerts['webhook']['url'] ?? '',
-            $alerts['webhook']['token'] ?? '',
-            $alerts['sms']['token'] ?? '',
-            $alerts['telegram']['token'] ?? '',
+        return [
+            'main' => $names([
+                'password' => Settings::fixed_password() ? '' : $settings['password'] ?? '',
+                'api_key' => Settings::fixed_api_key() ? '' : $settings['api_key'] ?? '',
+                'api_secret' => $settings['api_secret'] ?? '',
+                'oauth_client_secret' => $settings['oauth_client_secret'] ?? '',
+                'oauth_refresh_token' => $settings['oauth_refresh_token'] ?? '',
+            ]),
+            'connections' => array_filter($connections),
+            'alerts' => $names(Alerts::secrets()),
         ];
-        foreach (Alerts::WEBHOOKS as $name) {
-            $secrets['alerts'][] = $alerts[$name] ?? '';
-        }
-        return array_keys(
-            array_filter($secrets, static function (array $sealed): bool {
-                foreach ($sealed as $value) {
-                    if (is_string($value) && $value !== '' && self::unlock($value) === '') {
-                        return true;
-                    }
-                }
-                return false;
-            }),
-        );
     }
 }

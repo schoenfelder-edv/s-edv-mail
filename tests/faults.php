@@ -744,9 +744,36 @@ $prepare = static function () use ($spare): array {
     Alerts::save(['email_to' => 'owner@example.test']);
     return entered();
 };
-foreach ($forms as $name => $save) {
-    reset_plugin();
+// The same website after a change of the encryption key
+$restored = static function () use ($prepare): array {
     $prepare();
+    // Not the form of a sealed value, so plain() tells it from a new one.
+    $sealed = 'cannot be read';
+    update_option(Settings::OPTION, [
+        'password' => $sealed,
+        'routes' => [['type' => 'subject', 'pattern' => 'Order', 'connection' => 'spare']],
+    ] + get_option(Settings::OPTION));
+    update_option(
+        Connections::OPTION,
+        array_map(static fn(array $item): array => ['password' => $sealed] + $item, get_option(Connections::OPTION)),
+    );
+    update_option(Alerts::OPTION, ['slack' => $sealed] + get_option(Alerts::OPTION));
+    return entered();
+};
+$starts = array_fill_keys(
+    ['renewed main connection', 'renewed connection', 'deleted unreadable connection', 'renewed alerts'],
+    $restored,
+);
+$forms += [
+    'renewed main connection' => static fn(): array => Settings::renew(['password' => 'new']),
+    'renewed connection' => static fn(): array => Connections::renew(['spare' => ['password' => 'new']]),
+    'deleted unreadable connection' => static fn(): array => Connections::renew(['spare' => ['delete' => '1']]),
+    'renewed alerts' => static fn(): array => Alerts::renew(['slack_url' => 'https://example.com/new']),
+];
+foreach ($forms as $name => $save) {
+    $start = $starts[$name] ?? $prepare;
+    reset_plugin();
+    $start();
     new_request();
     $errors = $save();
     $wanted = entered();
@@ -754,7 +781,7 @@ foreach ($forms as $name => $save) {
     foreach (troubles() as $trouble => $disturb) {
         sweep(
             "$name: what the form says is true$trouble",
-            $prepare,
+            $start,
             $save,
             static function (array $errors, array $before) use ($wanted): string {
                 $now = entered();
@@ -774,8 +801,9 @@ foreach ($forms as $name => $save) {
 
 // Another request changes something of its own at any moment. The lock of the database lets it in until the transaction.
 foreach ($forms as $name => $save) {
+    $start = $starts[$name] ?? $prepare;
     reset_plugin();
-    $prepare();
+    $start();
     new_request();
     $save();
     $wanted = entered();
@@ -783,9 +811,9 @@ foreach ($forms as $name => $save) {
     $changed = false;
     sweep(
         "$name: a change somebody else makes at the same moment stays",
-        static function () use ($prepare, &$changed): array {
+        static function () use ($start, &$changed): array {
             $changed = false;
-            return $prepare();
+            return $start();
         },
         $save,
         static function (array $errors, array $before) use ($wanted, $field, &$changed): string {

@@ -348,6 +348,48 @@ final class Connections
     }
 
     /**
+     * Stores passwords and keys that were entered again after a change of the encryption key, by the key of the connection, and
+     * deletes the connections whose box is ticked. Everything else stays as it is. Returns the list of problems.
+     */
+    public static function renew(array $rows): array
+    {
+        if (Settings::sealing_problem() !== '') {
+            return [Settings::sealing_problem()];
+        }
+        $before = self::access();
+        $items = self::stored();
+        $deleted = [];
+        foreach (Vault::unreadable_secrets()['connections'] as $key => $names) {
+            $row = (array) ($rows[$key] ?? []);
+            if (!empty($row['delete'])) {
+                $deleted[$key] = ['delete' => '1'];
+                continue;
+            }
+            $items[$key] = Settings::resealed($row, $names) + $items[$key];
+        }
+        $problems = [];
+        $done = Settings::together(static function () use ($items, $deleted, $before, &$problems): bool {
+            if (!Settings::store(self::OPTION, $items) || !self::retry_changed($before)) {
+                return false;
+            }
+            if ($deleted !== []) {
+                $settings = Settings::get();
+                $problems = self::save([
+                    'connections' => $deleted,
+                    'backup' => $settings['backup'],
+                    // A rule without its connection would be reported as a problem.
+                    'routes' => array_filter(
+                        (array) $settings['routes'],
+                        static fn($rule): bool => !isset($deleted[$rule['connection'] ?? '']),
+                    ),
+                ]);
+            }
+            return $problems === [];
+        });
+        return $done ? [] : ($problems ?: [Settings::not_stored()]);
+    }
+
+    /**
      * Adds one connection and makes it the backup connection. All others and the rules stay as they are. Returns its key, or an
      * empty string if it was refused. $errors then says why, and $rejected holds the entries.
      */

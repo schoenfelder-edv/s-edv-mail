@@ -62,6 +62,41 @@ final class Alerts
     }
 
     /**
+     * The encrypted addresses and tokens of all channels by the name of their form field.
+     */
+    public static function secrets(): array
+    {
+        $stored = self::stored();
+        $secrets = [];
+        foreach (self::WEBHOOKS as $name) {
+            $secrets[$name . '_url'] = $stored[$name] ?? '';
+        }
+        return $secrets + [
+            'webhook_url' => $stored['webhook']['url'] ?? '',
+            'webhook_token' => $stored['webhook']['token'] ?? '',
+            'sms_token' => $stored['sms']['token'] ?? '',
+            'telegram_token' => $stored['telegram']['token'] ?? '',
+        ];
+    }
+
+    /**
+     * Stores addresses and tokens that were entered again after a change of the encryption key, and removes the channels whose
+     * box is ticked. Everything else stays as it is. Returns the list of problems.
+     */
+    public static function renew(array $input): array
+    {
+        $stored = self::stored();
+        return self::save([
+            'email_to' => $stored['email']['to'] ?? '',
+            'email_connection' => $stored['email']['connection'] ?? '',
+            'sms_account' => $stored['sms']['account'] ?? '',
+            'sms_from' => $stored['sms']['from'] ?? '',
+            'sms_to' => $stored['sms']['to'] ?? '',
+            'telegram_chat' => $stored['telegram']['chat'] ?? '',
+        ] + $input);
+    }
+
+    /**
      * Decrypted channel configuration. Integrations can add or replace channels with the filter.
      */
     public static function config(): array
@@ -355,7 +390,14 @@ final class Alerts
         $url = self::entered_address($input, 'webhook', $previous, $errors);
         $token = Settings::secret($input['webhook_token'] ?? '');
         $valid = preg_match('#^[a-zA-Z0-9._~+/-]+=*$#D', $token) === 1;
-        $moved = $previous !== '' && $url !== '' && Vault::unlock($previous) !== Vault::unlock($url);
+        // If the current key cannot read the address, only a token that cannot be read either is kept. It is asked for again,
+        // while one that somebody has already entered again could go to the address of somebody else.
+        $former = Vault::unlock($previous);
+        $moved =
+            $previous !== '' &&
+            $url !== '' &&
+            $former !== Vault::unlock($url) &&
+            ($former !== '' || Vault::unlock($sealed) !== '');
         if ($moved && $sealed !== '' && !$valid && empty($input['webhook_token_remove'])) {
             $errors[] = __('The address of the webhook has changed. The saved token was removed. Enter it again if the new address needs one.', 's-edv-mail');
         }

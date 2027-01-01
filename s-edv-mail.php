@@ -4,7 +4,7 @@
  * Plugin Name:       Schönfelder EDV Mail – SMTP & Email Log
  * Plugin URI:        https://github.com/schoenfelder-edv/s-edv-mail
  * Description:       Professional SMTP, email logging and delivery monitoring for WordPress, with mail services, backup connection, queue, alerts and plain help when something fails. Free, no Pro version.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            Schönfelder EDV
@@ -22,7 +22,7 @@ namespace SchoenfelderEDV\Mail;
 
 defined('ABSPATH') || exit;
 
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const PLUGIN_FILE = __FILE__;
 const CRON = 's_edv_mail_maintenance';
 const INTERVAL = 's_edv_mail_minute';
@@ -119,7 +119,7 @@ if (defined('WP_CLI') && WP_CLI) {
 
 if (is_admin()) {
     foreach (
-        ['admin', 'view', 'help', 'fields', 'actions', 'pages-setup', 'pages-guide', 'pages-log', 'pages-options'] as $s_edv_mail_module
+        ['admin', 'view', 'help', 'fields', 'actions', 'pages-setup', 'pages-guide', 'pages-renew', 'pages-log', 'pages-options'] as $s_edv_mail_module
     ) {
         require_once __DIR__ . '/admin/' . $s_edv_mail_module . '.php';
     }

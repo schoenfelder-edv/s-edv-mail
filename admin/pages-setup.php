@@ -70,7 +70,7 @@ final class SetupPage
             Fields::secret(
                 $name . '[api_key]',
                 __('API key', 's-edv-mail'),
-                ($values['api_key'] ?? '') !== '' && $service !== [],
+                $service !== [] ? $values['api_key'] ?? '' : '',
                 [
                     'row' => 's-edv-mail-if-service',
                     'help' => 'service',
@@ -81,7 +81,7 @@ final class SetupPage
         Fields::secret(
             $name . '[api_secret]',
             __('Secret key', 's-edv-mail'),
-            ($values['api_secret'] ?? '') !== '' && !empty($service['secret']),
+            !empty($service['secret']) ? $values['api_secret'] ?? '' : '',
             [
                 'row' => 's-edv-mail-if-secret',
             ],
@@ -312,7 +312,7 @@ final class SetupPage
                 's-edv-mail-if-password',
             );
         } else {
-            Fields::secret('s_edv_mail[password]', __('Password', 's-edv-mail'), $form['password'] !== '', [
+            Fields::secret('s_edv_mail[password]', __('Password', 's-edv-mail'), $form['password'], [
                 'row' => 's-edv-mail-if-password',
                 'description' => __('Stored encrypted in the database. Gmail and many other providers need an app password here, which you create in your account there.', 's-edv-mail'),
             ]);
@@ -323,7 +323,7 @@ final class SetupPage
         Fields::secret(
             's_edv_mail[oauth_client_secret]',
             __('Client secret', 's-edv-mail'),
-            $form['oauth_client_secret'] !== '',
+            $form['oauth_client_secret'],
             ['row' => 's-edv-mail-if-oauth'],
         );
         Fields::text('s_edv_mail[oauth_tenant]', __('Tenant', 's-edv-mail'), $form['oauth_tenant'], [
@@ -896,7 +896,7 @@ final class SetupPage
         Fields::text($name . '[username]', __('User name', 's-edv-mail'), $item['username'] ?? '', [
             'row' => 's-edv-mail-if-user',
         ]);
-        Fields::secret($name . '[password]', __('Password', 's-edv-mail'), ($item['password'] ?? '') !== '', [
+        Fields::secret($name . '[password]', __('Password', 's-edv-mail'), $item['password'] ?? '', [
             'row' => 's-edv-mail-if-password',
         ]);
         Fields::text($name . '[from]', __('Sender address', 's-edv-mail'), $item['from'] ?? '', [

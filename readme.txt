@@ -4,7 +4,7 @@ Tags: smtp, email, email log, email delivery, mail queue
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -220,7 +220,7 @@ Encrypted in the database, like the API keys. The key is derived from the securi
 
 = What happens if I change the security keys in wp-config.php? =
 
-Saved passwords, API keys and archived content can no longer be read. The plugin shows a notice. Enter the passwords and keys again. To stay independent of the security keys, set your own key with `S_EDV_MAIL_KEY`.
+Saved passwords, API keys and archived content can no longer be read. The same happens when a backup is restored to another website that has its own security keys. The plugin shows a notice, and its button “Solve this now” opens an assistant that asks only for the passwords and keys that are missing. If you still have the former wp-config.php, take over its security keys instead, then nothing has to be entered. To stay independent of the security keys, set your own key with `S_EDV_MAIL_KEY`.
 
 = How do I move the settings to another website? =
 
@@ -303,6 +303,11 @@ The source code is on GitHub: https://github.com/schoenfelder-edv/s-edv-mail
 
 == Changelog ==
 
+= 1.1.2 =
+* New: an assistant for a changed encryption key, for example after a backup was restored to another website. It asks for the passwords and keys that can no longer be read, one step after the other, and leads to a test email.
+* Fixed: a saved password or key that can no longer be read is marked as such instead of “Saved encrypted”.
+* Changed: the name at the top of the screens is now “S-EDV Mail”, as in the menu.
+
 = 1.1.1 =
 * Changed: in the plugin directory and in the list of plugins the name is now “Schönfelder EDV Mail”. Settings, menu and screens stay the same.
 * Changed: the forms remove markup from what is typed before it is used or shown again. Passwords, keys, tokens and the texts of routing rules are not affected.
@@ -365,6 +370,9 @@ The source code is on GitHub: https://github.com/schoenfelder-edv/s-edv-mail
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+After a backup was restored to another website, an assistant asks for the passwords that can no longer be read.
 
 = 1.1.1 =
 New name in the plugin directory, and the forms remove markup from what is typed. Settings stay the same.

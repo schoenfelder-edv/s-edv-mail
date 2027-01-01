@@ -128,7 +128,7 @@ final class Admin
     public static function menu(): void
     {
         add_menu_page(
-            'Mail by Schönfelder EDV',
+            'S-EDV Mail',
             'S-EDV Mail',
             Settings::capability(),
             self::OVERVIEW,
@@ -140,7 +140,7 @@ final class Admin
         foreach (self::visible() as $slug => [$title]) {
             add_submenu_page(
                 self::OVERVIEW,
-                $title . ' · Mail by Schönfelder EDV',
+                $title . ' · S-EDV Mail',
                 $title,
                 Settings::capability(),
                 $slug,
@@ -274,7 +274,7 @@ final class Admin
             'entry' => 'entry',
             'setup' => 'setup',
         ]);
-        foreach (['step', 'provider', 'service', 'auth', 'via'] as $name) {
+        foreach (['step', 'provider', 'service', 'auth', 'via', 'renew', 'steps'] as $name) {
             $open[$name] = sanitize_key($read($name));
         }
         return LogPage::view($read) + array_filter($open);
@@ -444,10 +444,10 @@ final class Admin
         ?>
         <header class="s-edv-mail-header">
             <img class="s-edv-mail-logo" src="<?php echo esc_url(plugins_url('assets/logo.svg', PLUGIN_FILE)); ?>" alt="" width="36" height="36">
-            <h1>Mail by Schönfelder EDV</h1>
+            <h1>S-EDV Mail</h1>
             <span class="s-edv-mail-pill <?php echo esc_attr($class); ?>"><?php echo esc_html($state); ?></span>
             <?php View::buttons($current); ?>
-            <nav class="nav-tab-wrapper s-edv-mail-tabs" aria-label="Mail by Schönfelder EDV">
+            <nav class="nav-tab-wrapper s-edv-mail-tabs" aria-label="S-EDV Mail">
                 <?php foreach ($pages as $slug => [$title]) : ?>
                     <a class="nav-tab <?php echo $slug === $current ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url(self::url($slug)); ?>"<?php echo $slug === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html($title); ?></a>
                 <?php endforeach; ?>
@@ -523,6 +523,7 @@ final class Admin
             $current = $current === self::OVERVIEW ? self::SETUP : $current;
             unset($pages[self::OVERVIEW]);
         }
+        $renewing = $current === self::SETUP ? RenewPage::place() : '';
         $card = self::card($current);
         // A notice for a card that this screen does not have stands at the top.
         self::$notices = array_map(
@@ -535,18 +536,25 @@ final class Admin
             <hr class="wp-header-end">
             <?php Overview::line(); ?>
             <?php self::notices(''); ?>
-            <?php foreach (Health::problems() as $key => $problem) : ?>
+            <?php foreach (array_diff_key(Health::problems(), $renewing !== '' ? ['renew' => ''] : []) as $key => $problem) : ?>
                 <div class="notice notice-warning inline">
                     <p><?php echo esc_html($problem); ?></p>
                     <?php
                     if ($key === 'rivals' && current_user_can('deactivate_plugins')) {
                         self::rivals($current);
                     }
+                    if ($key === 'renew') {
+                        echo '<p><a class="button button-primary" href="' .
+                            esc_url(RenewPage::url()) .
+                            '">' .
+                            esc_html__('Solve this now', 's-edv-mail') .
+                            '</a></p>';
+                    }
                     ?>
                 </div>
             <?php endforeach; ?>
-            <?php call_user_func($pages[$current][1]); ?>
-            <?php if (self::names_expert_view($current)) : ?>
+            <?php $renewing !== '' ? RenewPage::render($renewing) : call_user_func($pages[$current][1]); ?>
+            <?php if ($renewing === '' && self::names_expert_view($current)) : ?>
                 <p class="s-edv-mail-muted"><?php esc_html_e('The expert view shows more settings: additional connections, routing rules, send limit and reports.', 's-edv-mail'); ?></p>
             <?php endif; ?>
             <footer class="s-edv-mail-footer">

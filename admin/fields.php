@@ -163,11 +163,16 @@ final class Fields
     }
 
     /**
-     * Password style field. The saved value is never printed, an empty field keeps it. $args may set the CSS classes, help
-     * topic, description, the name of a box to remove the value, and whether the field is required.
+     * Password style field. $sealed is the encrypted value that is saved. It is never printed, an empty field keeps it, and the
+     * badge tells if the current encryption key cannot read it. $args may set the CSS classes, help topic, description, the
+     * name of a box to remove the value, and whether the field is required.
      */
-    public static function secret(string $name, string $label, bool $saved, array $args = []): void
+    public static function secret(string $name, string $label, string $sealed, array $args = []): void
     {
+        $saved = $sealed !== '';
+        // With a key that cannot be used nothing can be said about the saved value.
+        $known = !Vault::key_invalid();
+        $locked = $known && Vault::locked_out($sealed);
         $id = self::id($name);
         ?>
         <tr class="<?php echo esc_attr($args['row'] ?? ''); ?>">
@@ -175,8 +180,10 @@ final class Fields
             <td>
                 <input class="regular-text" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" type="password"
                     value="" autocomplete="new-password" spellcheck="false"
-                    placeholder="<?php echo esc_attr($saved ? __('Saved. Leave empty to keep it.', 's-edv-mail') : ''); ?>"<?php echo !empty($args['required']) ? ' required' : ''; ?><?php self::described($id, $args); ?>>
-                <?php if ($saved) : ?>
+                    placeholder="<?php echo esc_attr($saved && !$locked ? __('Saved. Leave empty to keep it.', 's-edv-mail') : ''); ?>"<?php echo !empty($args['required']) ? ' required' : ''; ?><?php self::described($id, $args); ?>>
+                <?php if ($locked) : ?>
+                    <span class="s-edv-mail-badge is-bad"><?php esc_html_e('No longer readable, enter it again', 's-edv-mail'); ?></span>
+                <?php elseif ($saved && $known) : ?>
                     <span class="s-edv-mail-badge is-good"><?php esc_html_e('Saved encrypted', 's-edv-mail'); ?></span>
                 <?php endif; ?>
                 <?php if ($saved && isset($args['remove'])) : ?>

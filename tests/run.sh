@@ -61,6 +61,7 @@ run health.php
 run shop.php
 run remote.php
 run transfer.php
+run renew.php
 run permissions.php
 run guide.php
 run overview.php

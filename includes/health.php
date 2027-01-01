@@ -289,7 +289,8 @@ final class Health
     }
 
     /**
-     * Problems that keep emails from being sent, logged or reported. The one about other mail plugins has the key rivals.
+     * Problems that keep emails from being sent, logged or reported. The one about other mail plugins has the key
+     * rivals, the one about a changed encryption key the key renew.
      */
     public static function problems(): array
     {
@@ -302,7 +303,9 @@ final class Health
                 implode(', ', $rivals),
             );
         }
-        if (Settings::enabled() && !Settings::ready()) {
+        $unreadable = Vault::key_invalid() ? [] : Vault::unreadable();
+        $stopped = Settings::enabled() && !Settings::ready();
+        if ($stopped && !in_array('main', $unreadable, true)) {
             $problems[] = __('Sending is turned on, but the connection is incomplete. Emails fail until the sending method, sender address and sign-in details are complete.', 's-edv-mail');
         }
         if (Vault::key_invalid()) {
@@ -328,20 +331,25 @@ final class Health
         ) {
             $problems[] = __('Emails travel to the SMTP server without encryption. Use this only for a mail relay inside your own network.', 's-edv-mail');
         }
-        $unreadable = Vault::key_invalid() ? [] : Vault::unreadable();
         if ($unreadable) {
             $places = [
                 'main' => __('Setup', 's-edv-mail'),
                 'connections' => __('Connections (expert view)', 's-edv-mail'),
                 'alerts' => __('Alerts', 's-edv-mail'),
             ];
-            $problems[] = sprintf(
-                /* translators: %s: names of the tabs with affected passwords. */
-                __('The encryption key of this website has changed. Saved passwords and archived content can no longer be read. Enter the passwords, API keys and other sign-in details again in these tabs: %s.', 's-edv-mail'),
-                implode(', ', array_intersect_key($places, array_flip($unreadable))),
-            );
+            $problems['renew'] =
+                sprintf(
+                    /* translators: %s: names of the tabs with affected passwords. */
+                    __('The encryption key of this website has changed. This happens when a backup is restored to another website or the keys in wp-config.php are replaced. Saved passwords, API keys and other sign-in details can no longer be read: %s.', 's-edv-mail'),
+                    implode(', ', array_intersect_key($places, array_flip($unreadable))),
+                ) .
+                ' ' .
+                ($stopped && in_array('main', $unreadable, true)
+                    ? __('Emails fail until you enter them again.', 's-edv-mail')
+                    : __('Enter them again, then everything works as before.', 's-edv-mail'));
         }
-        $alert_problem = Alerts::connection_problem();
+        // A connection whose password cannot be read comes back with it.
+        $alert_problem = array_diff($unreadable, ['alerts']) === [] ? Alerts::connection_problem() : '';
         if ($alert_problem !== '') {
             $problems[] = $alert_problem;
         }

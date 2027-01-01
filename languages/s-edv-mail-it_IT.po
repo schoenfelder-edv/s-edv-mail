@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Mail by Schönfelder EDV 1.1.1\n"
+"Project-Id-Version: Mail by Schönfelder EDV 1.1.2\n"
 "Report-Msgid-Bugs-To: https://github.com/schoenfelder-edv/s-edv-mail/issues\n"
-"POT-Creation-Date: 2026-12-30 15:27+0100\n"
+"POT-Creation-Date: 2027-01-01 08:32+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: Schönfelder EDV\n"
 "Language-Team: Schönfelder EDV\n"
@@ -16,428 +16,440 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: admin/actions.php:174
+#: admin/actions.php:175
 msgid "Simple view: connections and reports are hidden, and their settings stay in effect."
 msgstr "Vista Semplice: le connessioni e i report sono nascosti, ma le relative impostazioni restano attive."
 
-#: admin/actions.php:263
+#: admin/actions.php:264
 msgid "Sending is off. The settings are still saved."
 msgstr "L’invio è disattivato. Le impostazioni restano salvate."
 
-#: admin/actions.php:270 admin/actions.php:1454
+#: admin/actions.php:271 admin/actions.php:1506
 msgid "Unknown form."
 msgstr "Modulo sconosciuto."
 
-#: admin/actions.php:276 admin/actions.php:372 admin/actions.php:400
-#: admin/actions.php:410 admin/actions.php:445
+#: admin/actions.php:277 admin/actions.php:373 admin/actions.php:401
+#: admin/actions.php:411 admin/actions.php:446
 msgid "Settings saved."
 msgstr "Impostazioni salvate."
 
 #. translators: %s: name of the new main connection.
-#: admin/actions.php:303
+#: admin/actions.php:304
 #, php-format
 msgid "“%s” is now the main connection."
 msgstr "“%s” è ora la connessione principale."
 
 #. translators: 1: name of the new main connection, 2: name of the former main connection.
-#: admin/actions.php:306
+#: admin/actions.php:307
 #, php-format
 msgid "“%1$s” is now the main connection. The former main connection stays as “%2$s”."
 msgstr "“%1$s” è ora la connessione principale. La connessione principale precedente resta come “%2$s”."
 
-#: admin/actions.php:314
+#: admin/actions.php:315
 msgid "The backup connection is now off, because it became the main connection. Choose another one in the “Connections” tab (expert view) if you want one."
 msgstr "La connessione di riserva è ora disattivata, perché è diventata la connessione principale. Se ne vuoi una, scegline un’altra nella scheda “Connessioni” (vista Esperto)."
 
 #. translators: 1: number of rules, 2: name of the new main connection.
-#: admin/actions.php:322
+#: admin/actions.php:323
 #, php-format
 msgid "%1$s routing rule leads to the main connection and now sends through “%2$s”. Check it in the “Connections” tab (expert view)."
 msgid_plural "%1$s routing rules lead to the main connection and now send through “%2$s”. Check them in the “Connections” tab (expert view)."
 msgstr[0] "%1$s regola di instradamento porta alla connessione principale e ora invia tramite “%2$s”. Controllala nella scheda “Connessioni” (vista Esperto)."
 msgstr[1] "%1$s regole di instradamento portano alla connessione principale e ora inviano tramite “%2$s”. Controllale nella scheda “Connessioni” (vista Esperto)."
 
-#: admin/actions.php:335
+#: admin/actions.php:336
 msgid "Nothing was saved. Correct the points below and save again. Your entries are still in the form. Only new passwords and keys have to be entered again."
 msgstr "Non è stato salvato nulla. Correggi i punti qui sotto e salva di nuovo. I dati inseriti sono ancora nel modulo. Vanno inserite di nuovo solo le nuove password e chiavi."
 
-#: admin/actions.php:382
+#: admin/actions.php:383
 msgid "This port and this encryption do not usually fit together: port 465 goes with SSL/TLS and port 587 with STARTTLS. If the test email arrives, your provider uses it this way and you can ignore this."
 msgstr "Di solito questa porta e questa crittografia non vanno insieme: alla porta 465 corrisponde SSL/TLS, alla porta 587 STARTTLS. Se l’email di prova arriva, il tuo provider le usa così e puoi ignorare questa segnalazione."
 
-#: admin/actions.php:390 admin/actions.php:401
+#: admin/actions.php:391 admin/actions.php:402
 msgid "Settings saved. Now send a test email to check that sending works."
 msgstr "Impostazioni salvate. Ora invia un’email di prova per verificare che l’invio funzioni."
 
-#: admin/actions.php:411
+#: admin/actions.php:412
 msgid "Settings saved. Sending is off, so WordPress still sends its emails as it does without this plugin. Turn on “Sending” to use Mail by Schönfelder EDV."
 msgstr "Impostazioni salvate. L’invio è disattivato, quindi WordPress invia ancora le sue email come senza questo plugin. Attiva “Invio” per usare Mail by Schönfelder EDV."
 
 #. translators: %s: name of a connection.
-#: admin/actions.php:436
+#: admin/actions.php:437
 #, php-format
 msgid "Settings saved. A test email now shows whether “%s” works."
 msgstr "Impostazioni salvate. Ora un’email di prova mostra se “%s” funziona."
 
-#: admin/actions.php:478
+#: admin/actions.php:473
+msgid "Something is still missing here. Enter it, remove it or go on without it."
+msgstr "Qui manca ancora qualcosa. Inseriscilo, rimuovilo o continua senza."
+
+#: admin/actions.php:490
+msgid "All sign-in details can be read again. Now send a test email to check that sending works."
+msgstr "Tutti i dati di accesso sono di nuovo leggibili. Invia ora un’email di prova per verificare che l’invio funzioni."
+
+#: admin/actions.php:491
+msgid "All sign-in details can be read again."
+msgstr "Tutti i dati di accesso sono di nuovo leggibili."
+
+#: admin/actions.php:530
 msgid "The setup is complete. You can turn on alerts at any time in the “Alerts” tab."
 msgstr "La configurazione è completa. Puoi attivare gli avvisi in qualsiasi momento nella scheda “Avvisi”."
 
-#: admin/actions.php:479
+#: admin/actions.php:531
 msgid "Alerts are on. The setup is complete."
 msgstr "Gli avvisi sono attivi. La configurazione è completa."
 
-#: admin/actions.php:480
+#: admin/actions.php:532
 msgid "Alerts are on."
 msgstr "Gli avvisi sono attivi."
 
-#: admin/actions.php:498 includes/alerts.php:251
+#: admin/actions.php:550 includes/alerts.php:286
 msgid "Enter one valid email address."
 msgstr "Inserisci un solo indirizzo email valido."
 
 #. translators: %s: name of a hosting provider.
-#: admin/actions.php:506
+#: admin/actions.php:558
 #, php-format
 msgid "Found: %s. The server is already filled in."
 msgstr "Trovato: %s. Il server è già inserito."
 
-#: admin/actions.php:513
+#: admin/actions.php:565
 msgid "The provider of this address is not known here. Enter its mail server, or go back and choose the provider from the list."
 msgstr "Il provider di questo indirizzo non è noto. Inserisci il suo server di posta oppure torna indietro e scegli il provider dall’elenco."
 
-#: admin/actions.php:546
+#: admin/actions.php:598
 msgid "There already is a backup connection. Change it in the “Connections” tab (expert view)."
 msgstr "Esiste già una connessione di riserva. Puoi modificarla nella scheda “Connessioni” (vista Esperto)."
 
-#: admin/actions.php:580
+#: admin/actions.php:632
 msgid "The backup connection was not saved. Correct the entries and enter the password or key again."
 msgstr "La connessione di riserva non è stata salvata. Correggi i dati e inserisci di nuovo la password o la chiave."
 
-#: admin/actions.php:581
+#: admin/actions.php:633
 msgid "The database could not remove the backup connection again. Delete it in the “Connections” tab (expert view)."
 msgstr "Il database non ha potuto rimuovere di nuovo la connessione di riserva. Eliminala nella scheda “Connessioni” (vista Esperto)."
 
-#: admin/actions.php:633 admin/pages-log.php:831
+#: admin/actions.php:685 admin/pages-log.php:831
 msgid "no rule matched"
 msgstr "nessuna regola corrispondente"
 
 #. translators: 1: name of a connection, 2: the reason, for example “no rule matched”.
-#: admin/actions.php:637
+#: admin/actions.php:689
 #, php-format
 msgid "This email would go through “%1$s”: %2$s."
 msgstr "Questa email passerebbe da “%1$s”: %2$s."
 
-#: admin/actions.php:652
+#: admin/actions.php:704
 msgid "You are not allowed to deactivate plugins."
 msgstr "Non hai i permessi per disattivare i plugin."
 
 #. translators: %s: names of plugins.
-#: admin/actions.php:660
+#: admin/actions.php:712
 #, php-format
 msgid "Deactivated: %s. No settings were deleted."
 msgstr "Disattivazione completata per: %s. Nessuna impostazione è stata eliminata."
 
-#: admin/actions.php:677
+#: admin/actions.php:729
 msgid "Not everything could be deleted yet. Click the button again."
 msgstr "Non è stato ancora possibile eliminare tutto. Fai di nuovo clic sul pulsante."
 
-#: admin/actions.php:678 admin/pages-guide.php:1528
+#: admin/actions.php:730 admin/pages-guide.php:1527
 msgid "The email log is empty."
 msgstr "Il registro email è vuoto."
 
-#: admin/actions.php:679
+#: admin/actions.php:731
 msgid "The archived texts and attachments were deleted. The entries stay."
 msgstr "I testi e gli allegati archiviati sono stati eliminati. Le voci restano."
 
-#: admin/actions.php:704
+#: admin/actions.php:756
 msgid "There is no connection with this name."
 msgstr "Non esiste una connessione con questo nome."
 
-#: admin/actions.php:773
+#: admin/actions.php:825
 msgid "This alert channel does not exist."
 msgstr "Questo canale di avviso non esiste."
 
-#: admin/actions.php:793
+#: admin/actions.php:845
 msgid "The account is disconnected. Sending is turned off."
 msgstr "L’account è scollegato. L’invio è disattivato."
 
-#: admin/actions.php:816
+#: admin/actions.php:868
 msgid "Save the client ID, the client secret and the tenant first."
 msgstr "Salva prima l’ID client, il segreto client e il tenant."
 
-#: admin/actions.php:817
+#: admin/actions.php:869
 msgid "Save the client ID and the client secret first."
 msgstr "Salva prima l’ID client e il segreto client."
 
-#: admin/actions.php:964 admin/actions.php:969 admin/actions.php:1053
+#: admin/actions.php:1016 admin/actions.php:1021 admin/actions.php:1105
 msgid "This action is not available for the entry."
 msgstr "Questa azione non è disponibile per questa voce."
 
-#: admin/actions.php:966
+#: admin/actions.php:1018
 msgid "Forwarding is turned off. Allow it in the “Options” tab under “Email log and archive”."
 msgstr "L’inoltro è disattivato. Puoi consentirlo nella scheda “Opzioni”, in “Registro email e archivio”."
 
-#: admin/actions.php:967
+#: admin/actions.php:1019
 msgid "Enter the email address of the new recipient."
 msgstr "Inserisci l’indirizzo email del nuovo destinatario."
 
-#: admin/actions.php:968
+#: admin/actions.php:1020
 msgid "Enter one valid email address as the new recipient."
 msgstr "Inserisci un solo indirizzo email valido come nuovo destinatario."
 
-#: admin/actions.php:984
+#: admin/actions.php:1036
 msgid "The copy was sent and accepted. Only the inbox can tell you whether it arrived."
 msgstr "La copia è stata inviata e accettata. Solo la casella di posta mostra se è arrivata."
 
-#: admin/actions.php:1007 admin/pages-log.php:435
+#: admin/actions.php:1059 admin/pages-log.php:435
 msgid "The log entry has expired or does not exist."
 msgstr "La voce del registro è scaduta o non esiste."
 
-#: admin/actions.php:1016
+#: admin/actions.php:1068
 msgid "The log entry was deleted."
 msgstr "La voce del registro è stata eliminata."
 
-#: admin/actions.php:1017
+#: admin/actions.php:1069
 msgid "The log entry could not be deleted."
 msgstr "Non è stato possibile eliminare la voce del registro."
 
-#: admin/actions.php:1026
+#: admin/actions.php:1078
 msgid "From now on the content of failed emails is kept encrypted, so they can be sent again."
 msgstr "D’ora in poi il contenuto delle email fallite viene conservato in forma crittografata, così puoi inviarle di nuovo."
 
-#: admin/actions.php:1068
+#: admin/actions.php:1120
 msgid "Select at least one entry in the list."
 msgstr "Seleziona almeno una voce nell’elenco."
 
-#: admin/actions.php:1069
+#: admin/actions.php:1121
 msgid "Choose an action for the selected entries."
 msgstr "Scegli un’azione per le voci selezionate."
 
 #. translators: %d: maximum number of emails.
-#: admin/actions.php:1073
+#: admin/actions.php:1125
 #, php-format
 msgid "You can send at most %d emails again in one step."
 msgstr "Puoi inviare di nuovo al massimo %d email in una sola volta."
 
-#: admin/actions.php:1076
+#: admin/actions.php:1128
 msgid "Nothing was sent again, because sending is off."
 msgstr "Nessuna email è stata inviata di nuovo, perché l’invio è disattivato."
 
 #. translators: 1: number of deleted entries, 2: number of skipped entries.
-#: admin/actions.php:1087
+#: admin/actions.php:1139
 #, php-format
 msgid "Deleted: %1$d. Skipped: %2$d."
 msgstr "Eliminate: %1$d. Saltate: %2$d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1117
+#: admin/actions.php:1169
 #, php-format
 msgid "Accepted again: %d."
 msgstr "Accettate di nuovo: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1119
+#: admin/actions.php:1171
 #, php-format
 msgid "Waiting in the queue: %d."
 msgstr "In attesa nella coda: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1121
+#: admin/actions.php:1173
 #, php-format
 msgid "Already sent again earlier, so left out: %d."
 msgstr "Già inviate di nuovo in precedenza, quindi escluse: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1123
+#: admin/actions.php:1175
 #, php-format
 msgid "Another request is sending it or the database gave no answer, so left out: %d."
 msgstr "Tralasciate perché un’altra richiesta le sta inviando o il database non ha risposto: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1125
+#: admin/actions.php:1177
 #, php-format
 msgid "Already accepted for some of the recipients, so left out: %d."
 msgstr "Già accettate per una parte dei destinatari, quindi escluse: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1127
+#: admin/actions.php:1179
 #, php-format
 msgid "Not sent, because the log has no complete, readable copy of the content: %d."
 msgstr "Non inviate perché il registro non ha una copia completa e leggibile del contenuto: %d."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1129
+#: admin/actions.php:1181
 #, php-format
 msgid "Result unclear: %d. Ask these recipients before you send once more."
 msgstr "Esito incerto: %d. Chiedi a questi destinatari prima di inviare un’altra volta."
 
 #. translators: %d: number of emails.
-#: admin/actions.php:1131
+#: admin/actions.php:1183
 #, php-format
 msgid "Not accepted: %d."
 msgstr "Non accettate: %d."
 
-#: admin/actions.php:1161
+#: admin/actions.php:1213
 msgid "The settings file could not be created."
 msgstr "Non è stato possibile creare il file delle impostazioni."
 
-#: admin/actions.php:1197
+#: admin/actions.php:1249
 msgid "The file is too large to be a settings file of Mail by Schönfelder EDV."
 msgstr "Il file è troppo grande per essere un file delle impostazioni di Mail by Schönfelder EDV."
 
-#: admin/actions.php:1198
+#: admin/actions.php:1250
 msgid "Choose the settings file first."
 msgstr "Scegli prima il file delle impostazioni."
 
-#: admin/actions.php:1199
+#: admin/actions.php:1251
 msgid "The file could not be uploaded. Try again."
 msgstr "Impossibile caricare il file. Riprova."
 
-#: admin/actions.php:1200
+#: admin/actions.php:1252
 msgid "This file is not a settings file of Mail by Schönfelder EDV."
 msgstr "Questo file non è un file delle impostazioni di Mail by Schönfelder EDV."
 
-#: admin/actions.php:1201
+#: admin/actions.php:1253
 msgid "Enter the passphrase that was chosen for the export."
 msgstr "Inserisci la passphrase scelta durante l’esportazione."
 
-#: admin/actions.php:1213
+#: admin/actions.php:1265
 msgid "The passphrase does not fit this file, or the file was changed after the export."
 msgstr "La passphrase non corrisponde a questo file, oppure il file è stato modificato dopo l’esportazione."
 
-#: admin/actions.php:1215
+#: admin/actions.php:1267
 msgid "Nothing was changed."
 msgstr "Non è stato modificato nulla."
 
-#: admin/actions.php:1222
+#: admin/actions.php:1274
 msgid "The settings file was not imported. Nothing was changed. These points do not fit this website:"
 msgstr "Il file delle impostazioni non è stato importato. Non è stato modificato nulla. Questi punti non sono adatti a questo sito:"
 
-#: admin/actions.php:1234
+#: admin/actions.php:1286
 msgid "Nothing was changed yet. To import the file anyway, choose it again and confirm the deletion."
 msgstr "Non è stato ancora modificato nulla. Per importare comunque il file, sceglilo di nuovo e conferma l’eliminazione."
 
-#: admin/actions.php:1242
+#: admin/actions.php:1294
 msgid "The import was interrupted. The former settings were restored."
 msgstr "L’importazione è stata interrotta. Le impostazioni precedenti sono state ripristinate."
 
-#: admin/actions.php:1243
+#: admin/actions.php:1295
 msgid "The import was interrupted and the former settings could not be restored completely. Check all tabs before you turn on sending."
 msgstr "L’importazione è stata interrotta e non è stato possibile ripristinare completamente le impostazioni precedenti. Controlla tutte le schede prima di attivare l’invio."
 
-#: admin/actions.php:1250
+#: admin/actions.php:1302
 msgid "The settings were imported. Sending through Mail by Schönfelder EDV is off. Check the connection, turn sending on and send a test email."
 msgstr "Le impostazioni sono state importate. L’invio tramite Mail by Schönfelder EDV è disattivato. Controlla la connessione, attiva l’invio e invia un’email di prova."
 
-#: admin/actions.php:1251
+#: admin/actions.php:1303
 msgid "The settings were imported. Sending through Mail by Schönfelder EDV is off. Until you turn it on again, WordPress sends its emails on its own, as without this plugin. Check the connection, turn sending on and send a test email."
 msgstr "Le impostazioni sono state importate. L’invio tramite Mail by Schönfelder EDV è disattivato. Finché non lo riattivi, WordPress invia le email da solo, come senza questo plugin. Controlla la connessione, attiva l’invio e invia un’email di prova."
 
-#: admin/actions.php:1259
+#: admin/actions.php:1311
 msgid "This website is not connected to the Google or Microsoft account yet. Connect the account below. Each connection only works for one website."
 msgstr "Questo sito non è ancora collegato all’account Google o Microsoft. Collega l’account qui sotto. Ogni collegamento vale per un solo sito."
 
-#: admin/actions.php:1279 admin/pages-log.php:228 includes/shop.php:125
+#: admin/actions.php:1331 admin/pages-log.php:228 includes/shop.php:125
 msgid "Time"
 msgstr "Ora"
 
-#: admin/actions.php:1280
+#: admin/actions.php:1332
 msgid "Log number"
 msgstr "Numero di registro"
 
-#: admin/actions.php:1281 admin/pages-log.php:231 includes/privacy.php:228
+#: admin/actions.php:1333 admin/pages-log.php:231 includes/privacy.php:228
 #: includes/privacy.php:265 includes/shop.php:128
 msgid "Status"
 msgstr "Stato"
 
-#: admin/actions.php:1282 admin/pages-log.php:229 admin/pages-log.php:855
+#: admin/actions.php:1334 admin/pages-log.php:229 admin/pages-log.php:855
 #: admin/pages-log.php:1169
 msgid "Recipients"
 msgstr "Destinatari"
 
-#: admin/actions.php:1283 admin/pages-log.php:230 admin/pages-log.php:1063
+#: admin/actions.php:1335 admin/pages-log.php:230 admin/pages-log.php:1063
 #: admin/pages-log.php:1170 admin/pages-options.php:445
 #: admin/pages-setup.php:1024 includes/privacy.php:227 includes/shop.php:126
 msgid "Subject"
 msgstr "Oggetto"
 
-#: admin/actions.php:1303
+#: admin/actions.php:1355
 msgid "The CSV file could not be created, because the server has no room for temporary files."
 msgstr "Impossibile creare il file CSV, perché sul server non c’è spazio per i file temporanei."
 
-#: admin/actions.php:1366
+#: admin/actions.php:1418
 msgid "The access token was removed. Delivery feedback is turned off."
 msgstr "Il token di accesso è stato rimosso. Il riscontro di consegna è disattivato."
 
-#: admin/actions.php:1380
+#: admin/actions.php:1432
 msgid "The new access token could not be stored or shown. Create another one."
 msgstr "Il nuovo token di accesso non è stato salvato o mostrato. Creane un altro."
 
-#: admin/actions.php:1396
+#: admin/actions.php:1448
 msgid "The domain of the sender address has no public DNS records that could be checked."
 msgstr "Il dominio dell’indirizzo del mittente non ha voci DNS pubbliche da controllare."
 
 #. translators: %s: name of a mail plugin.
-#: admin/actions.php:1421
+#: admin/actions.php:1473
 #, php-format
 msgid "Server and sender were imported from %s. Its password cannot be read, so enter it below and save."
 msgstr "Server e mittente sono stati importati da %s. La password di quel plugin non si può leggere: inseriscila qui sotto e salva."
 
 #. translators: %s: name of a mail plugin.
-#: admin/actions.php:1436
+#: admin/actions.php:1488
 #, php-format
 msgid "The connection was imported from %s. If the other plugin is still active, deactivate it first with the button above. Its settings are kept. Then send a test email."
 msgstr "La connessione di %s è stata importata. Se l’altro plugin è ancora attivo, disattivalo prima con il pulsante in alto. Le sue impostazioni restano salvate. Poi invia un’email di prova."
 
-#: admin/actions.php:1459 admin/actions.php:1474
+#: admin/actions.php:1511 admin/actions.php:1526
 msgid "The answer could not be stored completely. Please answer again."
 msgstr "La risposta non è stata salvata completamente. Rispondi di nuovo."
 
 #. translators: %s: number of emails.
-#: admin/actions.php:1467
+#: admin/actions.php:1519
 #, php-format
 msgid "The number of waiting emails has changed. %s email would be deleted without being sent. Nothing was changed yet. Please confirm again."
 msgid_plural "The number of waiting emails has changed. %s emails would be deleted without being sent. Nothing was changed yet. Please confirm again."
 msgstr[0] "Il numero delle email in attesa è cambiato. %s email verrebbe eliminata senza essere inviata. Non è stato ancora modificato nulla. Conferma di nuovo."
 msgstr[1] "Il numero delle email in attesa è cambiato. %s email verrebbero eliminate senza essere inviate. Non è stato ancora modificato nulla. Conferma di nuovo."
 
-#: admin/actions.php:1478
+#: admin/actions.php:1530
 msgid "This website is now marked as a test copy."
 msgstr "Questo sito è ora contrassegnato come copia di prova."
 
-#: admin/actions.php:1479
+#: admin/actions.php:1531
 msgid "This website is marked as the live website. Sending is off, so waiting emails stay in the queue."
 msgstr "Questo sito è contrassegnato come sito reale. L’invio è disattivato, quindi le email in attesa restano nella coda."
 
-#: admin/actions.php:1480
+#: admin/actions.php:1532
 msgid "This website sends emails again. Waiting emails that are not too old go out with the next runs of the background task, within the send limit."
 msgstr "Questo sito invia di nuovo le email. Le email in attesa che non sono troppo vecchie partono con le prossime esecuzioni dell’attività in background, entro il limite di invio."
 
 #. translators: %s: number of emails.
-#: admin/actions.php:1487
+#: admin/actions.php:1539
 #, php-format
 msgid "%s waiting email was deleted without being sent."
 msgid_plural "%s waiting emails were deleted without being sent."
 msgstr[0] "%s email in attesa è stata eliminata senza essere inviata."
 msgstr[1] "%s email in attesa sono state eliminate senza essere inviate."
 
-#: admin/actions.php:1505
+#: admin/actions.php:1557
 msgid "The address was released and gets emails again."
 msgstr "L’indirizzo è stato sbloccato e riceve di nuovo le email."
 
-#: admin/actions.php:1506
+#: admin/actions.php:1558
 msgid "The address could not be released."
 msgstr "Non è stato possibile sbloccare l’indirizzo."
 
-#: admin/actions.php:1521 admin/pages-options.php:873
+#: admin/actions.php:1573 admin/pages-options.php:873
 msgid "You are not allowed to manage the network settings."
 msgstr "Non hai i permessi per gestire le impostazioni del network."
 
-#: admin/actions.php:1531
+#: admin/actions.php:1583
 msgid "Network defaults saved."
 msgstr "Valori predefiniti del network salvati."
 
-#: admin/admin.php:58 admin/pages-guide.php:1590
+#: admin/admin.php:58 admin/pages-guide.php:1589
 msgid "Set up"
 msgstr "Configura"
 
@@ -457,7 +469,7 @@ msgstr "Configura ora"
 msgid "Overview"
 msgstr "Panoramica"
 
-#: admin/admin.php:102 includes/health.php:334
+#: admin/admin.php:102 includes/health.php:336
 msgid "Setup"
 msgstr "Configurazione"
 
@@ -465,8 +477,8 @@ msgstr "Configurazione"
 msgid "Connections"
 msgstr "Connessioni"
 
-#: admin/admin.php:106 admin/pages-guide.php:1566 admin/pages-setup.php:827
-#: includes/health.php:336
+#: admin/admin.php:106 admin/pages-guide.php:1565 admin/pages-renew.php:81
+#: admin/pages-setup.php:827 includes/health.php:338
 msgid "Alerts"
 msgstr "Avvisi"
 
@@ -607,64 +619,72 @@ msgid "Deactivate %s now"
 msgstr "Disattiva %s ora"
 
 #: admin/admin.php:550
+msgid "Solve this now"
+msgstr "Risolvi ora"
+
+#: admin/admin.php:558
 msgid "The expert view shows more settings: additional connections, routing rules, send limit and reports."
 msgstr "La vista Esperto mostra più impostazioni: altre connessioni, regole di instradamento, limite di invio e report."
 
 #. translators: 1: plugin version, 2: link to the developer.
-#: admin/admin.php:556
+#: admin/admin.php:564
 #, php-format
 msgid "Version %1$s · developed by %2$s"
 msgstr "Versione %1$s · sviluppato da %2$s"
 
-#: admin/fields.php:178
+#: admin/fields.php:183
 msgid "Saved. Leave empty to keep it."
 msgstr "Valore salvato. Lascia vuoto per mantenerlo."
 
-#: admin/fields.php:180
+#: admin/fields.php:185
+msgid "No longer readable, enter it again"
+msgstr "Non più leggibile, inseriscilo di nuovo"
+
+#: admin/fields.php:187
 msgid "Saved encrypted"
 msgstr "Salvato in forma crittografata"
 
-#: admin/fields.php:183 admin/pages-setup.php:847
+#: admin/fields.php:190 admin/pages-setup.php:847
 msgid "Remove"
 msgstr "Rimuovi"
 
-#: admin/fields.php:297
+#: admin/fields.php:304
 msgid "587 with STARTTLS (usual)"
 msgstr "587 con STARTTLS (il più comune)"
 
-#: admin/fields.php:298
+#: admin/fields.php:305
 msgid "465 with SSL/TLS"
 msgstr "465 con SSL/TLS"
 
-#: admin/fields.php:303 includes/health.php:102
+#: admin/fields.php:310 includes/health.php:102
 msgid "Port and encryption"
 msgstr "Porta e crittografia"
 
-#: admin/fields.php:304
+#: admin/fields.php:311
 msgid "Other port"
 msgstr "Altra porta"
 
-#: admin/fields.php:310
+#: admin/fields.php:317
 msgid "If your provider names no port, keep 587. With STARTTLS and SSL/TLS the server’s certificate is always checked."
 msgstr "Se il provider non indica una porta, lascia 587. Con STARTTLS e SSL/TLS il certificato del server viene sempre verificato."
 
-#: admin/fields.php:314
+#: admin/fields.php:321
 msgid "Port"
 msgstr "Porta"
 
-#: admin/fields.php:322
+#: admin/fields.php:329
 msgid "Encryption"
 msgstr "Crittografia"
 
-#: admin/fields.php:333
+#: admin/fields.php:340
 msgid "STARTTLS (usually port 587)"
 msgstr "STARTTLS (di solito porta 587)"
 
-#: admin/fields.php:334
+#: admin/fields.php:341
 msgid "SSL/TLS (usually port 465)"
 msgstr "SSL/TLS (di solito porta 465)"
 
-#: admin/fields.php:335
+#: admin/fields.php:342
 msgid "None (local relay only)"
 msgstr "Nessuna (solo relay locale)"
 
@@ -1094,13 +1114,13 @@ msgstr "Altro provider"
 msgid "Web server"
 msgstr "Server web"
 
-#: admin/pages-guide.php:456 admin/pages-guide.php:1303
+#: admin/pages-guide.php:456 admin/pages-guide.php:1302
 #: admin/pages-setup.php:1062
 msgid "Send the test email to"
 msgstr "Destinatario dell’email di prova"
 
-#: admin/pages-guide.php:494 admin/pages-guide.php:1528
-#: admin/pages-setup.php:669
+#: admin/pages-guide.php:494 admin/pages-guide.php:1527
+#: admin/pages-renew.php:301 admin/pages-setup.php:669
 msgid "Test email"
 msgstr "Email di prova"
 
@@ -1109,543 +1129,546 @@ msgid "This is how recipients see the sender."
 msgstr "Così i destinatari vedono il mittente."
 
 #. translators: 1: number of the current step, 2: number of all steps.
-#: admin/pages-guide.php:514
+#: admin/pages-guide.php:513
 #, php-format
 msgid "Step %1$d of %2$d"
 msgstr "Passaggio %1$d di %2$d"
 
-#: admin/pages-guide.php:572
+#: admin/pages-guide.php:571
 msgid "All providers and mail services"
 msgstr "Tutti i provider e servizi di posta"
 
-#: admin/pages-guide.php:601
+#: admin/pages-guide.php:600
 msgid "Who hosts your email?"
 msgstr "Chi gestisce la casella di posta?"
 
-#: admin/pages-guide.php:602
+#: admin/pages-guide.php:601
 msgid "Enter the email address of the sender or choose the provider. The plugin fills in server and port."
 msgstr "Inserisci l’indirizzo email del mittente o scegli il provider. Il plugin compila server e porta."
 
-#: admin/pages-guide.php:607
+#: admin/pages-guide.php:606
 msgid "Sender email address"
 msgstr "Indirizzo email del mittente"
 
-#: admin/pages-guide.php:611
+#: admin/pages-guide.php:610
 msgid "Find provider"
 msgstr "Trova il provider"
 
-#: admin/pages-guide.php:625
+#: admin/pages-guide.php:624
 msgid "Import the settings from another website"
 msgstr "Importa le impostazioni da un altro sito"
 
-#: admin/pages-guide.php:626
+#: admin/pages-guide.php:625
 msgid "On the other website, export the settings in the “Options” tab. Choose the file here."
 msgstr "Sull’altro sito esporta le impostazioni nella scheda “Opzioni”. Scegli qui il file."
 
-#: admin/pages-guide.php:686
+#: admin/pages-guide.php:685
 msgid "Everything is saved, but sending is off. WordPress still sends its emails without this plugin."
 msgstr "Tutto è salvato, ma l’invio è disattivato. WordPress invia ancora le sue email senza questo plugin."
 
-#: admin/pages-guide.php:689 includes/overview.php:87
+#: admin/pages-guide.php:688 includes/overview.php:87
 msgid "Turn on sending"
 msgstr "Attiva l’invio"
 
-#: admin/pages-guide.php:701
+#: admin/pages-guide.php:700
 msgid "If you change the details of your app, such as the client ID or the client secret, saving turns sending off until the account is connected again. Until then WordPress sends its emails as it does without this plugin."
 msgstr "Se modifichi i dati della tua app, per esempio l’ID client o il segreto client, il salvataggio disattiva l’invio finché non colleghi di nuovo l’account. Fino ad allora WordPress invia le sue email come senza questo plugin."
 
-#: admin/pages-guide.php:702
+#: admin/pages-guide.php:701
 msgid "Saving turns the current sending off. After the sign-in at the provider it is on again. Until then WordPress sends its emails as it does without this plugin."
 msgstr "Il salvataggio disattiva l’invio attuale. Dopo l’accesso presso il provider l’invio è di nuovo attivo. Fino ad allora WordPress invia le sue email come senza questo plugin."
 
-#: admin/pages-guide.php:714
+#: admin/pages-guide.php:713 admin/pages-renew.php:126
 msgid "Save and connect account"
 msgstr "Salva e collega l’account"
 
-#: admin/pages-guide.php:715
+#: admin/pages-guide.php:714
 msgid "Save"
 msgstr "Salva"
 
-#: admin/pages-guide.php:716
+#: admin/pages-guide.php:715 admin/pages-renew.php:127
 msgid "Save and continue"
 msgstr "Salva e continua"
 
-#: admin/pages-guide.php:726 admin/pages-guide.php:1075
-#: admin/pages-guide.php:1338 admin/pages-guide.php:1515 admin/pages-log.php:96
+#: admin/pages-guide.php:725 admin/pages-guide.php:1074
+#: admin/pages-guide.php:1337 admin/pages-guide.php:1514 admin/pages-log.php:96
 #: admin/pages-setup.php:689 admin/pages-setup.php:1070
 #: includes/remote-dashboard.php:302
 msgid "Send test email"
 msgstr "Invia email di prova"
 
-#: admin/pages-guide.php:732 admin/pages-guide.php:1079
-#: admin/pages-guide.php:1194 admin/pages-guide.php:1245
-#: admin/pages-guide.php:1313
+#: admin/pages-guide.php:731 admin/pages-guide.php:1078
+#: admin/pages-guide.php:1193 admin/pages-guide.php:1244
+#: admin/pages-guide.php:1312
 msgid "Back"
 msgstr "Indietro"
 
-#: admin/pages-guide.php:732
+#: admin/pages-guide.php:731
 msgid "Change provider"
 msgstr "Cambia provider"
 
-#: admin/pages-guide.php:752
+#: admin/pages-guide.php:751
 msgid "Who is the sender?"
 msgstr "Chi è il mittente?"
 
-#: admin/pages-guide.php:753
+#: admin/pages-guide.php:752
 msgid "Mail service and sender"
 msgstr "Servizio di posta e mittente"
 
-#: admin/pages-guide.php:754
+#: admin/pages-guide.php:753
 msgid "Mailbox and sender"
 msgstr "Casella di posta e mittente"
 
-#: admin/pages-guide.php:755
+#: admin/pages-guide.php:754
 msgid "Connect your mail server"
 msgstr "Collega il server di posta"
 
 #. translators: %s: name of a mail provider or mail service.
-#: admin/pages-guide.php:757
+#: admin/pages-guide.php:756
 #, php-format
 msgid "Connect %s"
 msgstr "Collega %s"
 
 #. translators: %s: name of a mail provider, mail service or mail server.
-#: admin/pages-guide.php:762
+#: admin/pages-guide.php:761
 #, php-format
 msgid "Your emails go out through %s. Changes take effect when you save."
 msgstr "Le tue email vengono inviate tramite %s. Le modifiche hanno effetto quando salvi."
 
-#: admin/pages-guide.php:765
+#: admin/pages-guide.php:764
 msgid "The provider asks for an app of your own. The help next to the title shows every step."
 msgstr "Il provider richiede una tua app. L’aiuto accanto al titolo mostra ogni passaggio."
 
-#: admin/pages-guide.php:767
+#: admin/pages-guide.php:766
 msgid "The emails of your website show this address as the sender."
 msgstr "Le email del sito riportano questo indirizzo come mittente."
 
-#: admin/pages-guide.php:799 admin/pages-guide.php:1290
+#: admin/pages-guide.php:798 admin/pages-guide.php:1289
 #: includes/privacy.php:225 includes/privacy.php:263
 msgid "Email address"
 msgstr "Indirizzo email"
 
-#: admin/pages-guide.php:823 admin/pages-setup.php:401
+#: admin/pages-guide.php:822 admin/pages-setup.php:401
 msgid "Sender name"
 msgstr "Nome mittente"
 
-#: admin/pages-guide.php:828 admin/pages-guide.php:893
+#: admin/pages-guide.php:827 admin/pages-guide.php:892
 msgid "User name (optional)"
 msgstr "Nome utente (facoltativo)"
 
-#: admin/pages-guide.php:854 admin/pages-options.php:895
+#: admin/pages-guide.php:853 admin/pages-options.php:895
 #: admin/pages-setup.php:244 admin/pages-setup.php:251
 #: admin/pages-setup.php:451 admin/pages-setup.php:881
 msgid "SMTP server"
 msgstr "Server SMTP"
 
-#: admin/pages-guide.php:857 admin/pages-setup.php:247
+#: admin/pages-guide.php:856 admin/pages-setup.php:247
 msgid "Many providers call it outgoing mail server."
 msgstr "Molti provider lo chiamano server di posta in uscita."
 
-#: admin/pages-guide.php:869 admin/pages-setup.php:320
+#: admin/pages-guide.php:868 admin/pages-setup.php:320
 msgid "Client ID"
 msgstr "ID client"
 
-#: admin/pages-guide.php:872 admin/pages-setup.php:325
+#: admin/pages-guide.php:871 admin/pages-renew.php:258
+#: admin/pages-setup.php:325
 msgid "Client secret"
 msgstr "Segreto client"
 
-#: admin/pages-guide.php:876 admin/pages-setup.php:329
+#: admin/pages-guide.php:875 admin/pages-setup.php:329
 msgid "Tenant"
 msgstr "Tenant"
 
-#: admin/pages-guide.php:878 admin/pages-setup.php:332
+#: admin/pages-guide.php:877 admin/pages-setup.php:332
 msgid "Directory (tenant) ID of the Microsoft Entra app, or common, organizations, consumers."
 msgstr "ID della directory (tenant) dell’app Microsoft Entra, oppure common, organizations, consumers."
 
-#: admin/pages-guide.php:893 admin/pages-options.php:897
+#: admin/pages-guide.php:892 admin/pages-options.php:897
 #: admin/pages-setup.php:295 admin/pages-setup.php:302
 #: admin/pages-setup.php:896
 msgid "User name"
 msgstr "Nome utente"
 
-#: admin/pages-guide.php:899
+#: admin/pages-guide.php:898
 msgid "Only needed if your address is not an alias of the mailbox. Then enter the number of the mailbox, for example p100001p1."
 msgstr "Serve solo se l’indirizzo non è un alias della casella di posta. In tal caso inserisci il numero della casella, per esempio p100001p1."
 
-#: admin/pages-guide.php:900
+#: admin/pages-guide.php:899
 msgid "If the address belongs to your own domain, enter the main address of your account here."
 msgstr "Se l’indirizzo appartiene a un tuo dominio, inserisci qui l’indirizzo principale del tuo account."
 
-#: admin/pages-guide.php:901
+#: admin/pages-guide.php:900
 msgid "Only needed if it is not the email address."
 msgstr "Necessario solo se non è l’indirizzo email."
 
-#: admin/pages-guide.php:915 admin/pages-guide.php:921
-#: admin/pages-setup.php:309 admin/pages-setup.php:315
-#: admin/pages-setup.php:460 admin/pages-setup.php:899
+#: admin/pages-guide.php:914 admin/pages-guide.php:920
+#: admin/pages-renew.php:255 admin/pages-setup.php:309
+#: admin/pages-setup.php:315 admin/pages-setup.php:460
+#: admin/pages-setup.php:899
 msgid "Password"
 msgstr "Password"
 
-#: admin/pages-guide.php:916 admin/pages-setup.php:310
+#: admin/pages-guide.php:915 admin/pages-setup.php:310
 msgid "Set in wp-config.php (S_EDV_MAIL_PASSWORD)"
 msgstr "Impostata in wp-config.php (S_EDV_MAIL_PASSWORD)"
 
-#: admin/pages-guide.php:924
+#: admin/pages-guide.php:923
 msgid "Google needs an app password. You create it in your Google account under “Security”. Two-step verification has to be on for this."
 msgstr "Google richiede una password per le app. La crei nel tuo account Google in “Sicurezza”. Per farlo deve essere attiva la verifica in due passaggi."
 
-#: admin/pages-guide.php:925
+#: admin/pages-guide.php:924
 msgid "Enter the password of the mailbox, not the one for your customer account."
 msgstr "Inserisci la password della casella di posta, non quella dell’account cliente."
 
-#: admin/pages-guide.php:926
+#: admin/pages-guide.php:925
 msgid "Posteo needs an app password, which you create in the settings of your account."
 msgstr "Posteo richiede una password per le app, che crei nelle impostazioni del tuo account."
 
-#: admin/pages-guide.php:927
+#: admin/pages-guide.php:926
 msgid "The user name and password are the “SMTP credentials” from the Amazon SES console."
 msgstr "Il nome utente e la password sono le “credenziali SMTP” della console di Amazon SES."
 
-#: admin/pages-guide.php:928 admin/pages-setup.php:282
+#: admin/pages-guide.php:927 admin/pages-setup.php:282
 #: admin/pages-setup.php:623 includes/settings.php:1334
 msgid "Signing in with a Google or Microsoft account needs WordPress 6.9 or newer."
 msgstr "L’accesso con un account Google o Microsoft richiede WordPress 6.9 o successivo."
 
-#: admin/pages-guide.php:929
+#: admin/pages-guide.php:928
 msgid "Stored encrypted in the database. Many providers need an app password here, which you create in your account there."
 msgstr "Salvata in forma crittografata nel database. Molti provider richiedono qui una password per le app, da creare nel tuo account presso il provider."
 
-#: admin/pages-guide.php:941 admin/pages-guide.php:946 admin/pages-setup.php:64
-#: admin/pages-setup.php:72 includes/guidance.php:914
+#: admin/pages-guide.php:940 admin/pages-guide.php:945
+#: admin/pages-renew.php:256 admin/pages-setup.php:64 admin/pages-setup.php:72
+#: includes/guidance.php:914
 msgid "API key"
 msgstr "Chiave API"
 
-#: admin/pages-guide.php:942 admin/pages-setup.php:65
+#: admin/pages-guide.php:941 admin/pages-setup.php:65
 msgid "Set in wp-config.php (S_EDV_MAIL_API_KEY)"
 msgstr "Impostata in wp-config.php (S_EDV_MAIL_API_KEY)"
 
-#: admin/pages-guide.php:948 admin/pages-setup.php:77
+#: admin/pages-guide.php:947 admin/pages-setup.php:77
 msgid "Stored encrypted in the database."
 msgstr "Salvata in forma crittografata nel database."
 
-#: admin/pages-guide.php:954 admin/pages-setup.php:83
+#: admin/pages-guide.php:953 admin/pages-renew.php:257 admin/pages-setup.php:83
 msgid "Secret key"
 msgstr "Chiave segreta"
 
-#: admin/pages-guide.php:960 admin/pages-setup.php:89
+#: admin/pages-guide.php:959 admin/pages-setup.php:89
 msgid "Sending domain"
 msgstr "Dominio di invio"
 
-#: admin/pages-guide.php:963 admin/pages-setup.php:92
+#: admin/pages-guide.php:962 admin/pages-setup.php:92
 msgid "The domain you added and confirmed in your account at the mail service."
 msgstr "Il dominio che hai aggiunto e confermato nel tuo account presso il servizio di posta."
 
-#: admin/pages-guide.php:969 admin/pages-setup.php:96
+#: admin/pages-guide.php:968 admin/pages-setup.php:96
 msgid "Region"
 msgstr "Regione"
 
-#: admin/pages-guide.php:971 admin/pages-setup.php:98
+#: admin/pages-guide.php:970 admin/pages-setup.php:98
 msgid "Standard"
 msgstr "Standard"
 
-#: admin/pages-guide.php:972 admin/pages-setup.php:99
+#: admin/pages-guide.php:971 admin/pages-setup.php:99
 msgid "European Union"
 msgstr "Unione europea"
 
-#: admin/pages-guide.php:976 admin/pages-setup.php:104
+#: admin/pages-guide.php:975 admin/pages-setup.php:104
 msgid "Choose the European Union only if your account or sending domain at the mail service was set up for it."
 msgstr "Scegli l’Unione europea solo se il tuo account o il dominio di invio presso il servizio di posta è stato configurato per questa regione."
 
-#: admin/pages-guide.php:989
+#: admin/pages-guide.php:988
 msgid "Use an app password instead"
 msgstr "Usa invece una password per le app"
 
-#: admin/pages-guide.php:990
+#: admin/pages-guide.php:989
 msgid "Sign in with user name and password"
 msgstr "Accedi con nome utente e password"
 
-#: admin/pages-guide.php:993
+#: admin/pages-guide.php:992
 msgid "Connect a Google account instead (needs an app of your own)"
 msgstr "Collega invece un account Google (richiede una tua app)"
 
-#: admin/pages-guide.php:995
+#: admin/pages-guide.php:994
 msgid "Connect an account instead"
 msgstr "Collega invece un account"
 
-#: admin/pages-guide.php:1015
+#: admin/pages-guide.php:1014
 msgid "If the provider refuses the sign-in, connect the account again."
 msgstr "Se il provider rifiuta l’accesso, collega di nuovo l’account."
 
-#: admin/pages-guide.php:1017
+#: admin/pages-guide.php:1016
 msgid "Connect account again"
 msgstr "Collega di nuovo l’account"
 
-#: admin/pages-guide.php:1026
+#: admin/pages-guide.php:1025
 msgid "Sending can be turned off at any time. The settings stay saved, and WordPress then sends its emails without this plugin."
 msgstr "L’invio può essere disattivato in qualsiasi momento. Le impostazioni restano salvate e WordPress invia le email senza questo plugin."
 
-#: admin/pages-guide.php:1029
+#: admin/pages-guide.php:1028
 msgid "Turn off sending? WordPress then sends its emails without this plugin, and they no longer appear in the email log."
 msgstr "Disattivare l’invio? WordPress invierà allora le email senza questo plugin e queste non compariranno più nel registro email."
 
-#: admin/pages-guide.php:1032
+#: admin/pages-guide.php:1031
 msgid "Turn off sending"
 msgstr "Disattiva l’invio"
 
-#: admin/pages-guide.php:1053
+#: admin/pages-guide.php:1052
 msgid "Where should the test email go?"
 msgstr "Dove inviare l’email di prova?"
 
-#: admin/pages-guide.php:1054 admin/pages-guide.php:1508
+#: admin/pages-guide.php:1053 admin/pages-guide.php:1507
 msgid "A test email shows whether emails really arrive."
 msgstr "Un’email di prova mostra se le email arrivano davvero."
 
-#: admin/pages-guide.php:1061
+#: admin/pages-guide.php:1060
 msgid "Change the sign-in details"
 msgstr "Modifica i dati di accesso"
 
-#: admin/pages-guide.php:1073 admin/pages-guide.php:1145
+#: admin/pages-guide.php:1072 admin/pages-guide.php:1144
 msgid "Send another test"
 msgstr "Invia un’altra prova"
 
-#: admin/pages-guide.php:1102
+#: admin/pages-guide.php:1101
 msgid "Did it arrive?"
 msgstr "L’email è arrivata?"
 
-#: admin/pages-guide.php:1103
+#: admin/pages-guide.php:1102
 msgid "Check the inbox and the spam folder. It can take a few minutes."
 msgstr "Controlla la posta in arrivo e la cartella spam. Può volerci qualche minuto."
 
-#: admin/pages-guide.php:1108 admin/pages-guide.php:1146
+#: admin/pages-guide.php:1107 admin/pages-guide.php:1145
 msgid "Yes, it arrived"
 msgstr "Sì, è arrivata"
 
-#: admin/pages-guide.php:1109
+#: admin/pages-guide.php:1108
 msgid "No, what now?"
 msgstr "No, e adesso?"
 
-#: admin/pages-guide.php:1122
+#: admin/pages-guide.php:1121
 msgid "The email is missing"
 msgstr "L’email manca"
 
-#: admin/pages-guide.php:1123
+#: admin/pages-guide.php:1122
 msgid "The mail server or mail service accepted it. It can still be on its way, or it was filtered out afterwards."
 msgstr "Il server o servizio di posta l’ha presa in carico. Può essere ancora in viaggio, oppure è stata filtrata in seguito."
 
-#: admin/pages-guide.php:1128
+#: admin/pages-guide.php:1127
 msgid "Check your spam folder and wait ten minutes."
 msgstr "Controlla la cartella spam e attendi dieci minuti."
 
 #. translators: %s: email address.
-#: admin/pages-guide.php:1129
+#: admin/pages-guide.php:1128
 #, php-format
 msgid "Check the address for typos: %s"
 msgstr "Controlla che l’indirizzo non contenga errori di battitura: %s"
 
-#: admin/pages-guide.php:1134
+#: admin/pages-guide.php:1133
 msgid "The DNS records of the sender domain have a problem. Receiving servers may filter your emails out because of it."
 msgstr "Le voci DNS del dominio del mittente hanno un problema. Per questo i server di destinazione potrebbero filtrare le tue email."
 
-#: admin/pages-guide.php:1135
+#: admin/pages-guide.php:1134
 msgid "Check the DNS records of the sender domain. If an entry can be improved, receiving servers may filter your emails out."
 msgstr "Controlla le voci DNS del dominio del mittente. Se una voce si può migliorare, i server di destinazione potrebbero filtrare le tue email."
 
-#: admin/pages-guide.php:1136
+#: admin/pages-guide.php:1135
 msgid "The check found no problem in the DNS records, so they are probably not the reason."
 msgstr "Il controllo non ha trovato problemi nelle voci DNS, quindi probabilmente non sono loro la causa."
 
-#: admin/pages-guide.php:1142
+#: admin/pages-guide.php:1141
 msgid "Send the test to an address at another provider. If it arrives there, the provider of the first address probably filters your emails out."
 msgstr "Invia il test a un indirizzo presso un altro provider. Se lì arriva, probabilmente è il provider del primo indirizzo che filtra le tue email."
 
-#: admin/pages-guide.php:1149
+#: admin/pages-guide.php:1148
 msgid "Continue without confirmation"
 msgstr "Continua senza conferma"
 
-#: admin/pages-guide.php:1170
+#: admin/pages-guide.php:1169
 msgid "Who should know when an email fails?"
 msgstr "Chi va avvisato quando un’email fallisce?"
 
-#: admin/pages-guide.php:1171
+#: admin/pages-guide.php:1170
 msgid "Nobody notices a missing email on their own. This address gets a message with the reason."
 msgstr "Nessuno si accorge da solo di un’email mancante. Questo indirizzo riceve un messaggio con il motivo."
 
-#: admin/pages-guide.php:1180 admin/pages-options.php:155
+#: admin/pages-guide.php:1179 admin/pages-options.php:155
 msgid "Send alerts to"
 msgstr "Invia gli avvisi a"
 
-#: admin/pages-guide.php:1183 admin/pages-options.php:170
+#: admin/pages-guide.php:1182 admin/pages-options.php:170
 msgid "If the mail server itself has a problem, this message does not arrive either. WordPress then shows the problem in the dashboard after you sign in."
 msgstr "Se il problema è nel server di posta stesso, non arriva nemmeno questo messaggio. In quel caso WordPress mostra il problema nella Bacheca dopo l’accesso."
 
-#: admin/pages-guide.php:1185
+#: admin/pages-guide.php:1184
 msgid "Keep the content of failed emails encrypted, so they can be sent again"
 msgstr "Conserva in forma crittografata il contenuto delle email fallite, per poterle inviare di nuovo"
 
-#: admin/pages-guide.php:1188
+#: admin/pages-guide.php:1187
 msgid "Turn on alerts"
 msgstr "Attiva avvisi"
 
-#: admin/pages-guide.php:1190
+#: admin/pages-guide.php:1189
 msgid "Finish without alerts"
 msgstr "Concludi senza avvisi"
 
-#: admin/pages-guide.php:1236
+#: admin/pages-guide.php:1235
 msgid "How should emails go out if the main connection fails?"
 msgstr "Come devono partire le email se la connessione principale non funziona?"
 
-#: admin/pages-guide.php:1237
+#: admin/pages-guide.php:1236
 msgid "Choose another provider if you can. Then an outage does not stop both."
 msgstr "Se puoi, scegli un altro provider. Così un guasto non blocca entrambe le connessioni."
 
-#: admin/pages-guide.php:1275
+#: admin/pages-guide.php:1274
 msgid "Connect the second mail server"
 msgstr "Collega il secondo server di posta"
 
 #. translators: %s: name of a mail provider or mail service.
-#: admin/pages-guide.php:1277
+#: admin/pages-guide.php:1276
 #, php-format
 msgid "Connect %s as backup"
 msgstr "Collega %s come riserva"
 
-#: admin/pages-guide.php:1279
+#: admin/pages-guide.php:1278
 msgid "Emails that go out this way carry the address of this mailbox as sender."
 msgstr "Le email inviate in questo modo hanno come mittente l’indirizzo di questa casella."
 
-#: admin/pages-guide.php:1290 admin/pages-options.php:898
+#: admin/pages-guide.php:1289 admin/pages-options.php:898
 #: admin/pages-setup.php:385 admin/pages-setup.php:455
 #: admin/pages-setup.php:902 admin/pages-setup.php:1025
 #: includes/guidance.php:907 includes/guidance.php:915
 msgid "Sender address"
 msgstr "Indirizzo mittente"
 
-#: admin/pages-guide.php:1312
+#: admin/pages-guide.php:1311
 msgid "Save and test"
 msgstr "Salva e prova"
 
-#: admin/pages-guide.php:1327
+#: admin/pages-guide.php:1326
 msgid "Your backup connection"
 msgstr "La tua connessione di riserva"
 
 #. translators: %s: name of a connection.
-#: admin/pages-guide.php:1330
+#: admin/pages-guide.php:1329
 #, php-format
 msgid "“%s” takes over if the main connection fails. The test email only uses this connection."
 msgstr "“%s” interviene se la connessione principale non funziona. L’email di prova usa solo questa connessione."
 
-#: admin/pages-guide.php:1340
+#: admin/pages-guide.php:1339
 msgid "To the overview"
 msgstr "Alla panoramica"
 
-#: admin/pages-guide.php:1407
+#: admin/pages-guide.php:1406
 msgid "Not chosen yet"
 msgstr "Non ancora scelto"
 
 #. translators: %s: name of a mail provider or mail service.
-#: admin/pages-guide.php:1409
+#: admin/pages-guide.php:1408
 #, php-format
 msgid "goes via %s"
 msgstr "passa da %s"
 
-#: admin/pages-guide.php:1413 admin/pages-log.php:802
+#: admin/pages-guide.php:1412 admin/pages-log.php:802
 msgid "Preview of the email"
 msgstr "Anteprima dell’email"
 
-#: admin/pages-guide.php:1418
+#: admin/pages-guide.php:1417
 msgid "No sender yet"
 msgstr "Mittente da inserire"
 
-#: admin/pages-guide.php:1422
+#: admin/pages-guide.php:1421
 msgid "No recipient yet"
 msgstr "Destinatario da inserire"
 
-#: admin/pages-guide.php:1422
+#: admin/pages-guide.php:1421
 msgid "To"
 msgstr "A"
 
-#: admin/pages-guide.php:1429
+#: admin/pages-guide.php:1428
 msgid "Sending …"
 msgstr "Invio in corso …"
 
-#: admin/pages-guide.php:1517 admin/pages-setup.php:774 includes/health.php:165
+#: admin/pages-guide.php:1516 admin/pages-setup.php:774 includes/health.php:165
 msgid "Change the setup"
 msgstr "Modifica la configurazione"
 
-#: admin/pages-guide.php:1548
+#: admin/pages-guide.php:1547
 msgid "accepted in the last 7 days"
 msgstr "accettate negli ultimi 7 giorni"
 
-#: admin/pages-guide.php:1549
+#: admin/pages-guide.php:1548
 msgid "not sent in the last 7 days"
 msgstr "non inviate negli ultimi 7 giorni"
 
-#: admin/pages-guide.php:1550
+#: admin/pages-guide.php:1549
 msgid "DNS records"
 msgstr "Voci DNS"
 
-#: admin/pages-guide.php:1561
+#: admin/pages-guide.php:1560
 msgid "Sends through"
 msgstr "Invio tramite"
 
-#: admin/pages-guide.php:1567 admin/pages-log.php:342 admin/pages-setup.php:789
+#: admin/pages-guide.php:1566 admin/pages-log.php:342 admin/pages-setup.php:789
 #: admin/pages-setup.php:824 admin/pages-setup.php:914
 #: admin/pages-setup.php:920
 msgid "Backup connection"
 msgstr "Connessione di riserva"
 
-#: admin/pages-guide.php:1568 admin/pages-setup.php:937
+#: admin/pages-guide.php:1567 admin/pages-setup.php:937
 msgid "Routing rules"
 msgstr "Regole di instradamento"
 
-#: admin/pages-guide.php:1569 admin/pages-options.php:598
+#: admin/pages-guide.php:1568 admin/pages-options.php:598
 msgid "Send limit"
 msgstr "Limite di invio"
 
 #. translators: 1: number of emails, 2: period, for example “hour”.
-#: admin/pages-guide.php:1574 admin/pages-options.php:563
+#: admin/pages-guide.php:1573 admin/pages-options.php:563
 #, php-format
 msgid "%1$s per %2$s"
 msgstr "%1$s ogni %2$s"
 
-#: admin/pages-guide.php:1583
+#: admin/pages-guide.php:1582
 msgid "At a glance"
 msgstr "In breve"
 
-#: admin/pages-guide.php:1590
+#: admin/pages-guide.php:1589
 msgid "Change"
 msgstr "Modifica"
 
-#: admin/pages-guide.php:1606
+#: admin/pages-guide.php:1605
 msgid "Nobody is told when an email fails."
 msgstr "Nessuno viene avvisato quando un’email fallisce."
 
 #. translators: %s: name of a connection.
-#: admin/pages-guide.php:1626
+#: admin/pages-guide.php:1625
 #, php-format
 msgid "“%s” takes over if the main connection fails."
 msgstr "“%s” interviene se la connessione principale non funziona."
 
-#: admin/pages-guide.php:1638
+#: admin/pages-guide.php:1637
 msgid "None. If your mail provider has an outage, emails wait for another attempt."
 msgstr "Nessuna. Se il tuo provider di posta ha un guasto, le email attendono un nuovo tentativo."
 
-#: admin/pages-guide.php:1639
+#: admin/pages-guide.php:1638
 msgid "None. If your mail provider has an outage, emails are not sent."
 msgstr "Nessuna. Se il tuo provider di posta ha un guasto, le email non vengono inviate."
 
-#: admin/pages-guide.php:1641
+#: admin/pages-guide.php:1640
 msgid "An alert by email does not arrive then either."
 msgstr "In quel caso non arriva nemmeno un avviso via email."
 
 #. translators: %s: number of rules.
-#: admin/pages-guide.php:1657
+#: admin/pages-guide.php:1656
 #, php-format
 msgid "%s rule sends certain emails another way. The test email does not use it."
 msgid_plural "%s rules send certain emails another way. The test email does not use them."
 msgstr[0] "%s regola invia alcune email in un altro modo. L’email di prova non la usa."
 msgstr[1] "%s regole inviano alcune email in un altro modo. L’email di prova non le usa."
 
-#: admin/pages-guide.php:1672
+#: admin/pages-guide.php:1671
 msgid "Recent emails"
 msgstr "Email recenti"
 
@@ -1653,7 +1676,7 @@ msgstr "Email recenti"
 msgid "No emails yet. As soon as WordPress sends one, it appears here."
 msgstr "Ancora nessuna email. Appena WordPress ne invia una, compare qui."
 
-#: admin/pages-log.php:94 includes/health.php:427
+#: admin/pages-log.php:94 includes/health.php:435
 msgid "This plugin does not send or log any emails at the moment. Set up a sending method and turn on sending."
 msgstr "Al momento questo plugin non invia e non registra email. Configura un metodo di invio e attiva l’invio."
 
@@ -1787,7 +1810,7 @@ msgstr "Pagina %1$d di %2$d"
 msgid "Next"
 msgstr "Successiva"
 
-#: admin/pages-log.php:280 includes/alerts.php:887 includes/shop.php:188
+#: admin/pages-log.php:280 includes/alerts.php:929 includes/shop.php:188
 msgid "(no subject)"
 msgstr "(nessun oggetto)"
 
@@ -1900,7 +1923,7 @@ msgstr "Copia rifiutata dal server di posta"
 msgid "To %1$s · %2$s"
 msgstr "A %1$s · %2$s"
 
-#: admin/pages-log.php:506 includes/connections.php:638
+#: admin/pages-log.php:506 includes/connections.php:680
 msgid "Order"
 msgstr "Ordine"
 
@@ -2126,7 +2149,7 @@ msgstr "Email"
 msgid "Delivery confirmed"
 msgstr "Consegna confermata"
 
-#: admin/pages-log.php:1039 includes/alerts.php:915
+#: admin/pages-log.php:1039 includes/alerts.php:957
 #: includes/report-mail.php:161
 msgid "Undeliverable"
 msgstr "Non consegnabile"
@@ -2320,11 +2343,11 @@ msgstr "Incolla l’indirizzo del webhook in entrata del canale. Gli indirizzi v
 msgid "On"
 msgstr "Attivo"
 
-#: admin/pages-options.php:285
+#: admin/pages-options.php:285 admin/pages-renew.php:233
 msgid "Bot token"
 msgstr "Token del bot"
 
-#: admin/pages-options.php:287
+#: admin/pages-options.php:287 admin/pages-renew.php:241
 msgid "“Remove” also deletes the chat ID."
 msgstr "“Rimuovi” cancella anche l’ID della chat."
 
@@ -2340,7 +2363,7 @@ msgstr "Numero della chat o del gruppo, oppure il nome pubblico di un canale com
 msgid "Your own webhook address"
 msgstr "Indirizzo del tuo webhook"
 
-#: admin/pages-options.php:297
+#: admin/pages-options.php:297 admin/pages-renew.php:235
 msgid "Webhook bearer token"
 msgstr "Token bearer del webhook"
 
@@ -2352,11 +2375,11 @@ msgstr "Facoltativo. Viene inviato nell’header Authorization al tuo webhook."
 msgid "Account SID"
 msgstr "Account SID"
 
-#: admin/pages-options.php:304
+#: admin/pages-options.php:304 admin/pages-renew.php:234
 msgid "Auth token"
 msgstr "Auth token"
 
-#: admin/pages-options.php:307
+#: admin/pages-options.php:307 admin/pages-renew.php:242
 msgid "“Remove” also deletes the account SID and both numbers."
 msgstr "“Rimuovi” cancella anche l’Account SID e i due numeri."
 
@@ -2795,6 +2818,106 @@ msgstr "Plugin non attivo"
 #: admin/pages-options.php:980
 msgid "On, incomplete"
 msgstr "Attivo, incompleto"
+
+#: admin/pages-renew.php:79 includes/connections.php:106
+msgid "Main connection"
+msgstr "Connessione principale"
+
+#: admin/pages-renew.php:80 includes/health.php:105
+msgid "Additional connections"
+msgstr "Connessioni aggiuntive"
+
+#: admin/pages-renew.php:120
+msgid "After that you sign in at the provider once more, so the account is connected again."
+msgstr "Dopo accedi di nuovo presso il provider, così l’account è di nuovo collegato."
+
+#: admin/pages-renew.php:134
+msgid "Later"
+msgstr "Più tardi"
+
+#: admin/pages-renew.php:134
+msgid "Skip"
+msgstr "Salta"
+
+#: admin/pages-renew.php:139
+msgid "Content archived before the change stays encrypted and cannot be read. The entries of the email log are still there."
+msgstr "I contenuti archiviati prima del cambio restano crittografati e non sono leggibili. Le voci del registro email ci sono ancora."
+
+#: admin/pages-renew.php:153
+msgid "Enter the sign-in details for sending again"
+msgstr "Inserisci di nuovo i dati di accesso per l’invio"
+
+#: admin/pages-renew.php:154
+msgid "Enter the sign-in details of the additional connections again"
+msgstr "Inserisci di nuovo i dati di accesso delle connessioni aggiuntive"
+
+#: admin/pages-renew.php:155
+msgid "Enter the sign-in details for alerts again"
+msgstr "Inserisci di nuovo i dati di accesso per gli avvisi"
+
+#: admin/pages-renew.php:165
+msgid "Everything else is still saved. What you no longer need can be removed here."
+msgstr "Tutto il resto è ancora salvato. Ciò che non serve più si può rimuovere qui."
+
+#. translators: %s: name of a mail service.
+#: admin/pages-renew.php:171
+#, php-format
+msgid "This is about %s."
+msgstr "Si tratta di %s."
+
+#. translators: 1: name of the mail server, 2: user name of the mailbox.
+#: admin/pages-renew.php:173
+#, php-format
+msgid "This is about the mailbox %2$s at %1$s."
+msgstr "Si tratta della casella %2$s su %1$s."
+
+#: admin/pages-renew.php:175
+msgid "Server, sender and all other settings are still saved."
+msgstr "Server, mittente e tutte le altre impostazioni sono ancora salvati."
+
+#: admin/pages-renew.php:206
+msgid "“Remove” deletes this connection."
+msgstr "“Rimuovi” elimina questa connessione."
+
+#: admin/pages-renew.php:236
+msgid "Webhook address"
+msgstr "Indirizzo del webhook"
+
+#: admin/pages-renew.php:269
+msgid "Do you still have the former wp-config.php?"
+msgstr "Hai ancora il precedente wp-config.php?"
+
+#: admin/pages-renew.php:270
+msgid "Then you do not have to enter anything, and archived emails can be read again as well:"
+msgstr "Allora non devi inserire nulla e anche le email archiviate tornano leggibili:"
+
+#: admin/pages-renew.php:272
+msgid "Make a copy of the current wp-config.php."
+msgstr "Fai una copia del wp-config.php attuale."
+
+#: admin/pages-renew.php:273
+msgid "Copy the lines with AUTH_KEY, SECURE_AUTH_KEY, AUTH_SALT and SECURE_AUTH_SALT from the former file into the current one, and S_EDV_MAIL_KEY if it is there."
+msgstr "Copia le righe con AUTH_KEY, SECURE_AUTH_KEY, AUTH_SALT e SECURE_AUTH_SALT dal file precedente a quello attuale, e S_EDV_MAIL_KEY se presente."
+
+#: admin/pages-renew.php:274
+msgid "Sign in again. All users are signed out by this."
+msgstr "Accedi di nuovo. Tutti gli utenti vengono così disconnessi."
+
+#: admin/pages-renew.php:276
+msgid "Passwords you enter here before that, and what other plugins have encrypted since the change, cannot be read afterwards."
+msgstr "Le password inserite qui prima, e ciò che altri plugin hanno crittografato dopo il cambio, non saranno poi leggibili."
+
+#: admin/pages-renew.php:292
+msgid "New encryption key"
+msgstr "Nuova chiave di crittografia"
+
+#: admin/pages-renew.php:297
+msgid "done"
+msgstr "fatto"
+
+#: admin/pages-renew.php:297
+msgid "open"
+msgstr "da fare"
 
 #: admin/pages-setup.php:31
 msgid "SMTP server (mailbox)"
@@ -3309,7 +3432,7 @@ msgstr "Semplice"
 msgid "Expert"
 msgstr "Esperto"
 
-#: includes/alerts.php:45 includes/dns-check.php:706 includes/health.php:407
+#: includes/alerts.php:45 includes/dns-check.php:706 includes/health.php:415
 #: includes/overview.php:39
 msgid "Email"
 msgstr "Email"
@@ -3322,189 +3445,185 @@ msgstr "Webhook"
 msgid "SMS (Twilio)"
 msgstr "SMS (Twilio)"
 
-#: includes/alerts.php:179
+#: includes/alerts.php:214
 msgid "The connection chosen for alert emails is missing or cannot be used. No alert emails are sent until you choose another one in the “Alerts” tab."
 msgstr "La connessione scelta per le email di avviso manca o non può essere usata. Non vengono inviate email di avviso finché non ne scegli un’altra nella scheda “Avvisi”."
 
-#: includes/alerts.php:239
+#: includes/alerts.php:274
 msgid "SMS: account SID, auth token and both phone numbers in the format +491234567 are required."
 msgstr "SMS: sono richiesti Account SID, Auth token ed entrambi i numeri di telefono nel formato +491234567."
 
-#: includes/alerts.php:316
+#: includes/alerts.php:351
 msgid "Enter only one alert address. For several people, use the address of a group or a distribution list."
 msgstr "Inserisci un solo indirizzo per gli avvisi. Per più persone, usa l’indirizzo di un gruppo o di una lista di distribuzione."
 
-#: includes/alerts.php:317
+#: includes/alerts.php:352
 msgid "The alert address is not a valid email address."
 msgstr "L’indirizzo per gli avvisi non è un indirizzo email valido."
 
 #. translators: %s: name of the alert channel.
-#: includes/alerts.php:341
+#: includes/alerts.php:376
 #, php-format
 msgid "%s: the address must start with https://."
 msgstr "%s: l’indirizzo deve iniziare con https://."
 
-#: includes/alerts.php:360
+#: includes/alerts.php:402
 msgid "The address of the webhook has changed. The saved token was removed. Enter it again if the new address needs one."
 msgstr "L’indirizzo del webhook è cambiato. Il token salvato è stato rimosso. Inseriscilo di nuovo se il nuovo indirizzo ne richiede uno."
 
-#: includes/alerts.php:363
+#: includes/alerts.php:405
 msgid "The webhook token contains characters that are not allowed in a bearer token."
 msgstr "Il token del webhook contiene caratteri non consentiti in un token bearer."
 
-#: includes/alerts.php:391
+#: includes/alerts.php:433
 msgid "SMS: the account SID begins with AC, followed by 32 letters and digits. The previous value was kept."
 msgstr "SMS: l’Account SID inizia con AC, seguito da 32 lettere e cifre. Il valore precedente è stato mantenuto."
 
-#: includes/alerts.php:395
+#: includes/alerts.php:437
 msgid "SMS: the sender number needs the format +491234567. The previous value was kept."
 msgstr "SMS: il numero del mittente richiede il formato +491234567. Il valore precedente è stato mantenuto."
 
-#: includes/alerts.php:399
+#: includes/alerts.php:441
 msgid "SMS: the recipient number needs the format +491234567. The previous value was kept."
 msgstr "SMS: il numero del destinatario richiede il formato +491234567. Il valore precedente è stato mantenuto."
 
-#: includes/alerts.php:434
+#: includes/alerts.php:476
 msgid "Telegram: the bot token does not have the format that BotFather issues, for example 123456789:AA…"
 msgstr "Telegram: il token del bot non ha il formato rilasciato da BotFather, per esempio 123456789:AA…"
 
-#: includes/alerts.php:439
+#: includes/alerts.php:481
 msgid "Telegram: the chat ID is a number, for groups with a leading minus, or the public name of a channel such as @mychannel."
 msgstr "Telegram: l’ID della chat è un numero, preceduto dal segno meno per i gruppi, oppure il nome pubblico di un canale come @miocanale."
 
-#: includes/alerts.php:445
+#: includes/alerts.php:487
 msgid "Telegram: bot token and chat ID are both required."
 msgstr "Telegram: servono sia il token del bot sia l’ID della chat."
 
-#: includes/alerts.php:660
+#: includes/alerts.php:702
 msgid "No alert sent yet."
 msgstr "Nessun avviso inviato finora."
 
 #. translators: %s: result of the test alert.
-#: includes/alerts.php:666
+#: includes/alerts.php:708
 #, php-format
 msgid "Test alert: %s"
 msgstr "Avviso di prova: %s"
 
 #. translators: %s: reason, for example “Sign-in failed”.
-#: includes/alerts.php:678
+#: includes/alerts.php:720
 #, php-format
 msgid "The alert email could not be sent: %s"
 msgstr "Non è stato possibile inviare l’email di avviso: %s"
 
-#: includes/alerts.php:683
+#: includes/alerts.php:725
 msgid "Accepted by the receiving service."
 msgstr "Accettato dal servizio ricevente."
 
-#: includes/alerts.php:684
+#: includes/alerts.php:726
 msgid "It is unclear whether the receiving service accepted the alert. It is not repeated, so that it does not arrive twice. The events are in the email log."
 msgstr "Non è chiaro se il servizio ricevente abbia preso in carico l’avviso. L’avviso non viene ripetuto, in modo che non arrivi due volte. Gli eventi sono nel registro email."
 
-#: includes/alerts.php:685
+#: includes/alerts.php:727
 msgid "The receiving service could not be reached. Check the address and whether the web server may open HTTPS connections."
 msgstr "Non è stato possibile raggiungere il servizio ricevente. Controlla l’indirizzo e se il server web può aprire connessioni HTTPS."
 
-#: includes/alerts.php:686
+#: includes/alerts.php:728
 msgid "WordPress does not connect to this address. Check the spelling. Only addresses on the public internet with port 443 or 8080 are possible."
 msgstr "WordPress non si connette a questo indirizzo. Controlla come è scritto. Sono ammessi solo indirizzi pubblici su Internet con porta 443 o 8080."
 
-#: includes/alerts.php:687
+#: includes/alerts.php:729
 msgid "This website blocks connections to this service. Check WP_HTTP_BLOCK_EXTERNAL in wp-config.php and plugins that restrict connections."
 msgstr "Questo sito blocca le connessioni a questo servizio. Controlla WP_HTTP_BLOCK_EXTERNAL in wp-config.php e i plugin che limitano le connessioni."
 
-#: includes/alerts.php:688
+#: includes/alerts.php:730
 msgid "The alert email could not be sent. Check the connection chosen for alert emails."
 msgstr "Non è stato possibile inviare l’email di avviso. Controlla la connessione scelta per le email di avviso."
 
-#: includes/alerts.php:690
+#: includes/alerts.php:732
 msgid "The alert was not sent, because the database could not record it. It is tried again later."
 msgstr "L’avviso non è stato inviato, perché il database non è riuscito a registrarlo. Verrà ritentato più tardi."
 
-#: includes/alerts.php:691
+#: includes/alerts.php:733
 msgid "The channel is not completely configured. Enter the missing details and save."
 msgstr "Il canale non è configurato completamente. Inserisci i dati mancanti e salva."
 
-#: includes/alerts.php:692
+#: includes/alerts.php:734
 msgid "Telegram does not deliver to this chat yet. Open the chat with your bot in Telegram and tap “Start” or send it any message. For a group, add the bot to the group first. Then send the test again. If it still fails, check the chat ID."
 msgstr "Telegram non consegna ancora in questa chat. Apri la chat con il tuo bot in Telegram e tocca “Avvia” oppure inviagli un messaggio qualsiasi. Per un gruppo, aggiungi prima il bot al gruppo. Poi invia di nuovo il test. Se non funziona ancora, controlla l’ID della chat."
 
-#: includes/alerts.php:693
+#: includes/alerts.php:735
 msgid "The bot is not allowed to write to this chat. Unblock the bot in Telegram or tap “Start” in the chat with it. In a group or channel, add the bot again and allow it to write. Then send the test again."
 msgstr "Il bot non può scrivere in questa chat. Sblocca il bot in Telegram o tocca “Avvia” nella chat con lui. In un gruppo o canale aggiungi di nuovo il bot e consentigli di scrivere. Poi invia di nuovo il test."
 
-#: includes/alerts.php:694
+#: includes/alerts.php:736
 msgid "Telegram does not accept the bot token. Copy the token again from BotFather and save it."
 msgstr "Telegram non accetta il token del bot. Copia di nuovo il token da BotFather e salvalo."
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:706
+#: includes/alerts.php:748
 #, php-format
 msgid "The receiving service refused the message (status %d). Check the address, the phone numbers or the chat ID."
 msgstr "Il servizio ricevente ha rifiutato il messaggio (stato %d). Controlla l’indirizzo, i numeri di telefono o l’ID della chat."
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:708
+#: includes/alerts.php:750
 #, php-format
 msgid "The receiving service refused the sign-in details (status %d). Check the address, the token or the account details of this channel."
 msgstr "Il servizio ricevente ha rifiutato i dati di accesso (stato %d). Controlla l’indirizzo, il token o i dati dell’account di questo canale."
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:710
+#: includes/alerts.php:752
 #, php-format
 msgid "The receiving service does not know this address or account (status %d). Check the saved data or create a new webhook."
 msgstr "Il servizio ricevente non conosce questo indirizzo o account (stato %d). Controlla i dati salvati o crea un nuovo webhook."
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:712
+#: includes/alerts.php:754
 #, php-format
 msgid "The receiving service accepts no more messages at the moment (status %d). Real alerts are tried again automatically. Repeat a test alert later."
 msgstr "Il servizio ricevente non accetta altri messaggi in questo momento (stato %d). Gli avvisi veri vengono ritentati automaticamente. Ripeti più tardi l’avviso di prova."
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:714
+#: includes/alerts.php:756
 #, php-format
 msgid "The receiving service reports a problem of its own (status %d). Real alerts are tried again automatically. Repeat a test alert later."
 msgstr "Il servizio ricevente segnala un proprio problema (stato %d). Gli avvisi veri vengono ritentati automaticamente. Ripeti più tardi l’avviso di prova."
 
 #. translators: %d: HTTP status code.
-#: includes/alerts.php:716
+#: includes/alerts.php:758
 #, php-format
 msgid "The receiving service answered with status %d. Check the saved data of this channel."
 msgstr "Il servizio ricevente ha risposto con lo stato %d. Controlla i dati salvati di questo canale."
 
-#: includes/alerts.php:885
+#: includes/alerts.php:927
 msgid "see the email log"
 msgstr "vedi il registro email"
 
 #. translators: %s: address of the website.
-#: includes/alerts.php:905
+#: includes/alerts.php:947
 #, php-format
 msgid "Mail by Schönfelder EDV test alert from %s. The alert channel works."
 msgstr "Avviso di prova di Mail by Schönfelder EDV da %s. Il canale di avviso funziona."
 
-#: includes/alerts.php:916
+#: includes/alerts.php:958
 msgid "Sent through the backup connection"
 msgstr "Inviate tramite la connessione di riserva"
 
 #. translators: 1: address of the website, 2: number of emails.
-#: includes/alerts.php:925
+#: includes/alerts.php:967
 #, php-format
 msgid "Mail by Schönfelder EDV alert from %1$s: %2$d email needs attention."
 msgid_plural "Mail by Schönfelder EDV alert from %1$s: %2$d emails need attention."
 msgstr[0] "Mail by Schönfelder EDV, avviso da %1$s: %2$d email richiede attenzione."
 msgstr[1] "Mail by Schönfelder EDV, avviso da %1$s: %2$d email richiedono attenzione."
 
-#: includes/alerts.php:975
+#: includes/alerts.php:1017
 msgid "Mail by Schönfelder EDV alert"
 msgstr "Avviso di Mail by Schönfelder EDV"
 
 #: includes/cli.php:60
 msgid "There is no usable connection with this name. Check the name and its sign-in details."
 msgstr "Non esiste una connessione utilizzabile con questo nome. Controlla il nome e i suoi dati di accesso."
-
-#: includes/connections.php:106
-msgid "Main connection"
-msgstr "Connessione principale"
 
 #. translators: %s: name of a connection.
 #: includes/connections.php:167
@@ -3528,185 +3647,185 @@ msgstr[1] "%s regole di instradamento portano a questa connessione e vengono eli
 msgid "The alert emails use it and no longer arrive until another connection is chosen."
 msgstr "Le email di avviso la usano e non arrivano più finché non si sceglie un’altra connessione."
 
-#: includes/connections.php:419 includes/transfer.php:329
+#: includes/connections.php:461 includes/transfer.php:329
 msgid "The maximum number of additional connections is reached."
 msgstr "È stato raggiunto il numero massimo di connessioni aggiuntive."
 
 #. translators: %d: number of the rule.
-#: includes/connections.php:461 includes/transfer.php:335
+#: includes/connections.php:503 includes/transfer.php:335
 #, php-format
 msgid "Rule %d was not saved because the value is empty."
 msgstr "La regola %d non è stata salvata perché il valore è vuoto."
 
 #. translators: %d: number of rules.
-#: includes/connections.php:468
+#: includes/connections.php:510
 #, php-format
 msgid "At most %d routing rules are possible. Further rules were not saved."
 msgstr "Sono possibili al massimo %d regole di instradamento. Le altre regole non sono state salvate."
 
 #. translators: %d: number of the rule.
-#: includes/connections.php:476
+#: includes/connections.php:518
 #, php-format
 msgid "Rule %d was not saved because no condition is chosen. Choose what the rule checks, for example “Subject contains”."
 msgstr "La regola %d non è stata salvata perché non è stata scelta nessuna condizione. Scegli cosa controlla la regola, per esempio “L’oggetto contiene”."
 
 #. translators: %d: number of characters.
-#: includes/connections.php:484
+#: includes/connections.php:526
 #, php-format
 msgid "The text to look for in a routing rule was shortened to %d characters."
 msgstr "Il testo da cercare di una regola di instradamento è stato accorciato a %d caratteri."
 
 #. translators: %d: number of the rule.
-#: includes/connections.php:492
+#: includes/connections.php:534
 #, php-format
 msgid "Rule %d was skipped because its condition or connection is not available."
 msgstr "La regola %d è stata saltata perché la sua condizione o connessione non è disponibile."
 
 #. translators: 1: number of the rule, 2: what is wrong with it.
-#: includes/connections.php:501
+#: includes/connections.php:543
 #, php-format
 msgid "Rule %1$d: %2$s"
 msgstr "Regola %1$d: %2$s"
 
-#: includes/connections.php:524
+#: includes/connections.php:566
 msgid "New connection"
 msgstr "Nuova connessione"
 
-#: includes/connections.php:527 includes/providers.php:199
+#: includes/connections.php:569 includes/providers.php:199
 #: includes/settings.php:1176
 msgid "Choose a valid sending method."
 msgstr "Scegli un metodo di invio valido."
 
 #. translators: %s: name of the connection.
-#: includes/connections.php:533
+#: includes/connections.php:575
 #, php-format
 msgid "Connection “%s”: the sender address is not a valid email address."
 msgstr "Connessione “%s”: l’indirizzo mittente non è un indirizzo email valido."
 
 #. translators: 1: name of the connection, 2: problem found.
-#: includes/connections.php:549 includes/connections.php:575
+#: includes/connections.php:591 includes/connections.php:617
 #, php-format
 msgid "Connection “%1$s”: %2$s"
 msgstr "Connessione “%1$s”: %2$s"
 
-#: includes/connections.php:566
+#: includes/connections.php:608
 msgid "Enter the SMTP server."
 msgstr "Inserisci il server SMTP."
 
-#: includes/connections.php:567 includes/settings.php:1318
+#: includes/connections.php:609 includes/settings.php:1318
 msgid "The SMTP server is not a valid host name."
 msgstr "Il server SMTP non è un nome host valido."
 
-#: includes/connections.php:569 includes/settings.php:1326
+#: includes/connections.php:611 includes/settings.php:1326
 msgid "Choose a valid encryption and sign-in method."
 msgstr "Scegli una crittografia e un metodo di accesso validi."
 
 #. translators: %s: name of the connection.
-#: includes/connections.php:580
+#: includes/connections.php:622
 #, php-format
 msgid "Connection “%s”: user name and password are required."
 msgstr "Connessione “%s”: nome utente e password sono obbligatori."
 
 #. translators: %s: name of the connection.
-#: includes/connections.php:586
+#: includes/connections.php:628
 #, php-format
 msgid "Connection “%s”: a sign-in without encryption is only allowed for a local relay."
 msgstr "Connessione “%s”: un accesso senza crittografia è consentito solo per un relay locale."
 
-#: includes/connections.php:631
+#: includes/connections.php:673
 msgid "Subject contains"
 msgstr "L’oggetto contiene"
 
-#: includes/connections.php:632
+#: includes/connections.php:674
 msgid "The subject contains this text somewhere. Upper and lower case do not matter."
 msgstr "L’oggetto contiene questo testo in qualsiasi punto. Maiuscole e minuscole non contano."
 
-#: includes/connections.php:633
+#: includes/connections.php:675
 msgid "Invoice"
 msgstr "Fattura"
 
-#: includes/connections.php:636
+#: includes/connections.php:678
 msgid "Message contains"
 msgstr "Il messaggio contiene"
 
-#: includes/connections.php:637
+#: includes/connections.php:679
 msgid "The text of the email contains this text somewhere. Upper and lower case do not matter."
 msgstr "Il testo dell’email contiene questo testo in qualsiasi punto. Maiuscole e minuscole non contano."
 
-#: includes/connections.php:641
+#: includes/connections.php:683
 msgid "Plugin or theme is"
 msgstr "Il plugin o il tema è"
 
-#: includes/connections.php:642
+#: includes/connections.php:684
 msgid "The email comes from this plugin or theme. Choose it from the list. “WordPress” stands for emails that WordPress sends itself."
 msgstr "L’email proviene da questo plugin o tema. Sceglilo dall’elenco. “WordPress” indica le email di WordPress stesso."
 
-#: includes/connections.php:646
+#: includes/connections.php:688
 msgid "All recipients at the domain"
 msgstr "Tutti i destinatari del dominio"
 
-#: includes/connections.php:647
+#: includes/connections.php:689
 msgid "Every recipient address is at exactly this domain. Subdomains do not count. Upper and lower case do not matter."
 msgstr "Ogni indirizzo destinatario appartiene esattamente a questo dominio. I sottodomini non contano. Maiuscole e minuscole non contano."
 
-#: includes/connections.php:651
+#: includes/connections.php:693
 msgid "Single recipient is"
 msgstr "L’unico destinatario è"
 
-#: includes/connections.php:652
+#: includes/connections.php:694
 msgid "The email goes to exactly one recipient with this address. Upper and lower case do not matter."
 msgstr "L’email va a un solo destinatario con questo indirizzo. Maiuscole e minuscole non contano."
 
-#: includes/connections.php:656
+#: includes/connections.php:698
 msgid "Sender address is"
 msgstr "L’indirizzo mittente è"
 
-#: includes/connections.php:657
+#: includes/connections.php:699
 msgid "The sender address of the email is exactly this address. Upper and lower case do not matter."
 msgstr "L’indirizzo mittente dell’email è esattamente questo indirizzo. Maiuscole e minuscole non contano."
 
-#: includes/connections.php:715
+#: includes/connections.php:757
 msgid "Enter a domain name here, for example customer.com. To look for a word in the subject, choose “Subject contains”."
 msgstr "Inserisci qui un nome di dominio, per esempio cliente.it. Per cercare una parola nell’oggetto, scegli “L’oggetto contiene”."
 
-#: includes/connections.php:720
+#: includes/connections.php:762
 msgid "Enter a complete email address here, for example info@customer.com."
 msgstr "Inserisci qui un indirizzo email completo, per esempio info@cliente.it."
 
-#: includes/connections.php:727
+#: includes/connections.php:769
 msgid "Every email gets the main sender address at the moment, so this rule does not match. Turn off “Use this address for every email, even if a plugin sets another one” in the “Setup” tab if other senders should stay."
 msgstr "Al momento ogni email riceve l’indirizzo mittente principale, quindi questa regola non si applica. Disattiva “Usa questo indirizzo per ogni email, anche se un plugin ne imposta un altro” nella scheda “Configurazione” se altri mittenti devono restare."
 
-#: includes/connections.php:731
+#: includes/connections.php:773
 msgid "Enter the folder name of a plugin or theme here, for example woocommerce."
 msgstr "Inserisci qui il nome della cartella di un plugin o tema, per esempio woocommerce."
 
-#: includes/connections.php:737
+#: includes/connections.php:779
 msgid "No installed plugin or theme uses this folder. The rule applies once a plugin or theme with this folder is installed."
 msgstr "Nessun plugin o tema installato usa questa cartella. La regola si applicherà appena sarà installato un plugin o tema con questa cartella."
 
 #. translators: 1: number of the rule, 2: condition, 3: value the rule looks for.
-#: includes/connections.php:750
+#: includes/connections.php:792
 #, php-format
 msgid "rule %1$d: %2$s “%3$s”"
 msgstr "regola %1$d: %2$s “%3$s”"
 
-#: includes/connections.php:789
+#: includes/connections.php:831
 msgid "Web server (PHP mail)"
 msgstr "Server web (PHP mail)"
 
-#: includes/connections.php:808 includes/connections.php:1013
+#: includes/connections.php:850 includes/connections.php:1055
 msgid "This saved connection does not exist any more. Choose another sending method."
 msgstr "Questa connessione salvata non esiste più. Scegli un altro metodo di invio."
 
 #. translators: %s: name of a constant in wp-config.php.
-#: includes/connections.php:816
+#: includes/connections.php:858
 #, php-format
 msgid "%s in wp-config.php sets data of the main connection and takes precedence over this saved connection. Nothing was changed. The operator of the website has to change or remove the constant first."
 msgstr "%s in wp-config.php imposta dati della connessione principale e ha la precedenza su questa connessione salvata. Non è stato modificato nulla. Il gestore del sito web deve prima modificare o rimuovere la costante."
 
 #. translators: 1: number of the rule, 2: name of a connection.
-#: includes/connections.php:1033
+#: includes/connections.php:1075
 #, php-format
 msgid "Rule %1$d chose the connection “%2$s”, which cannot be used."
 msgstr "La regola %1$d ha scelto la connessione “%2$s”, che non può essere usata."
@@ -3857,7 +3976,7 @@ msgstr "È stato possibile verificare solo in parte le voci DNS del dominio del 
 msgid "No problem was found in the DNS records of the sender domain that were checked"
 msgstr "Nessun problema trovato nelle voci DNS del dominio del mittente che sono state controllate"
 
-#: includes/dns-check.php:712 includes/health.php:415
+#: includes/dns-check.php:712 includes/health.php:423
 msgid "Open Mail by Schönfelder EDV"
 msgstr "Apri Mail by Schönfelder EDV"
 
@@ -4592,10 +4711,6 @@ msgstr "In questo momento le email di questo sito web falliscono (%s)."
 msgid "Once the problem is fixed, send a test email. This notice then disappears."
 msgstr "Dopo aver risolto il problema, invia un’email di prova. Questa segnalazione poi scomparirà."
 
-#: includes/health.php:105
-msgid "Additional connections"
-msgstr "Connessioni aggiuntive"
-
 #: includes/health.php:106 includes/queue.php:117
 msgid "Waiting"
 msgstr "In attesa"
@@ -4672,69 +4787,77 @@ msgid "This website sends its emails"
 msgstr "Questo sito invia le sue email"
 
 #. translators: %s: list of plugin names.
-#: includes/health.php:301
+#: includes/health.php:302
 #, php-format
 msgid "Another mail plugin is active: %s. Only one plugin should send emails. Deactivate the other one."
 msgstr "È attivo un altro plugin per le email: %s. Solo un plugin dovrebbe inviare le email. Disattiva l’altro."
 
-#: includes/health.php:306
+#: includes/health.php:309
 msgid "Sending is turned on, but the connection is incomplete. Emails fail until the sending method, sender address and sign-in details are complete."
 msgstr "L’invio è attivo, ma la connessione è incompleta. Le email falliscono finché metodo di invio, indirizzo mittente e dati di accesso non sono completi."
 
-#: includes/health.php:309
+#: includes/health.php:312
 msgid "S_EDV_MAIL_KEY in wp-config.php is not a valid encryption key. It must be 32 random bytes in base64 notation. Until it is corrected, passwords and email content cannot be stored or read."
 msgstr "S_EDV_MAIL_KEY in wp-config.php non è una chiave di crittografia valida. Deve essere composta da 32 byte casuali in notazione base64. Finché non viene corretta, password e contenuti delle email non possono essere salvati né letti."
 
-#: includes/health.php:311
+#: includes/health.php:314
 msgid "The WordPress keys of this website are stored in the database and not in wp-config.php. A copy of the database is then enough to read saved passwords and archived emails. Set the WordPress keys and salts, or S_EDV_MAIL_KEY, in wp-config.php."
 msgstr "Le chiavi di questo sito web sono salvate nel database e non in wp-config.php. Una copia del database basta quindi per leggere le password salvate e le email archiviate. Imposta le chiavi e i salt di WordPress, oppure S_EDV_MAIL_KEY, in wp-config.php."
 
-#: includes/health.php:314
+#: includes/health.php:317
 msgid "S_EDV_MAIL_PASSWORD in wp-config.php is not used. It is only sent to the server named by S_EDV_MAIL_HOST in wp-config.php or by the network defaults. Emails fail until the server matches or a password is saved."
 msgstr "S_EDV_MAIL_PASSWORD in wp-config.php non viene usata. Viene inviata solo al server indicato da S_EDV_MAIL_HOST in wp-config.php o dai valori predefiniti del network. Le email falliscono finché il server non corrisponde o non viene salvata una password."
 
-#: includes/health.php:317
+#: includes/health.php:320
 msgid "S_EDV_MAIL_API_KEY in wp-config.php is not used. On this website it is only sent to the mail service named by S_EDV_MAIL_API_SERVICE in wp-config.php. Without a matching service the saved key counts, and if no key is saved, emails fail."
 msgstr "S_EDV_MAIL_API_KEY in wp-config.php non viene usata. Su questo sito web la chiave viene inviata solo al servizio di posta indicato da S_EDV_MAIL_API_SERVICE in wp-config.php. Senza un servizio corrispondente vale la chiave salvata e, se non è salvata alcuna chiave, le email falliscono."
 
-#: includes/health.php:320
+#: includes/health.php:323
 msgid "Another plugin has replaced the mailer of WordPress. Emails that go through it are not sent or logged by Mail by Schönfelder EDV. Deactivate the other mail plugin."
 msgstr "Un altro plugin ha sostituito il sistema di invio di WordPress. Le email che passano da lì non vengono inviate né registrate da Mail by Schönfelder EDV. Disattiva l’altro plugin per le email."
 
-#: includes/health.php:329
+#: includes/health.php:332
 msgid "Emails travel to the SMTP server without encryption. Use this only for a mail relay inside your own network."
 msgstr "Le email arrivano al server SMTP senza crittografia. Usa questa impostazione solo per un relay di posta nella tua rete."
 
-#: includes/health.php:335
+#: includes/health.php:337
 msgid "Connections (expert view)"
 msgstr "Connessioni (vista Esperto)"
 
 #. translators: %s: names of the tabs with affected passwords.
-#: includes/health.php:340
+#: includes/health.php:343
 #, php-format
-msgid "The encryption key of this website has changed. Saved passwords and archived content can no longer be read. Enter the passwords, API keys and other sign-in details again in these tabs: %s."
-msgstr "La chiave di crittografia di questo sito web è cambiata. Le password salvate e i contenuti archiviati non sono più leggibili. Inserisci di nuovo le password, le chiavi API e gli altri dati di accesso in queste schede: %s."
+msgid "The encryption key of this website has changed. This happens when a backup is restored to another website or the keys in wp-config.php are replaced. Saved passwords, API keys and other sign-in details can no longer be read: %s."
+msgstr "La chiave di crittografia di questo sito web è cambiata. Succede quando un backup viene ripristinato su un altro sito web o le chiavi in wp-config.php vengono sostituite. Le password, le chiavi API e gli altri dati di accesso salvati non sono più leggibili: %s."
+
+#: includes/health.php:348
+msgid "Emails fail until you enter them again."
+msgstr "Finché non li inserisci di nuovo, le email non vengono inviate."
+
+#: includes/health.php:349
+msgid "Enter them again, then everything works as before."
+msgstr "Inseriscili di nuovo e tutto funzionerà come prima."
 
 #. translators: %s: names of constants in wp-config.php.
-#: includes/health.php:352
+#: includes/health.php:360
 #, php-format
 msgid "The value of these constants in wp-config.php cannot be used: %s. Check the spelling and put the value in quotation marks. S_EDV_MAIL_HOST takes only the name of the server, S_EDV_MAIL_API_SERVICE the short name of a mail service such as brevo."
 msgstr "Il valore di queste costanti in wp-config.php non è utilizzabile: %s. Controlla l’ortografia e metti il valore tra virgolette. S_EDV_MAIL_HOST accetta solo il nome del server, S_EDV_MAIL_API_SERVICE il nome breve di un servizio di posta come brevo."
 
-#: includes/health.php:357
+#: includes/health.php:365
 msgid "The database tables could not be created or updated. Check the permissions of the database user."
 msgstr "Non è stato possibile creare o aggiornare le tabelle del database. Controlla i permessi dell’utente del database."
 
-#: includes/health.php:360
+#: includes/health.php:368
 msgid "The email log reported a database error. Entries can be missing or deleted late."
 msgstr "Il registro email ha segnalato un errore del database. Alcune voci possono mancare o essere eliminate in ritardo."
 
-#: includes/health.php:363
+#: includes/health.php:371
 msgid "The queue could not store an email. Emails are sent at once as long as the send limit allows it. Check the database."
 msgstr "La coda non ha potuto salvare un’email. Le email vengono inviate subito finché il limite di invio lo consente. Controlla il database."
 
 #. translators: %s: number of emails.
-#: includes/health.php:373
+#: includes/health.php:381
 #, php-format
 msgid "Sending is off, but %s email still waits in the queue. It is only sent when sending is turned on again, and it is dropped when it has waited too long."
 msgid_plural "Sending is off, but %s emails still wait in the queue. They are only sent when sending is turned on again, and they are dropped when they have waited too long."
@@ -4742,42 +4865,42 @@ msgstr[0] "L’invio è disattivato, ma %s email è ancora in attesa nella coda.
 msgstr[1] "L’invio è disattivato, ma %s email sono ancora in attesa nella coda. Verranno inviate solo quando l’invio sarà riattivato e verranno scartate se hanno atteso troppo a lungo."
 
 #. translators: %s: number of emails.
-#: includes/health.php:381
+#: includes/health.php:389
 #, php-format
 msgid "The mail server or mail service could not be reached, or it refused the email for now. %s email waits in the queue for another attempt."
 msgid_plural "The mail server or mail service could not be reached, or it refused the emails for now. %s emails wait in the queue for another attempt."
 msgstr[0] "Non è stato possibile raggiungere il server di posta o il servizio di posta, oppure per ora l’email è stata rifiutata. %s email attende nella coda un altro tentativo."
 msgstr[1] "Non è stato possibile raggiungere il server di posta o il servizio di posta, oppure per ora le email sono state rifiutate. %s email attendono nella coda un altro tentativo."
 
-#: includes/health.php:386
+#: includes/health.php:394
 msgid "The background task is not scheduled. Deactivate and activate the plugin to restore it."
 msgstr "L’attività in background non è pianificata. Disattiva e riattiva il plugin per ripristinarla."
 
-#: includes/health.php:391
+#: includes/health.php:399
 msgid "The background task has not run for more than an hour. Check the system cron of this website."
 msgstr "L’attività in background non viene eseguita da più di un’ora. Controlla il cron di sistema di questo sito web."
 
-#: includes/health.php:405
+#: includes/health.php:413
 msgid "Emails are sent with Mail by Schönfelder EDV"
 msgstr "Le email vengono inviate con Mail by Schönfelder EDV"
 
-#: includes/health.php:410
+#: includes/health.php:418
 msgid "Mail by Schönfelder EDV hands the emails of this website to your mail server or mail service and keeps a log."
 msgstr "Mail by Schönfelder EDV trasmette le email di questo sito web al tuo server di posta o servizio di posta e tiene un registro."
 
-#: includes/health.php:421
+#: includes/health.php:429
 msgid "Mail by Schönfelder EDV is installed but sending is turned off"
 msgstr "Mail by Schönfelder EDV è installato, ma l’invio è disattivato"
 
-#: includes/health.php:432
+#: includes/health.php:440
 msgid "Mail by Schönfelder EDV needs attention"
 msgstr "Mail by Schönfelder EDV richiede attenzione"
 
-#: includes/health.php:436
+#: includes/health.php:444
 msgid "Emails failed in the last 24 hours"
 msgstr "Nelle ultime 24 ore alcune email sono fallite"
 
-#: includes/health.php:452
+#: includes/health.php:460
 msgid "Open the failed email in the log"
 msgstr "Apri l’email fallita nel registro"
 
@@ -5449,41 +5572,41 @@ msgstr "Inserisci il tenant dell’account Microsoft: l’ID directory dell’ap
 msgid "The SMTP server has changed. Enter the password again, so it is only sent to the server you entered it for."
 msgstr "Il server SMTP è cambiato. Inserisci di nuovo la password, in modo che venga inviata solo al server per cui l’hai inserita."
 
-#: includes/settings.php:1439
+#: includes/settings.php:1476
 msgid "The address for the weekly report was not saved, because the database did not store it. Try again."
 msgstr "L’indirizzo per il report settimanale non è stato salvato, perché il database non lo ha registrato. Riprova."
 
-#: includes/settings.php:1458
+#: includes/settings.php:1495
 msgid "The address for the weekly report is not a valid email address."
 msgstr "L’indirizzo per il report settimanale non è un indirizzo email valido."
 
-#: includes/settings.php:1469
+#: includes/settings.php:1506
 msgid "The address for the weekly report is saved but still blocked, because the database did not delete the block. Save the address once more."
 msgstr "L’indirizzo per il report settimanale è salvato, ma ancora bloccato, perché il database non ha eliminato il blocco. Salva l’indirizzo ancora una volta."
 
 #. translators: %d: highest number.
-#: includes/settings.php:1501
+#: includes/settings.php:1538
 #, php-format
 msgid "The send limit must be a whole number between 0 and %d. The previous value was kept."
 msgstr "Il limite di invio deve essere un numero intero compreso tra 0 e %d. È stato mantenuto il valore precedente."
 
-#: includes/settings.php:1511
+#: includes/settings.php:1548
 msgid "The storage time was not changed, because the number of waiting emails could not be read. Check the database."
 msgstr "Il tempo di conservazione non è stato modificato, perché non è stato possibile leggere il numero delle email in attesa. Controlla il database."
 
-#: includes/settings.php:1517
+#: includes/settings.php:1554
 msgid "The storage time was not changed. To shorten it, choose it again and confirm the number."
 msgstr "Il tempo di conservazione non è stato modificato. Per abbreviarlo, sceglilo di nuovo e conferma il numero."
 
-#: includes/settings.php:1573
+#: includes/settings.php:1610
 msgid "Check server, port, encryption and sender address."
 msgstr "Controlla server, porta, crittografia e indirizzo mittente."
 
-#: includes/settings.php:1577
+#: includes/settings.php:1614
 msgid "Without encryption the sign-in details would travel in plain text. Choose STARTTLS or SSL/TLS, or leave the user name empty for a local relay."
 msgstr "Senza crittografia i dati di accesso viaggerebbero in chiaro. Scegli STARTTLS o SSL/TLS oppure lascia vuoto il nome utente per un relay locale."
 
-#: includes/settings.php:1595
+#: includes/settings.php:1632
 msgid "The network defaults were not saved, because the database did not store them. Try again."
 msgstr "I valori predefiniti del network non sono stati salvati, perché il database non li ha registrati. Riprova."
 
