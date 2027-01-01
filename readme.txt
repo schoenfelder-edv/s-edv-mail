@@ -4,7 +4,7 @@ Tags: smtp, email, email log, email delivery, mail queue
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -302,6 +302,10 @@ The source code is on GitHub: https://github.com/schoenfelder-edv/s-edv-mail
 9. Options for archive, WordPress notifications, queue and send limit
 
 == Changelog ==
+
+= 1.1.3 =
+* Changed: the test email and the alert by email now have the same look as the weekly report. All three say at the top whether there is something to do.
+* Changed: in these emails, and in alerts on all channels, the name is now “S-EDV Mail”.
 
 = 1.1.2 =
 * New: an assistant for a changed encryption key, for example after a backup was restored to another website. It asks for the passwords and keys that can no longer be read, one step after the other, and leads to a test email.

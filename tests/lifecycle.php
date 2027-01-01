@@ -349,7 +349,7 @@ $emails = array_filter(
 );
 check(
     'the maintenance task sends the waiting email and then the weekly report',
-    array_values($emails) === ['Waiting', 'Mail by Schönfelder EDV weekly report'] && Queue::waiting() === 0,
+    array_values($emails) === ['Waiting', 'S-EDV Mail weekly report'] && Queue::waiting() === 0,
     Run::$requests,
 );
 check(

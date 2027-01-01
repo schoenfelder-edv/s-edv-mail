@@ -268,6 +268,31 @@ check(
     $result,
 );
 
+reset_plugin();
+Settings::save_setup(service_setup());
+answer(200, ['id' => 'accepted']);
+TestMail::send('a@example.test');
+$test = (array) json_decode(Run::$requests[0]['body'] ?? '', true);
+check(
+    'the test email has the look of the plugin and a text part, and names the connection',
+    ($test['subject'] ?? '') === 'S-EDV Mail test email' &&
+        str_contains($test['html'] ?? '', 'Sending works</h1>') &&
+        str_contains($test['html'] ?? '', Connections::labels()[Connections::PRIMARY]) &&
+        str_contains($test['text'] ?? '', 'Sending works') &&
+        !str_contains($test['text'] ?? '', '<') &&
+        !str_contains(serialize($test), 'wp-admin'),
+    $test,
+);
+Connections::save(['new' => ['label' => 'Shop & <b>Spare</b>', 'mailer' => 'resend', 'api_key' => 'made-up-key-4712']]);
+Run::$requests = [];
+TestMail::send('a@example.test', (string) array_key_first((array) get_option(Connections::OPTION)));
+$html = (string) (json_decode(Run::$requests[0]['body'] ?? '', true)['html'] ?? '');
+check(
+    'the test of an additional connection names that one, without its markup',
+    str_contains($html, 'Spare') && !str_contains($html, '<b>'),
+    $html,
+);
+
 // When the backup connection takes over
 $taken = [...SIGNED_IN, '250 2.1.0 Ok', '250 2.1.5 Ok'];
 // So many lines that the server has hung up long before the last one, but small enough for the queue.

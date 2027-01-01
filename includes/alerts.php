@@ -862,7 +862,18 @@ final class Alerts
         $config ??= self::config();
         $summary = self::summary($event, $data, home_url('/'));
         if ($channel === 'email') {
-            return self::send_mail($config['email'], $summary . "\n\n" . self::affected($batch) . self::log_url($data));
+            $affected = self::affected($batch);
+            $reason = sprintf(
+                /* translators: %s: address of the website. */
+                __('This alert belongs to %s. It can be changed or turned off in the plugin in the “Alerts” tab.', 's-edv-mail'),
+                MailTemplate::site(),
+            );
+            $lines = array_map(static fn(array $email): string => implode(' · ', $email), $affected);
+            return self::send_mail(
+                $config['email'],
+                self::html($event, $data, $affected, $reason),
+                $summary . "\n\n" . ($lines === [] ? '' : implode("\n", $lines) . "\n\n") . self::log_url($data) . "\n\n" . $reason,
+            );
         }
         [$url, $headers, $body] = self::request($channel, $config, $summary, $event, $data, $batch);
         $response = wp_safe_remote_post($url, [
@@ -915,25 +926,85 @@ final class Alerts
     /**
      * The affected emails for the alert by email, each with time, reason, recipients and subject. Of many recipients it
      * names the first five. It only goes to the operator of the website. The services behind the other channels never get these
-     * data. $batch is the JSON list of the events.
+     * data. $batch is the JSON list of the events. If there are more emails than the log returns at once, the last entry is “…”.
      */
-    private static function affected(string $batch): string
+    private static function affected(string $batch): array
     {
         $ids = array_column((array) json_decode($batch, true), 'id');
-        $lines = array_map(
-            static fn(array $row): string => implode(' · ', [
+        $emails = array_map(
+            static fn(array $row): array => [
                 // The background task has no access to the classes of the dashboard.
                 get_date_from_gmt(Log::sent_time($row), Settings::date_format() . ' ' . Settings::time_format()),
                 $row['failure'] === '' ? __('see the email log', 's-edv-mail') : Log::status_label($row['failure']),
                 preg_replace('/^((?:[^,]+, ){5}).+$/', '$1…', $row['recipients']),
                 $row['subject'] !== '' ? $row['subject'] : __('(no subject)', 's-edv-mail'),
-            ]),
+            ],
             Log::brief($ids),
         );
-        if (count($ids) > count($lines) && $lines !== []) {
-            $lines[] = '…';
+        if (count($ids) > count($emails) && $emails !== []) {
+            $emails[] = ['…'];
         }
-        return $lines === [] ? '' : implode("\n", $lines) . "\n\n";
+        return $emails;
+    }
+
+    /**
+     * The alert or the test alert as HTML. $affected is the list of affected(), $reason the sentence below.
+     */
+    private static function html(string $event, array $data, array $affected, string $reason): string
+    {
+        $button = [self::log_url($data), __('Open the email log', 's-edv-mail')];
+        if ($event === 'test') {
+            return MailTemplate::html(
+                'good',
+                __('The alert channel works', 's-edv-mail'),
+                __('This is a test. Real alerts come to this address as well.', 's-edv-mail'),
+                '',
+                $button,
+                $reason,
+            );
+        }
+        $count = (int) $data['event_count'];
+        $kinds = [];
+        foreach ($data['categories'] as $category => $number) {
+            $name = self::kind((string) $category);
+            $kinds[$name] = ($kinds[$name] ?? 0) + (int) $number;
+        }
+        $list = '';
+        foreach ($affected as $email) {
+            $subject = array_pop($email);
+            $list .=
+                '<p style="margin:0 0 10px;padding:12px 14px;border-radius:10px;background:#f2f5f8;font-size:14px;line-height:1.5;color:#42546b"><strong style="color:#0b1f3a">' .
+                esc_html($subject) .
+                '</strong>' .
+                implode('', array_map(static fn(string $part): string => '<br>' . esc_html($part), $email)) .
+                "</p>\n";
+        }
+        // These emails have arrived or may have arrived, so nothing has to be sent again at once.
+        $mild = array_diff(array_keys($data['categories']), ['failover', ...Log::UNCLEAR]) === [];
+        return MailTemplate::html(
+            $mild ? 'warning' : 'bad',
+            sprintf(
+                /* translators: %d: number of emails. */
+                _n('%d email needs attention', '%d emails need attention', $count, 's-edv-mail'),
+                $count,
+            ),
+            __('The email log shows what happened and what to do next.', 's-edv-mail'),
+            MailTemplate::table(array_map('number_format_i18n', $kinds)) . ($list === '' ? '' : '<div style="margin:0 0 26px">' . $list . "</div>\n"),
+            $button,
+            $reason,
+        );
+    }
+
+    /**
+     * Name of a category of events.
+     */
+    private static function kind(string $category): string
+    {
+        return match ($category) {
+            'bounce' => __('Undeliverable', 's-edv-mail'),
+            'failover' => __('Sent through the backup connection', 's-edv-mail'),
+            default => Log::status_label($category),
+        };
     }
 
     /**
@@ -944,27 +1015,18 @@ final class Alerts
         if ($event === 'test') {
             return sprintf(
                 /* translators: %s: address of the website. */
-                __('Mail by Schönfelder EDV test alert from %s. The alert channel works.', 's-edv-mail'),
+                __('S-EDV Mail test alert from %s. The alert channel works.', 's-edv-mail'),
                 $site,
             );
         }
         $count = (int) $data['event_count'];
         $kinds = '';
         foreach ($data['categories'] as $category => $number) {
-            $kinds .=
-                ' ' .
-            match ($category) {
-                'bounce' => __('Undeliverable', 's-edv-mail'),
-                'failover' => __('Sent through the backup connection', 's-edv-mail'),
-                default => Log::status_label((string) $category),
-            } .
-                ': ' .
-                $number .
-                '.';
+            $kinds .= ' ' . self::kind((string) $category) . ': ' . $number . '.';
         }
         return sprintf(
             /* translators: 1: address of the website, 2: number of emails. */
-            _n('Mail by Schönfelder EDV alert from %1$s: %2$d email needs attention.', 'Mail by Schönfelder EDV alert from %1$s: %2$d emails need attention.', $count, 's-edv-mail'),
+            _n('S-EDV Mail alert from %1$s: %2$d email needs attention.', 'S-EDV Mail alert from %1$s: %2$d emails need attention.', $count, 's-edv-mail'),
             $site,
             $count,
         ) . $kinds;
@@ -988,9 +1050,10 @@ final class Alerts
 
     /**
      * Sends the alert email directly, outside of wp_mail(), so it is neither queued nor logged. An alert through the main
-     * connection may switch to the backup connection, because it often reports that the main connection fails.
+     * connection may switch to the backup connection, because it often reports that the main connection fails. $text is for
+     * mail programs without HTML.
      */
-    private static function send_mail(array $config, string $text): string
+    private static function send_mail(array $config, string $html, string $text): string
     {
         Connections::load_mailer();
         $connections = Connections::all();
@@ -1010,12 +1073,14 @@ final class Alerts
             $mail->CharSet = 'UTF-8';
             $mail->setFrom(
                 $connection['from'] !== '' ? $connection['from'] : $mail->s_edv_mail_sender,
-                'Mail by Schönfelder EDV',
+                MailTemplate::NAME,
                 false,
             );
             $mail->addAddress($config['to']);
-            $mail->Subject = __('Mail by Schönfelder EDV alert', 's-edv-mail');
-            $mail->Body = $text;
+            $mail->Subject = __('S-EDV Mail alert', 's-edv-mail');
+            $mail->isHTML(true);
+            $mail->Body = $html;
+            $mail->AltBody = $text;
             return $mail->send() ? 'delivered' : 'mail_error';
         } catch (\PHPMailer\PHPMailer\Exception $error) {
             $failure = $mail->s_edv_mail_failure($error->getMessage());

@@ -78,12 +78,10 @@ final class TestMail
             static fn(): bool => Payload::send(
                 [
                     'to' => $to,
-                    'subject' => __('Mail by Schönfelder EDV test email', 's-edv-mail'),
-                    'message' => sprintf(
-                        /* translators: %s: address of the website. */
-                        __('This test email was sent by %s with Mail by Schönfelder EDV. Sending works.', 's-edv-mail'),
-                        home_url('/'),
-                    ),
+                    'subject' => __('S-EDV Mail test email', 's-edv-mail'),
+                    'message' => self::html($via),
+                    'headers' => ['Content-Type: text/html; charset=UTF-8'],
+                    'plain_part' => true,
                 ],
                 true,
                 true,
@@ -155,6 +153,29 @@ final class TestMail
                 ),
             ],
         ] + $outcome;
+    }
+
+    /**
+     * The test email itself, which names the connection it went through.
+     */
+    private static function html(string $via): string
+    {
+        return MailTemplate::html(
+            'good',
+            __('Sending works', 's-edv-mail'),
+            __('This test email was sent with S-EDV Mail.', 's-edv-mail'),
+            MailTemplate::table([
+                __('Connection', 's-edv-mail') => Connections::choices()[$via] ?? $via,
+                __('Time', 's-edv-mail') => wp_date(Settings::date_format() . ', ' . Settings::time_format()),
+            ]),
+            // The recipient may be somebody who must not learn the address of the dashboard.
+            [],
+            sprintf(
+                /* translators: %s: address of the website. */
+                __('Somebody who manages %s has sent this email to test the connection.', 's-edv-mail'),
+                MailTemplate::site(),
+            ),
+        );
     }
 
     /**

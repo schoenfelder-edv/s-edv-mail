@@ -126,7 +126,7 @@ check(
     'on a Monday the weekly report goes to the saved address',
     count($found) === 1 &&
         $found[0]['to'] === ['owner@example.test'] &&
-        $found[0]['subject'] === 'Mail by Schönfelder EDV weekly report',
+        $found[0]['subject'] === 'S-EDV Mail weekly report',
     $found,
 );
 check(
@@ -562,6 +562,18 @@ foreach ([7, 1234567, 123456789] as $number) {
     $sizes[] = (int) ($size[1] ?? 0);
 }
 check('a long number is smaller', $sizes === [36, 23, 18], $sizes);
+
+$labels = [];
+foreach ([[], ['accepted' => 5], ['accepted' => 5, 'unclear' => 1], ['accepted' => 5, 'bounced' => 1], ['failed' => 1]] as $numbers) {
+    $totals = array_replace(array_map(static fn(): int => 0, Reports::totals(7)), $numbers);
+    preg_match('/border-radius:14px[^>]*>([^<]+)</', ReportMail::build('owner@example.test', $totals)['message'], $label);
+    $labels[] = $label[1] ?? '';
+}
+check(
+    'the report only says that all is good if nothing is open',
+    $labels === ['For information', 'All good', 'With a note', 'With a note', 'With a note'],
+    $labels,
+);
 
 start(['keep_failed' => true]);
 answer(401, ['message' => 'API key is invalid']);

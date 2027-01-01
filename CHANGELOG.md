@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3
+
+### Changed
+
+- The test email and the alert by email now have the same look as the weekly report. All three say at the top whether there is something to do
+- In these emails, and in alerts on all channels, the name is now “S-EDV Mail”
+
 ## 1.1.2
 
 ### New

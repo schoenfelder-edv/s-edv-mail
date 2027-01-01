@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Mail by Schönfelder EDV 1.1.2\n"
+"Project-Id-Version: Mail by Schönfelder EDV 1.1.3\n"
 "Report-Msgid-Bugs-To: https://github.com/schoenfelder-edv/s-edv-mail/issues\n"
-"POT-Creation-Date: 2027-01-01 08:32+0100\n"
+"POT-Creation-Date: 2027-01-01 15:24+0100\n"
 "PO-Revision-Date: 2026-12-20 12:00+0100\n"
 "Last-Translator: Schönfelder EDV\n"
 "Language-Team: Schönfelder EDV\n"
@@ -350,6 +350,7 @@ msgid "This website is not connected to the Google or Microsoft account yet. Con
 msgstr "Diese Website ist noch nicht mit dem Google- oder Microsoft-Konto verbunden. Das Konto unten verbinden. Eine Verbindung gilt immer nur für eine Website."
 
 #: admin/actions.php:1331 admin/pages-log.php:228 includes/shop.php:125
+#: includes/testmail.php:169
 msgid "Time"
 msgstr "Zeit"
 
@@ -1685,12 +1686,12 @@ msgid "All"
 msgstr "Alle"
 
 #: admin/pages-log.php:115 admin/pages-log.php:1035 admin/pages-log.php:1236
-#: includes/log.php:1025 includes/report-mail.php:84
+#: includes/log.php:1025 includes/report-mail.php:55
 msgid "Accepted"
 msgstr "Angenommen"
 
 #: admin/pages-log.php:116 admin/pages-log.php:1036 admin/pages-log.php:1237
-#: includes/queue.php:120 includes/report-mail.php:89
+#: includes/queue.php:120 includes/report-mail.php:60
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
@@ -1810,7 +1811,7 @@ msgstr "Seite %1$d von %2$d"
 msgid "Next"
 msgstr "Weiter"
 
-#: admin/pages-log.php:280 includes/alerts.php:929 includes/shop.php:188
+#: admin/pages-log.php:280 includes/alerts.php:940 includes/shop.php:188
 msgid "(no subject)"
 msgstr "(kein Betreff)"
 
@@ -2077,7 +2078,7 @@ msgstr "Erstellt"
 msgid "Sent by"
 msgstr "Gesendet von"
 
-#: admin/pages-log.php:852 admin/pages-setup.php:1060
+#: admin/pages-log.php:852 admin/pages-setup.php:1060 includes/testmail.php:168
 msgid "Connection"
 msgstr "Verbindung"
 
@@ -2145,12 +2146,12 @@ msgstr "Tage in UTC. Dunkle Balken sind angenommene E-Mails und rote Balken fehl
 msgid "Emails"
 msgstr "E-Mails"
 
-#: admin/pages-log.php:1038 includes/report-mail.php:160
+#: admin/pages-log.php:1038 includes/report-mail.php:122
 msgid "Delivery confirmed"
 msgstr "Zustellung bestätigt"
 
-#: admin/pages-log.php:1039 includes/alerts.php:957
-#: includes/report-mail.php:161
+#: admin/pages-log.php:1039 includes/alerts.php:1004
+#: includes/report-mail.php:123
 msgid "Undeliverable"
 msgstr "Unzustellbar"
 
@@ -2166,15 +2167,15 @@ msgstr "E-Mails, deren personenbezogene Daten gelöscht wurden, zählen hier wei
 msgid "Only emails that were cleared for measuring with the consent of the recipient."
 msgstr "Nur E-Mails, die mit Einwilligung des Empfängers für die Messung freigegeben wurden."
 
-#: admin/pages-log.php:1064 includes/report-mail.php:165
+#: admin/pages-log.php:1064 includes/report-mail.php:127
 msgid "Measured"
 msgstr "Gemessen"
 
-#: admin/pages-log.php:1065 includes/report-mail.php:166
+#: admin/pages-log.php:1065 includes/report-mail.php:128
 msgid "Opened"
 msgstr "Geöffnet"
 
-#: admin/pages-log.php:1066 includes/report-mail.php:167
+#: admin/pages-log.php:1066 includes/report-mail.php:129
 msgid "Clicked"
 msgstr "Geklickt"
 
@@ -2304,8 +2305,7 @@ msgstr "Der Alarm nutzt nicht die Hauptverbindung. So kann er auch dann hinausge
 msgid "Set up a backup connection"
 msgstr "Ersatzverbindung einrichten"
 
-#: admin/pages-options.php:185 includes/report-mail.php:58
-#: includes/report-mail.php:75
+#: admin/pages-options.php:185 includes/report-mail.php:77
 msgid "Weekly report"
 msgstr "Wochenbericht"
 
@@ -3595,31 +3595,61 @@ msgstr "Der empfangende Dienst meldet ein eigenes Problem (Status %d). Echte Ala
 msgid "The receiving service answered with status %d. Check the saved data of this channel."
 msgstr "Der empfangende Dienst hat mit Status %d geantwortet. Die gespeicherten Daten dieses Kanals prüfen."
 
-#: includes/alerts.php:927
+#. translators: %s: address of the website.
+#: includes/alerts.php:868
+#, php-format
+msgid "This alert belongs to %s. It can be changed or turned off in the plugin in the “Alerts” tab."
+msgstr "Dieser Alarm gehört zu %s. Im Plugin lässt er sich im Reiter „Alarme“ ändern oder ausschalten."
+
+#: includes/alerts.php:938
 msgid "see the email log"
 msgstr "siehe E-Mail-Protokoll"
 
-#. translators: %s: address of the website.
-#: includes/alerts.php:947
-#, php-format
-msgid "Mail by Schönfelder EDV test alert from %s. The alert channel works."
-msgstr "Testalarm von Mail by Schönfelder EDV auf %s. Der Alarmkanal funktioniert."
+#: includes/alerts.php:955 includes/overview.php:120
+msgid "Open the email log"
+msgstr "E-Mail-Protokoll öffnen"
 
-#: includes/alerts.php:958
+#: includes/alerts.php:959
+msgid "The alert channel works"
+msgstr "Der Alarmkanal funktioniert"
+
+#: includes/alerts.php:960
+msgid "This is a test. Real alerts come to this address as well."
+msgstr "Das ist ein Test. Echte Alarme kommen auch an diese Adresse."
+
+#. translators: %d: number of emails.
+#: includes/alerts.php:988
+#, php-format
+msgid "%d email needs attention"
+msgid_plural "%d emails need attention"
+msgstr[0] "%d E-Mail braucht Aufmerksamkeit"
+msgstr[1] "%d E-Mails brauchen Aufmerksamkeit"
+
+#: includes/alerts.php:991
+msgid "The email log shows what happened and what to do next."
+msgstr "Das E-Mail-Protokoll zeigt, was passiert ist und was jetzt zu tun ist."
+
+#: includes/alerts.php:1005
 msgid "Sent through the backup connection"
 msgstr "Über die Ersatzverbindung gesendet"
 
-#. translators: 1: address of the website, 2: number of emails.
-#: includes/alerts.php:967
+#. translators: %s: address of the website.
+#: includes/alerts.php:1018
 #, php-format
-msgid "Mail by Schönfelder EDV alert from %1$s: %2$d email needs attention."
-msgid_plural "Mail by Schönfelder EDV alert from %1$s: %2$d emails need attention."
-msgstr[0] "Mail by Schönfelder EDV, Alarm von %1$s: %2$d E-Mail braucht Aufmerksamkeit."
-msgstr[1] "Mail by Schönfelder EDV, Alarm von %1$s: %2$d E-Mails brauchen Aufmerksamkeit."
+msgid "S-EDV Mail test alert from %s. The alert channel works."
+msgstr "Testalarm von S-EDV Mail auf %s. Der Alarmkanal funktioniert."
 
-#: includes/alerts.php:1017
-msgid "Mail by Schönfelder EDV alert"
-msgstr "Alarm von Mail by Schönfelder EDV"
+#. translators: 1: address of the website, 2: number of emails.
+#: includes/alerts.php:1029
+#, php-format
+msgid "S-EDV Mail alert from %1$s: %2$d email needs attention."
+msgid_plural "S-EDV Mail alert from %1$s: %2$d emails need attention."
+msgstr[0] "S-EDV Mail, Alarm von %1$s: %2$d E-Mail braucht Aufmerksamkeit."
+msgstr[1] "S-EDV Mail, Alarm von %1$s: %2$d E-Mails brauchen Aufmerksamkeit."
+
+#: includes/alerts.php:1080
+msgid "S-EDV Mail alert"
+msgstr "Alarm von S-EDV Mail"
 
 #: includes/cli.php:60
 msgid "There is no usable connection with this name. Check the name and its sign-in details."
@@ -4774,7 +4804,7 @@ msgstr[0] "%s E-Mail der letzten 7 Tage wurde nicht gesendet"
 msgstr[1] "%s E-Mails der letzten 7 Tage wurden nicht gesendet"
 
 #: includes/health.php:231 includes/overview.php:122
-#: includes/report-mail.php:41
+#: includes/report-mail.php:40
 msgid "Show failed emails"
 msgstr "Fehlgeschlagene E-Mails anzeigen"
 
@@ -5028,6 +5058,22 @@ msgstr "Empfänger gesperrt"
 msgid "Sending failed"
 msgstr "Versand fehlgeschlagen"
 
+#: includes/mail-template.php:153
+msgid "All good"
+msgstr "In Ordnung"
+
+#: includes/mail-template.php:154
+msgid "With a note"
+msgstr "Mit Hinweis"
+
+#: includes/mail-template.php:155
+msgid "Action needed"
+msgstr "Handeln nötig"
+
+#: includes/mail-template.php:156
+msgid "For information"
+msgstr "Zur Info"
+
 #: includes/oauth-flow.php:76
 msgid "This sign-in link is no longer valid. Start the connection again from the settings."
 msgstr "Dieser Anmeldelink ist nicht mehr gültig. Die Verbindung in den Einstellungen neu starten."
@@ -5077,10 +5123,6 @@ msgstr "Angenommen: %s"
 #, php-format
 msgid "Failed: %s"
 msgstr "Fehlgeschlagen: %s"
-
-#: includes/overview.php:120
-msgid "Open the email log"
-msgstr "E-Mail-Protokoll öffnen"
 
 #: includes/privacy.php:45
 msgid "The log does not show the subject of new emails. Only the encrypted copy of an email contains it."
@@ -5437,34 +5479,34 @@ msgid "Checked"
 msgstr "Geprüft"
 
 #: includes/report-mail.php:25
-msgid "Mail by Schönfelder EDV weekly report"
-msgstr "Wochenbericht von Mail by Schönfelder EDV"
+msgid "S-EDV Mail weekly report"
+msgstr "Wochenbericht von S-EDV Mail"
 
-#: includes/report-mail.php:42
+#: includes/report-mail.php:41
 msgid "Open the report in WordPress"
 msgstr "Bericht in WordPress öffnen"
 
 #. translators: %s: date and time.
-#: includes/report-mail.php:45
+#: includes/report-mail.php:44
 #, php-format
 msgid "The last seven days until %s"
 msgstr "Die letzten sieben Tage bis %s"
 
 #. translators: %s: address of the website.
-#: includes/report-mail.php:50
+#: includes/report-mail.php:49
 #, php-format
 msgid "This report belongs to %s. It can be changed or turned off in the plugin in the “Alerts” tab."
 msgstr "Dieser Bericht gehört zu %s. Im Plugin lässt er sich im Reiter „Alarme“ ändern oder ausschalten."
 
-#: includes/report-mail.php:145
+#: includes/report-mail.php:107
 msgid "The mail service has taken the accepted emails. That does not say yet whether they arrived in the inbox."
 msgstr "Der Maildienst hat die angenommenen E-Mails übernommen. Ob sie im Posteingang angekommen sind, ist damit noch offen."
 
-#: includes/report-mail.php:148
+#: includes/report-mail.php:110
 msgid "The email log names the reason for every failed email and offers the next step."
 msgstr "Das E-Mail-Protokoll nennt zu jeder fehlgeschlagenen E-Mail den Grund und den nächsten Schritt."
 
-#: includes/report-mail.php:150
+#: includes/report-mail.php:112
 msgid "No email was accepted in this time, and none failed."
 msgstr "In dieser Zeit wurde keine E-Mail angenommen, und keine ist fehlgeschlagen."
 
@@ -5733,50 +5775,58 @@ msgid "Save a complete connection and turn on sending before you send a test ema
 msgstr "Vor dem Test eine vollständige Verbindung speichern und den Versand einschalten."
 
 #: includes/testmail.php:81
-msgid "Mail by Schönfelder EDV test email"
-msgstr "Test-E-Mail von Mail by Schönfelder EDV"
+msgid "S-EDV Mail test email"
+msgstr "Test-E-Mail von S-EDV Mail"
 
-#. translators: %s: address of the website.
-#: includes/testmail.php:84
-#, php-format
-msgid "This test email was sent by %s with Mail by Schönfelder EDV. Sending works."
-msgstr "Diese Test-E-Mail wurde von %s mit Mail by Schönfelder EDV gesendet. Der Versand funktioniert."
-
-#: includes/testmail.php:99
+#: includes/testmail.php:97
 msgid "Another plugin took over or stopped the test email, so the connection was not tested. Turn off that plugin and send the test again."
 msgstr "Ein anderes Plugin hat die Test-E-Mail übernommen oder angehalten. Die Verbindung wurde deshalb nicht getestet. Dieses Plugin ausschalten und den Test wiederholen."
 
 #. translators: %s: email address.
-#: includes/testmail.php:117
+#: includes/testmail.php:115
 #, php-format
 msgid "Your test email to %s was accepted. Check the inbox, and the spam folder if it is missing."
 msgstr "Die Test-E-Mail an %s wurde angenommen. Im Posteingang nachsehen und, falls sie dort fehlt, im Spam-Ordner."
 
-#: includes/testmail.php:135
+#: includes/testmail.php:133
 msgid "It is unclear whether the test email was sent. Check the inbox and the spam folder before you send another test."
 msgstr "Es ist unklar, ob die Test-E-Mail gesendet wurde. Vor einem weiteren Test im Posteingang und im Spam-Ordner nachsehen."
 
 #. translators: %s: name of a connection.
-#: includes/testmail.php:138
+#: includes/testmail.php:136
 #, php-format
 msgid "The test email could not be sent through “%s”."
 msgstr "Die Test-E-Mail konnte nicht über „%s“ gesendet werden."
 
-#: includes/testmail.php:141
+#: includes/testmail.php:139
 msgid "The test email could not be sent through the main connection. The test does not switch to the backup connection, so that it shows whether the main connection works."
 msgstr "Die Test-E-Mail konnte über die Hauptverbindung nicht gesendet werden. Der Test weicht nicht auf die Ersatzverbindung aus, damit er zeigt, ob die Hauptverbindung funktioniert."
 
-#: includes/testmail.php:142
+#: includes/testmail.php:140
 msgid "The test email could not be sent."
 msgstr "Die Test-E-Mail konnte nicht gesendet werden."
 
+#: includes/testmail.php:165
+msgid "Sending works"
+msgstr "Der Versand funktioniert"
+
+#: includes/testmail.php:166
+msgid "This test email was sent with S-EDV Mail."
+msgstr "Diese Test-E-Mail wurde mit S-EDV Mail gesendet."
+
+#. translators: %s: address of the website.
+#: includes/testmail.php:175
+#, php-format
+msgid "Somebody who manages %s has sent this email to test the connection."
+msgstr "Jemand, der %s verwaltet, hat diese E-Mail zum Testen der Verbindung gesendet."
+
 #. translators: 1: port number, 2: kind of encryption.
-#: includes/testmail.php:185
+#: includes/testmail.php:206
 #, php-format
 msgid "From this web server, port %1$d of the mail server is open. Try port %1$d with %2$s."
 msgstr "Von diesem Webserver aus ist Port %1$d des Mailservers offen. Port %1$d mit %2$s ausprobieren."
 
-#: includes/testmail.php:191
+#: includes/testmail.php:212
 msgid "The other usual ports of this mail server cannot be reached from here either. Check the server name, or ask your hosting provider whether it blocks outgoing mail ports."
 msgstr "Auch die anderen üblichen Ports dieses Mailservers sind von hier aus nicht erreichbar. Den Servernamen prüfen oder beim Hoster fragen, ob er ausgehende Mail-Ports sperrt."
 

@@ -275,6 +275,41 @@ check(
     $text,
 );
 
+$html = (string) (json_decode(Run::$requests[0]['body'] ?? '', true)['html'] ?? '');
+check(
+    'the same alert has a part with the look of the plugin',
+    str_contains($html, '11 emails need attention</h1>') &&
+        str_contains($html, '>Action needed</span>') &&
+        substr_count($html, '<br>private@example.test') === 10,
+    $html,
+);
+
+// Visitors can write the subject, for example in a contact form
+reset_plugin();
+Settings::save_setup(service_setup());
+Alerts::save(['email_to' => 'owner@example.test']);
+fail('<img src=x onerror=alert(1)>Offer');
+answer(200, ['id' => 'accepted']);
+Alerts::flush();
+$html = (string) (json_decode(Run::$requests[0]['body'] ?? '', true)['html'] ?? '');
+check('a subject with markup stays text in the alert', str_contains($html, 'Offer</strong>') && !str_contains($html, '<img src=x'), $html);
+
+$shown = [];
+foreach ([['failover'], ['uncertain'], ['failover', 'authentication'], ['bounce']] as $kinds) {
+    Run::$requests = [];
+    $data = ['event_count' => count($kinds), 'first_log_id' => 1, 'last_log_id' => 2, 'categories' => array_fill_keys($kinds, 1)];
+    Alerts::deliver('alert', $data, '[]', 'email');
+    $html = (string) (json_decode(Run::$requests[0]['body'] ?? '', true)['html'] ?? '');
+    preg_match('/border-radius:14px[^>]*>([^<]+)</', $html, $label);
+    $shown[] = $label[1] ?? '';
+}
+check('an alert asks for action only if an email did not arrive', $shown === ['With a note', 'With a note', 'Action needed', 'Action needed'], $shown);
+
+Run::$requests = [];
+Alerts::deliver('test', [], '', 'email');
+$html = (string) (json_decode(Run::$requests[0]['body'] ?? '', true)['html'] ?? '');
+check('a test alert says that all is good', str_contains($html, 'The alert channel works</h1>') && str_contains($html, '>All good</span>'), $html);
+
 answer(401, ['message' => 'API key is invalid']);
 $many = array_map(static fn(int $number): string => "member$number@example.test", range(1, 100));
 wp_mail($many, 'Invitation', 'Text');
